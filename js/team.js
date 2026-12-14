@@ -149,7 +149,19 @@ function renderTeam() {
     card.classList.toggle('card-in-team', isInTeam(Number(card.dataset.id)));
   }
   document.querySelector('#team-form button').disabled = team.length === 0;
-  // TODO ★★★ Les emplacements de « Mon équipe » : voir la spécification au-dessus de cette fonction. Indices : page de l'étape 3, section « Les emplacements ».
+
+  const members = team.map((id) => allPokemons.find((pokemon) => pokemon.id === id));
+  const slots = document.querySelector('#team-slots');
+  slots.replaceChildren();
+  for (let index = 0; index < TEAM_MAX; index += 1) {
+    if (index < members.length) {
+      slots.append(createSlot(members[index]));
+    } else {
+      slots.append(createEmptySlot());
+    }
+  }
+
+  renderSummary(members);
 }
 
 /**
