@@ -186,7 +186,10 @@ function getDescription(descriptions) {
  * @returns {{key: string, label: string}[]}
  */
 function getTypes(rawTypes, typesList) {
-  // TODO ★★ À toi de jouer. Pourquoi et indices : page de l'étape 1, section « getTypes et getAbilities ».
+  return rawTypes.map((rawType) => {
+    const frenchType = typesList.find((item) => item.name === rawType.type);
+    return { key: rawType.type, label: frenchType.names.fr };
+  });
 }
 
 /**
