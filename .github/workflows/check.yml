@@ -1,0 +1,42 @@
+name: Check
+
+on:
+  push:
+    branches: [master, design]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php:
+    name: Application PHP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Syntaxe de tous les fichiers PHP
+        run: |
+          php --version
+          status=0
+          while IFS= read -r file; do
+            php -l "$file" > /dev/null || status=1
+          done < <(find . -name '*.php' -not -path './.git/*')
+          exit $status
+
+      - name: config.php ne doit jamais être suivi par git
+        run: test -z "$(git ls-files config.php)"
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Construire l'image (sans la publier)
+        run: docker build --tag pokedex:ci .
