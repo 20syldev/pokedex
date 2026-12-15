@@ -1,0 +1,8 @@
+.next*
+out
+node_modules
+package-lock.json
+components/ui
+next-env.d.ts
+data
+icons.json
