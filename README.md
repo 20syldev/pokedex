@@ -13,9 +13,8 @@ Un Pokédex des 151 premiers Pokémon avec une équipe à composer, construit en
 
 | Version | Où | Ce que c'est |
 | --- | --- | --- |
-| **Application PHP** | la racine | La liste, la recherche, le tri, la fiche détaillée et l'équipe de 6, servies par PHP avec une base MariaDB. Elle tourne en local ou dans des conteneurs. |
+| **Application PHP** | la racine | La liste, la recherche, le tri, la fiche détaillée et l'équipe de 6, servies par PHP avec une base MariaDB. Elle tourne en local ou dans des conteneurs, avec l'habillage « Dex signé » (mobile d'abord, vérifié WCAG 2.2 AA, voir [Design](#design)). |
 | **Vitrine web** | [`web/`](web/) | Une application Next.js statique, en ligne sur GitHub Pages : les 1 025 Pokémon, faiblesses, évolutions, analyse d'équipe, comparateur, quiz, collection et boosters. |
-| **Habillage « Dex signé »** | branche `design` | Le même Pokédex PHP, restylé mobile d'abord et vérifié WCAG 2.2 AA. |
 
 ## Démarrer l'application PHP
 
@@ -85,14 +84,23 @@ assets/              le logo du dépôt
 
 ## Le parcours
 
-Le projet a été construit sur trois branches, une par jour : `day-1` (JavaScript), `day-2` (PHP et base de données) et `day-3` (Docker). `master` porte le résultat final.
+Le projet a été construit sur trois branches, une par jour : `day-1` (JavaScript), `day-2` (PHP et base de données) et `day-3` (Docker). `master` porte le résultat final : l'habillage « Dex signé » et la vitrine web y ont été ajoutés après le rendu.
+
+## Design
+
+L'habillage est celui de la direction « Dex signé » : une coque de Pokédex rouge, du papier crème, la police Poppins et une carte de dresseur qui signe l'auteur (page de la liste uniquement, une signature compacte partout ailleurs). Il a été fait **mobile d'abord** (de 320 px à 1280 px) et vérifié avec les règles WCAG 2.2 niveau AA.
+
+- **Ce qui a changé** : `css/style.css` est entièrement réécrit (thème clair et sombre selon le système, mouvement réduit, couleurs forcées), les polices Poppins sont auto-hébergées dans `css/fonts/` (aucune requête vers Google Fonts), les pages `index.html`, `my-teams.php` et `partials/*.php` reçoivent un balisage additif (lien d'évitement, repères, barre d'onglets, crédits), et deux petits scripts s'ajoutent sans toucher aux autres : `js/ux.js` (annonces pour les lecteurs d'écran, focus à l'ouverture d'une fiche, bouton « retour » du téléphone qui ferme la fiche ouverte, bouton « Choisir un Pokémon » dans les emplacements libres) et `js/teams.js` (confirmation avant de supprimer une équipe).
+- **Ce qui n'a pas changé** : les `id`, les classes et la structure que `js/*.js` fabriquent et que les tests interrogent. `tests.html` donne le même résultat qu'avant.
+- **Mobile** : barre d'onglets collée en bas de l'écran (Pokédex, Mon équipe, Mes équipes), bouton « Ajouter à l'équipe » collé au-dessus, cibles tactiles d'au moins 44 px, champs à 16 px, zones sûres (`env(safe-area-inset-*)`) et `dvh`. Sur grand écran, la barre passe en haut.
+- **Les crédits** : le pied de page de chaque page (`index.html` et `partials/footer.php`) garde le design adapté de Ricardo Schiniegoski (CC BY 4.0), PokéAPI, la mention de marque Nintendo, Game Freak et The Pokémon Company, et la signature « Conçu par Sylvain L. » qui renvoie vers sylvain.sh. Ne les retire pas en modifiant le pied de page.
 
 ## Crédits
 
 - Design adapté du [Pokédex de Ricardo Schiniegoski](https://www.figma.com/community/file/979132880663340794), sous licence CC BY 4.0.
 - Données et images : [PokéAPI](https://pokeapi.co/).
 - Pokémon et les noms des personnages sont des marques de Nintendo, Game Freak et The Pokémon Company. Ce dépôt sert uniquement à l'apprentissage.
-- Police [Poppins](https://github.com/itfoundry/Poppins), sous licence SIL Open Font License 1.1.
+- Police [Poppins](https://github.com/itfoundry/Poppins), sous licence SIL Open Font License 1.1 : la licence est dans `css/fonts/OFL.txt`.
 - Le point de départ du projet est celui de la formation de Mickaël Lambert.
 
 ## Auteur
