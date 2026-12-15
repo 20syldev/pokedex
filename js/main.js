@@ -1,4 +1,4 @@
-// Point d'entrée (fourni) : charge les données, puis lance la liste et l'équipe.
+// Point d'entrée (fourni) : charge les données depuis l'API, puis lance la liste et l'équipe.
 
 /**
  * Affiche une vue et cache les autres.
@@ -29,34 +29,17 @@ document.querySelectorAll('[data-back]').forEach((button) => {
 
 document.querySelector('#open-team').addEventListener('click', () => showView('team'));
 
-/**
- * L'étape 1 marche, mais l'étape 2 n'affiche pas encore les cartes : montre ce que ton code a produit,
- * un bandeau avec le nombre de Pokémon, puis le Pokémon n° 7 en JSON. Les cartes de l'étape 2 prennent le relais.
- */
-function showDataPreview() {
-  const preview = document.querySelector('#data-preview');
-  const showIt = allPokemons.length > 0 && listElement.children.length === 0;
-  preview.hidden = !showIt;
-  if (!showIt) {
-    return;
-  }
-  document.querySelector('#data-preview-title').textContent = `${allPokemons.length} Pokémon chargés`;
-  const squirtle = allPokemons.find((pokemon) => pokemon.id === 7) ?? allPokemons[0];
-  document.querySelector('#data-preview-json').textContent = JSON.stringify(squirtle, null, 2);
-}
-
 async function start() {
   const status = document.querySelector('#list-status');
   try {
     allPokemons = await loadPokedex();
     console.table(allPokemons.slice(0, 5));
     status.textContent = allPokemons.length === 0
-      ? "Aucun Pokémon chargé pour l'instant : c'est l'étape 1, dans js/data.js."
+      ? "Aucun Pokémon chargé pour l'instant : c'est l'étape 5, dans src/pokemon.php."
       : '';
   } catch (error) {
-    // Le réseau (github.io bloqué, pas de connexion) ou une erreur dans js/data.js : la console (F12) dit laquelle.
     console.error(error);
-    status.textContent = `Impossible de charger les Pokémon : ${error.message}. Ouvre la console (F12) pour en savoir plus.`;
+    status.textContent = `Impossible de charger les Pokémon : ${error.message}`;
     status.classList.add('status-error');
     return;
   }
@@ -67,7 +50,6 @@ async function start() {
   list.classList.add('grid-enter');
   setTimeout(() => list.classList.remove('grid-enter'), 1000);
   refreshList();
-  showDataPreview();
 }
 
 start();

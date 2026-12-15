@@ -7,34 +7,32 @@
   <script>
     // Today's tests (provided). Open this page in your browser and follow the dashboard.
     window.TEST_CONFIG = {
-      "title": "Lundi · JavaScript",
+      "title": "Mardi · PHP",
       "chapterBase": "https://formation.mickaellambert.fr/projects/pokedex/",
       "steps": {
-        "1": {
-          "chapter": "01-fetch/"
+        "4": {
+          "chapter": "04-php-page/"
         },
-        "2": {
-          "chapter": "02-display/"
+        "5": {
+          "chapter": "05-database/"
         },
-        "3": {
-          "chapter": "03-team/"
+        "6": {
+          "chapter": "06-session/"
+        },
+        "7": {
+          "chapter": "07-save-team/"
         }
       },
-      "files": [
-        "js/data.js",
-        "js/pokedex.js",
-        "js/team.js"
-      ],
+      "files": [],
       "tests": [
-        "tests/step-1.test.js",
-        "tests/step-2.test.js",
-        "tests/step-3.test.js"
+        "tests/http.js",
+        "tests/step-4.test.js",
+        "tests/step-5.test.js",
+        "tests/step-6.test.js",
+        "tests/step-7.test.js"
       ],
-      "markers": {
-        "js/data.js": "formatNumber",
-        "js/pokedex.js": "createCard",
-        "js/team.js": "isInTeam"
-      }
+      "markers": {},
+      "needsServer": "http://localhost/pokedex/tests.html avec XAMPP (http://localhost:8080/pokedex/tests.html si ton Apache est sur le port 8080), ou http://localhost:8888/pokedex/tests.html avec MAMP."
     };
   </script>
   <link rel="stylesheet" href="tests/test-dashboard.css">

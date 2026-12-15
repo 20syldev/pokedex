@@ -1,4 +1,4 @@
-# Pokédex
+# Pokédex, mardi (PHP)
 
 Le projet fil rouge des trois jours : un Pokédex des 151 premiers Pokémon, avec une équipe à composer.
 
@@ -6,56 +6,65 @@ Le projet fil rouge des trois jours : un Pokédex des 151 premiers Pokémon, ave
 - **Mardi (PHP)** : la même application servie par PHP, avec une base de données et l'équipe enregistrée.
 - **Mercredi (Git et Docker)** : finitions, puis l'application en conteneurs.
 
-Le design est fourni : tu n'écris que le JavaScript. Tout se passe dans le dossier `js/`.
+Tu es sur la base de mardi : la solution de lundi, plus les fichiers PHP à compléter. Le JavaScript de lundi est déjà branché sur ton futur PHP.
 
 ## Démarrer
 
-1. En haut de cette page, clique sur **Use this template**, puis **Create a new repository** : crée ton propre dépôt `pokedex` sur ton compte GitHub.
-2. Clone **ton** dépôt :
-   ```bash
-   git clone https://github.com/<ton-compte>/pokedex.git
-   cd pokedex
-   code .
-   ```
-3. Ouvre `index.html` dans le navigateur (double-clic sur le fichier, depuis ton explorateur de fichiers), avec la console ouverte (F12).
-4. Un commit dès qu'une fonction marche, et un `git push` après chaque commit : ton travail est à l'abri, et c'est l'état de ton dépôt en fin de journée qui compte pour la note du fil rouge.
+1. Démarre Apache et MySQL (XAMPP ou MAMP).
+2. Ton dépôt doit être dans le dossier `htdocs` : `C:\xampp\htdocs` (XAMPP sur Windows), `/Applications/MAMP/htdocs` (MAMP), `/opt/lampp/htdocs` (XAMPP sur Linux). La marche à suivre complète est au début de l'étape 4, sur le site de la formation.
+3. Ouvre les pages **par le serveur**, jamais en double-cliquant :
+
+   | | XAMPP | MAMP |
+   |---|---|---|
+   | Le catalogue | `http://localhost/pokedex/catalog.php` | `http://localhost:8888/pokedex/catalog.php` |
+   | Les tests | `http://localhost/pokedex/tests.html` | `http://localhost:8888/pokedex/tests.html` |
+
+4. À partir de l'étape 5 : copie `config.example.php` en `config.php` et mets-y les identifiants de ta base. `config.php` n'est jamais commité.
 
 ## Les étapes
 
-Les énoncés sont sur le site de la formation, dans le projet **Pokédex** : une page par étape, avec sa mission et les chapitres utiles. Ton formateur te donne le lien de l'étape du jour.
-
-Dans le code, chaque fonction à écrire porte un `TODO` avec son niveau (★ facile, ★★ moyen, ★★★ difficile) et la section de la page de l'étape où se trouve sa consigne.
+Les énoncés sont sur le site de la formation, dans le projet **Pokédex** : une page par étape, avec sa mission. Dans le code, chaque `TODO` porte son niveau (★ facile, ★★ moyen, ★★★ difficile) et le nom de la section de la page de l'étape où se trouve sa consigne.
 
 ## Les tests
 
-Ouvre `tests.html` dans le navigateur, à côté d'`index.html` : chaque test dit `OK` ou `À FAIRE`, avec la valeur attendue et celle que ta fonction renvoie. Au départ, presque tout est à faire ; recharge la page après chaque fonction écrite. `tests.html?step=1` n'affiche que les tests de l'étape 1.
+`tests.html`, ouvert par le serveur, lance les tests de mardi. La colonne de gauche donne le score de chaque étape : c'est lui qui compte, la grande jauge compte toute la journée. Clique sur un test raté pour voir ce qu'il a envoyé et ce que ton PHP a répondu.
 
-Les tests vérifient les fonctions qui calculent (données, recherche, règles de l'équipe). L'affichage se vérifie à l'écran, dans `index.html`. Ne modifie pas les tests pour les faire passer : modifie ton code.
+Les tests créent des équipes nommées « [test] … » et les suppriment ensuite. Ne modifie pas les tests pour les faire passer : modifie ton code.
 
-**Bloqué ?** Après chaque correction en direct, la solution de l'étape est sur une branche de ce dépôt : `step-1-solution`, `step-2-solution`, `step-3-solution`. Pour remplacer seulement le fichier de l'étape, sans toucher au reste de ton code :
+## Bloqué ?
+
+Après chaque correction en direct, la solution de l'étape est sur une branche de ce dépôt. Pour remplacer seulement les fichiers de l'étape, sans toucher au reste :
 
 ```bash
-git remote add starter https://github.com/mickaellambert-training/pokedex.git   # une seule fois
 git fetch starter
-git checkout starter/step-1-solution -- js/data.js
+git checkout starter/step-4-solution -- catalog.php
 ```
 
-(`step-2-solution` et `js/pokedex.js` pour l'étape 2, `step-3-solution` et `js/team.js` pour l'étape 3.) Sans Git, chaque solution se télécharge aussi en zip : [étape 1](https://github.com/mickaellambert-training/pokedex/archive/refs/heads/step-1-solution.zip), [étape 2](https://github.com/mickaellambert-training/pokedex/archive/refs/heads/step-2-solution.zip), [étape 3](https://github.com/mickaellambert-training/pokedex/archive/refs/heads/step-3-solution.zip).
+| Étape | Branche | Fichiers |
+|---|---|---|
+| 4 | `step-4-solution` | `catalog.php` |
+| 5 | `step-5-solution` | `src/db.php` `src/pokemon.php` `catalog.php` `api/pokemon.php` |
+| 6 | `step-6-solution` | `src/team.php` `api/team.php` |
+| 7 | `step-7-solution` | `save-team.php` `my-teams.php` `delete-team.php` |
+
+Récupérer une solution est permis, mais ça se voit dans l'historique et ça ne compte pas comme une étape faite.
 
 ## Organisation des fichiers
 
 ```
-index.html        les trois vues (liste, fiche, équipe)
-css/style.css     le design, fourni : tu n'as pas à le modifier
-js/data.js        étape 1 : charger et transformer les données
-js/pokedex.js     étape 2 : la liste, la recherche, le tri, la fiche
-js/team.js        étape 3 : l'équipe
-js/main.js        fourni : le point d'entrée, qui enchaîne le tout
-tests.html        les tests, à ouvrir dans le navigateur
-tests/            le lanceur et les tests de chaque étape, fournis
+catalog.php          étape 4 : une première page PHP
+partials/            l'en-tête et le pied de page communs, fournis
+config.example.php   modèle de config.php (identifiants de la base)
+database/pokedex.sql la base, à importer dans phpMyAdmin (étape 5)
+src/                 les fonctions PHP : base, Pokémon, équipe
+api/                 les adresses appelées par le JavaScript, qui répondent du JSON
+save-team.php        étape 7 : enregistrer l'équipe
+my-teams.php         étape 7 : les équipes enregistrées
+delete-team.php      étape 7, bonus : supprimer une équipe
+js/                  le JavaScript de lundi, branché sur api/
+tests.html, tests/   les tests de mardi (tests/cleanup.php efface les équipes « [test] »)
 ```
 
-Les données viennent du dépôt [pokedex-data](https://github.com/mickaellambert-training/pokedex-data), qui décrit chaque champ.
 
 ## Crédits
 
