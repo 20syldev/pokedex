@@ -1,0 +1,13 @@
+# Wednesday (provided): what never goes into the image.
+.git
+.vscode
+.DS_Store
+node_modules
+# Your local settings (XAMPP, MAMP): the image gets config.docker.php instead.
+config.php
+# Files the application never reads: Apache would serve them to anyone (the password of compose.yaml, the SQL).
+compose.yaml
+Dockerfile
+.dockerignore
+database
+README.md

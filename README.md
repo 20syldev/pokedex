@@ -1,4 +1,4 @@
-# Pokédex, mardi (PHP)
+# Pokédex, mercredi (Docker)
 
 Le projet fil rouge des trois jours : un Pokédex des 151 premiers Pokémon, avec une équipe à composer.
 
@@ -6,20 +6,20 @@ Le projet fil rouge des trois jours : un Pokédex des 151 premiers Pokémon, ave
 - **Mardi (PHP)** : la même application servie par PHP, avec une base de données et l'équipe enregistrée.
 - **Mercredi (Git et Docker)** : finitions, puis l'application en conteneurs.
 
-Tu es sur la base de mardi : la solution de lundi, plus les fichiers PHP à compléter. Le JavaScript de lundi est déjà branché sur ton futur PHP.
+Tu es sur la base de mercredi : la solution de mardi, plus les fichiers Docker à compléter (`compose.yaml`, `Dockerfile`). L'application marche déjà avec XAMPP ou MAMP ; aujourd'hui, elle part dans des conteneurs.
 
 ## Démarrer
 
-1. Démarre Apache et MySQL (XAMPP ou MAMP).
-2. Ton dépôt doit être dans le dossier `htdocs` : `C:\xampp\htdocs` (XAMPP sur Windows), `/Applications/MAMP/htdocs` (MAMP), `/opt/lampp/htdocs` (XAMPP sur Linux). La marche à suivre complète est au début de l'étape 4, sur le site de la formation.
-3. Ouvre les pages **par le serveur**, jamais en double-cliquant :
+1. Docker Desktop est lancé (Windows, Mac) : `docker run hello-world` affiche « Hello from Docker! ».
+2. Étape 8 : la base de données passe dans un conteneur. L'application reste sur XAMPP ou MAMP, avec `config.php` sur le port `3307`.
+3. Étape 9 : toute l'application passe dans des conteneurs, avec `docker compose up -d --build`. Elle s'ouvre alors sur :
 
-   | | XAMPP | MAMP |
-   |---|---|---|
-   | Le catalogue | `http://localhost/pokedex/catalog.php` | `http://localhost:8888/pokedex/catalog.php` |
-   | Les tests | `http://localhost/pokedex/tests.html` | `http://localhost:8888/pokedex/tests.html` |
+   | | Adresse |
+   |---|---|
+   | Le Pokédex | `http://localhost:8080/` |
+   | Les tests | `http://localhost:8080/tests.html` |
 
-4. À partir de l'étape 5 : copie `config.example.php` en `config.php` et mets-y les identifiants de ta base. `config.php` n'est jamais commité.
+4. Étape 10 : l'image part sur Docker Hub.
 
 ## Les étapes
 
@@ -27,7 +27,7 @@ Les énoncés sont sur le site de la formation, dans le projet **Pokédex** : un
 
 ## Les tests
 
-`tests.html`, ouvert par le serveur, lance les tests de mardi. La colonne de gauche donne le score de chaque étape : c'est lui qui compte, la grande jauge compte toute la journée. Clique sur un test raté pour voir ce qu'il a envoyé et ce que ton PHP a répondu.
+`tests.html`, ouvert par le serveur, lance les tests de mardi et de mercredi. La colonne de gauche donne le score de chaque étape : c'est lui qui compte, la grande jauge compte toute la journée. Clique sur un test raté pour voir ce qu'il a envoyé et ce que ton PHP a répondu.
 
 Les tests créent des équipes nommées « [test] … » et les suppriment ensuite. Ne modifie pas les tests pour les faire passer : modifie ton code.
 
@@ -46,6 +46,9 @@ git checkout starter/step-4-solution -- catalog.php
 | 5 | `step-5-solution` | `src/db.php` `src/pokemon.php` `catalog.php` `api/pokemon.php` |
 | 6 | `step-6-solution` | `src/team.php` `api/team.php` |
 | 7 | `step-7-solution` | `save-team.php` `my-teams.php` `delete-team.php` |
+| 8 | `step-8-solution` | `compose.yaml` |
+| 9 | `step-9-solution` | `Dockerfile` `compose.yaml` |
+| 10 | `step-10-solution` | `compose.yaml` `database/Dockerfile` |
 
 Récupérer une solution est permis, mais ça se voit dans l'historique et ça ne compte pas comme une étape faite.
 
@@ -55,14 +58,19 @@ Récupérer une solution est permis, mais ça se voit dans l'historique et ça n
 catalog.php          étape 4 : une première page PHP
 partials/            l'en-tête et le pied de page communs, fournis
 config.example.php   modèle de config.php (identifiants de la base)
-database/pokedex.sql la base, à importer dans phpMyAdmin (étape 5)
+database/pokedex.sql la base, à importer dans phpMyAdmin (étape 5) ou dans un conteneur (étape 8)
 src/                 les fonctions PHP : base, Pokémon, équipe
 api/                 les adresses appelées par le JavaScript, qui répondent du JSON
 save-team.php        étape 7 : enregistrer l'équipe
 my-teams.php         étape 7 : les équipes enregistrées
 delete-team.php      étape 7, bonus : supprimer une équipe
 js/                  le JavaScript de lundi, branché sur api/
-tests.html, tests/   les tests de mardi (tests/cleanup.php efface les équipes « [test] »)
+tests.html, tests/   les tests de mardi et de mercredi (tests/cleanup.php efface les équipes « [test] »)
+compose.yaml         étapes 8 et 9 : les conteneurs du projet
+Dockerfile           étape 9 : la recette de l'image de l'application
+.dockerignore        ce qui n'entre jamais dans l'image, fourni
+config.docker.php    les réglages de la base dans Docker, fournis
+api/db-info.php      où tournent la base et le serveur web (tests des étapes 8 et 9), fourni
 ```
 
 
