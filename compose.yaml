@@ -18,6 +18,8 @@ services:
 
   app:
     build: .
+    image: 20syldev/pokedex:1.0
+    platform: linux/amd64
     ports:
       - "8080:80"
     environment:
