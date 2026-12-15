@@ -1,0 +1,48 @@
+import { PokemonImage } from "@/components/PokemonImage";
+import { cn } from "@/lib/utils";
+
+interface SilhouetteProps {
+    id: number;
+    name: string;
+    revealed: boolean;
+    className?: string;
+}
+
+/**
+ * Official artwork shown as a black silhouette until the answer, then revealed in color.
+ *
+ * The silhouette is a CSS filter (brightness 0), flipped to white in dark mode so it stays visible
+ * on the dark stage. The reveal is a short filter transition that only runs when motion is allowed.
+ * The accessible name stays neutral until the reveal, so the alternative text never gives the answer
+ * away, then becomes the name of the Pokemon.
+ *
+ * @param id - National dex number of the Pokemon to show
+ * @param name - French name, used only once revealed
+ * @param revealed - True after the answer
+ * @param className - Extra classes for the stage, for example to cap its size
+ */
+export function Silhouette({ id, name, revealed, className }: SilhouetteProps) {
+    return (
+        <div
+            role="img"
+            aria-label={revealed ? `Illustration de ${name}` : "Silhouette d’un Pokémon mystère"}
+            className={cn(
+                "flex w-full items-center justify-center overflow-hidden rounded-3xl bg-secondary shadow-screen",
+                className,
+            )}
+        >
+            <PokemonImage
+                id={id}
+                name={name}
+                decorative
+                priority
+                className={cn(
+                    "h-[88%] w-auto drop-shadow-lg transition-[filter,scale] duration-700 ease-dex motion-reduce:transition-none",
+                    revealed
+                        ? "scale-100 brightness-100 invert-0"
+                        : "scale-95 brightness-0 dark:invert",
+                )}
+            />
+        </div>
+    );
+}

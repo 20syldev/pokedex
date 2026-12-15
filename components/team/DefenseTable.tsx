@@ -1,0 +1,79 @@
+import { TriangleAlert } from "lucide-react";
+
+import { TypeBadge } from "@/components/TypeBadge";
+import { DANGER_THRESHOLD, type DefenseRow, listTypes } from "@/lib/coverage";
+import { cn } from "@/lib/utils";
+import type { PokemonType } from "@/types/pokemon";
+
+interface DefenseTableProps {
+    rows: readonly DefenseRow[];
+    dangerTypes: readonly PokemonType[];
+}
+
+/**
+ * Table of the 18 attacking types: how many members are weak, resist or are immune.
+ *
+ * A type that hits at least three members is flagged with a warning icon and the word "Menace",
+ * and its row is tinted, so the alert never rests on color alone. A sentence above the table sums
+ * the flagged types up for screen readers. The table has four narrow columns so it fits 320 px
+ * without scrolling sideways.
+ *
+ * @param rows - One row per attacking type, in canonical order
+ * @param dangerTypes - Types flagged as a threat, in canonical order
+ */
+export function DefenseTable({ rows, dangerTypes }: DefenseTableProps) {
+    return (
+        <div className="grid gap-3">
+            <p className="text-sm">
+                {dangerTypes.length > 0
+                    ? `${dangerTypes.length > 1 ? "Menaces" : "Menace"} : ${listTypes(dangerTypes)} ${dangerTypes.length > 1 ? "touchent chacun" : "touche"} au moins ${DANGER_THRESHOLD} membres de l’équipe.`
+                    : `Aucun type ne touche ${DANGER_THRESHOLD} membres ou plus à la fois.`}
+            </p>
+            <table className="w-full table-fixed border-collapse text-sm">
+                <caption className="sr-only">
+                    Faiblesses et résistances de l’équipe face aux 18 types d’attaque
+                </caption>
+                <thead>
+                    <tr className="border-b-2 text-xs leading-tight">
+                        <th scope="col" className="w-[40%] py-2 pr-1 text-left font-semibold">
+                            Type d’attaque
+                        </th>
+                        <th scope="col" className="px-0.5 py-2 text-center font-semibold">
+                            Faibles
+                        </th>
+                        <th scope="col" className="px-0.5 py-2 text-center font-semibold">
+                            Résistent
+                        </th>
+                        <th scope="col" className="px-0.5 py-2 text-center font-semibold">
+                            Immunes
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows.map((row) => (
+                        <tr
+                            key={row.type}
+                            className={cn("border-b", row.danger && "bg-destructive/10 font-bold")}
+                        >
+                            <th scope="row" className="py-1.5 pr-1 pl-1 text-left font-normal">
+                                <TypeBadge type={row.type} />
+                                {row.danger ? (
+                                    <span className="mt-1 flex items-center gap-1 text-xs font-bold text-destructive-text">
+                                        <TriangleAlert
+                                            className="size-3.5 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        Menace
+                                    </span>
+                                ) : null}
+                            </th>
+                            <td className="px-0.5 text-center tabular-nums">{row.weak}</td>
+                            <td className="px-0.5 text-center tabular-nums">{row.resist}</td>
+                            <td className="px-0.5 text-center tabular-nums">{row.immune}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}

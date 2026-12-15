@@ -1,0 +1,72 @@
+import { LibraryBig, Undo2 } from "lucide-react";
+import Link from "next/link";
+import type { CSSProperties } from "react";
+
+import { BoosterCard } from "@/components/boosters/BoosterCard";
+import { Button } from "@/components/ui/button";
+import { formatPercent, type OpenedCard, summaryText } from "@/lib/boosters";
+import { formatCount } from "@/lib/format";
+
+interface PackSummaryProps {
+    cards: OpenedCard[];
+    caught: number;
+    total: number;
+}
+
+/**
+ * Summary of an opened pack: the five cards, how many are new, the collection progress and the exits.
+ *
+ * The progress bar is a decorative echo of the sentence above it, which gives the exact count and
+ * percentage in text. The "open another pack" action lives in the sticky bar of the game, the two
+ * links here lead to the collection and back to the games hub.
+ *
+ * @param cards - The five opened cards with their new or duplicate status
+ * @param caught - Number of different Pokemon owned once the pack is added
+ * @param total - Number of Pokemon in the dataset
+ */
+export function PackSummary({ cards, caught, total }: PackSummaryProps) {
+    const newCount = cards.filter((card) => card.isNew).length;
+    const share = total > 0 ? caught / total : 0;
+
+    return (
+        <div className="grid gap-5">
+            <p className="text-lg font-bold">{summaryText(newCount, cards.length - newCount)}</p>
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                {cards.map((card) => (
+                    <li key={card.entry.id} className="min-w-0">
+                        <BoosterCard card={card} size="compact" className="h-full" />
+                    </li>
+                ))}
+            </ul>
+            <div className="grid gap-2 rounded-2xl border bg-card p-4">
+                <p className="font-semibold">
+                    Collection : {formatCount(caught)} sur {formatCount(total)} Pokémon capturés (
+                    {formatPercent(share)})
+                </p>
+                <span
+                    aria-hidden="true"
+                    className="h-3 overflow-hidden rounded-full bg-secondary ring-1 ring-border ring-inset"
+                >
+                    <span
+                        style={{ "--progress": `${share * 100}%` } as CSSProperties}
+                        className="block h-full w-(--progress) min-w-1 rounded-full bg-primary-text"
+                    />
+                </span>
+            </div>
+            <div className="flex flex-wrap gap-3">
+                <Button asChild variant="outline" className="grow scroll-mb-32 sm:grow-0">
+                    <Link href="/collection/">
+                        <LibraryBig aria-hidden="true" />
+                        Voir ma collection
+                    </Link>
+                </Button>
+                <Button asChild variant="outline" className="grow scroll-mb-32 sm:grow-0">
+                    <Link href="/jeux/">
+                        <Undo2 aria-hidden="true" />
+                        Retour aux jeux
+                    </Link>
+                </Button>
+            </div>
+        </div>
+    );
+}

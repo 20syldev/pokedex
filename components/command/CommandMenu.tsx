@@ -1,0 +1,216 @@
+"use client";
+
+import { Command } from "cmdk";
+import {
+    BookOpen,
+    CircleHelp,
+    Gamepad2,
+    Gift,
+    GitCompareArrows,
+    LibraryBig,
+    type LucideIcon,
+    Search,
+    Shuffle,
+    Users,
+    X,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+
+import { PokemonImage } from "@/components/PokemonImage";
+import { TypeBadge } from "@/components/TypeBadge";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useIsMac } from "@/hooks/useIsMac";
+import { POKEMON_COUNT } from "@/lib/constants";
+import { formatNumber } from "@/lib/format";
+import { getAll, normalize, search } from "@/lib/pokemon";
+
+interface PageEntry {
+    href: string;
+    label: string;
+    icon: LucideIcon;
+    keywords: string;
+}
+
+interface CommandMenuProps {
+    onNavigate: () => void;
+}
+
+// Shared look of every entry: 48 px tall at least, a visible outline on the highlighted one
+const ITEM_CLASS =
+    "flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl px-3 py-1.5 data-[selected=true]:bg-secondary data-[selected=true]:outline-2 data-[selected=true]:outline-offset-[-2px] data-[selected=true]:outline-foreground";
+
+// Number of Pokemon listed at most, the list stays short enough for a phone screen
+const MAX_POKEMON = 8;
+
+// Destinations of the site, with extra words that also find them
+const PAGES: readonly PageEntry[] = [
+    { href: "/", label: "Pokédex", icon: BookOpen, keywords: "accueil liste home" },
+    { href: "/equipe", label: "Équipe", icon: Users, keywords: "team six" },
+    { href: "/comparer", label: "Comparer", icon: GitCompareArrows, keywords: "comparaison duel" },
+    { href: "/jeux", label: "Jeux", icon: Gamepad2, keywords: "jouer" },
+    { href: "/quiz", label: "Quiz", icon: CircleHelp, keywords: "jeu question" },
+    { href: "/boosters", label: "Boosters", icon: Gift, keywords: "jeu paquet cartes" },
+    { href: "/collection", label: "Collection", icon: LibraryBig, keywords: "capturés vus" },
+];
+
+/**
+ * Picks a random national dex number.
+ *
+ * @returns An integer from 1 to POKEMON_COUNT
+ */
+function randomId(): number {
+    return 1 + Math.floor(Math.random() * POKEMON_COUNT);
+}
+
+/**
+ * Content of the command palette: search field, pages, matching Pokemon and a key hint.
+ *
+ * cmdk handles the combobox and listbox semantics and the arrow keys. Its own filtering is off
+ * because 1025 items would be slow: the list is built with the shared search (name or number,
+ * accents ignored). With nothing typed only the pages and a random Pokemon are offered. A polite
+ * status line, updated once typing pauses, tells how many results there are. This module loads
+ * on demand, see CommandPalette.
+ *
+ * @param onNavigate - Called when an entry is chosen, to close the dialog
+ */
+export function CommandMenu({ onNavigate }: CommandMenuProps) {
+    const router = useRouter();
+    const isMac = useIsMac();
+    const [query, setQuery] = useState("");
+    const needle = normalize(query);
+
+    const pokemon = useMemo(
+        () => (needle === "" ? [] : search(getAll(), query).slice(0, MAX_POKEMON)),
+        [needle, query],
+    );
+    const pages = useMemo(
+        () =>
+            PAGES.filter(
+                (page) =>
+                    needle === "" || normalize(`${page.label} ${page.keywords}`).includes(needle),
+            ),
+        [needle],
+    );
+    const showRandom =
+        needle === "" || normalize("pokémon au hasard aléatoire random").includes(needle);
+    const total = pokemon.length + pages.length + (showRandom ? 1 : 0);
+    const status = useDebouncedValue(
+        total === 0 ? "Aucun résultat." : `${total} résultat${total > 1 ? "s" : ""}.`,
+        500,
+    );
+
+    const go = (href: string) => {
+        onNavigate();
+        router.push(href);
+    };
+
+    return (
+        <Command
+            shouldFilter={false}
+            loop
+            label="Recherche rapide"
+            className="flex min-h-0 flex-col"
+        >
+            <div className="relative border-b-2 p-3">
+                <Search
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-7 size-5 -translate-y-1/2 text-primary-text"
+                />
+                <Command.Input
+                    autoFocus
+                    value={query}
+                    onValueChange={setQuery}
+                    placeholder="Nom, numéro ou page"
+                    inputMode="search"
+                    enterKeyHint="go"
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    aria-label="Rechercher un Pokémon ou une page"
+                    className="h-12 w-full rounded-full border-[1.5px] border-input bg-card pr-14 pl-12 text-base font-medium placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+                />
+                <button
+                    type="button"
+                    onClick={onNavigate}
+                    className="absolute top-3 right-3 grid size-12 place-items-center rounded-full hover:bg-secondary"
+                >
+                    <X aria-hidden="true" className="size-5" />
+                    <span className="sr-only">Fermer</span>
+                </button>
+            </div>
+
+            <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-primary-text [&_[cmdk-group-heading]]:uppercase">
+                <Command.Empty className="px-3 py-8 text-center text-sm font-semibold">
+                    Aucun résultat pour « {query} ».
+                </Command.Empty>
+
+                {pokemon.length > 0 ? (
+                    <Command.Group heading="Pokémon">
+                        {pokemon.map((item) => (
+                            <Command.Item
+                                key={item.id}
+                                value={`pokemon-${item.id}`}
+                                onSelect={() => go(`/pokemon/${item.id}/`)}
+                                className={ITEM_CLASS}
+                            >
+                                <PokemonImage
+                                    id={item.id}
+                                    name={item.name}
+                                    variant="sprite"
+                                    decorative
+                                    className="size-11"
+                                />
+                                <span className="grid min-w-0 flex-1">
+                                    <span className="font-bold">{item.name}</span>
+                                    <span className="text-xs text-muted-foreground">
+                                        {formatNumber(item.id)}
+                                    </span>
+                                </span>
+                                <span className="flex gap-1">
+                                    {item.types.map((type) => (
+                                        <TypeBadge key={type} type={type} />
+                                    ))}
+                                </span>
+                            </Command.Item>
+                        ))}
+                    </Command.Group>
+                ) : null}
+
+                {pages.length > 0 || showRandom ? (
+                    <Command.Group heading="Pages">
+                        {pages.map((page) => (
+                            <Command.Item
+                                key={page.href}
+                                value={`page-${page.href}`}
+                                onSelect={() => go(page.href)}
+                                className={ITEM_CLASS}
+                            >
+                                <page.icon aria-hidden="true" className="size-5 shrink-0" />
+                                <span className="font-semibold">{page.label}</span>
+                            </Command.Item>
+                        ))}
+                        {showRandom ? (
+                            <Command.Item
+                                value="action-random"
+                                onSelect={() => go(`/pokemon/${randomId()}/`)}
+                                className={ITEM_CLASS}
+                            >
+                                <Shuffle aria-hidden="true" className="size-5 shrink-0" />
+                                <span className="font-semibold">Un Pokémon au hasard</span>
+                            </Command.Item>
+                        ) : null}
+                    </Command.Group>
+                ) : null}
+            </Command.List>
+
+            <p role="status" className="sr-only">
+                {status}
+            </p>
+            <p className="hidden border-t-2 px-4 py-2.5 text-xs text-muted-foreground lg:block">
+                Flèches pour choisir, Entrée pour ouvrir, Échap pour fermer. Raccourci :{" "}
+                {isMac ? "Cmd" : "Ctrl"} K.
+            </p>
+        </Command>
+    );
+}

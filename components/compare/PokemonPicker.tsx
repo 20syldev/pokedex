@@ -1,0 +1,146 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+import { PokemonImage } from "@/components/PokemonImage";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { formatNumber, typeName } from "@/lib/format";
+import { getAll, search } from "@/lib/pokemon";
+
+interface PokemonPickerProps {
+    open: boolean;
+    title: string;
+    excluded: readonly number[];
+    onOpenChange: (open: boolean) => void;
+    onSelect: (id: number) => void;
+    onCloseFocus: () => void;
+}
+
+// Maximum number of rows rendered, a longer list is narrowed by typing
+const MAX_RESULTS = 30;
+
+/**
+ * Search dialog to choose one Pokemon by name or number, built for a thumb.
+ *
+ * A Radix dialog traps the focus and returns it to the button that opened it. It holds a labelled
+ * search field (16 px text, no auto-correction) and a list of 56 px tall buttons, so the list is
+ * a real list of real buttons that screen readers and keyboards handle natively. The number of
+ * results is announced politely. Pokemon already compared are left out. The search runs on the
+ * French name or the number, ignoring accents and case.
+ *
+ * @param open - Whether the dialog is shown
+ * @param title - Dialog title, for example "Choisir le Pokemon A"
+ * @param excluded - Ids already compared, not offered again
+ * @param onOpenChange - Called with the new state when the dialog asks to open or close
+ * @param onSelect - Called with the chosen id, the dialog closes itself afterwards
+ * @param onCloseFocus - Called when the dialog has closed, so the page puts the focus where it belongs
+ */
+export function PokemonPicker({
+    open,
+    title,
+    excluded,
+    onOpenChange,
+    onSelect,
+    onCloseFocus,
+}: PokemonPickerProps) {
+    const [query, setQuery] = useState("");
+
+    const matches = useMemo(
+        () => search(getAll(), query).filter((pokemon) => !excluded.includes(pokemon.id)),
+        [query, excluded],
+    );
+    const shown = matches.slice(0, MAX_RESULTS);
+
+    const handleOpenChange = (next: boolean) => {
+        if (!next) setQuery("");
+
+        onOpenChange(next);
+    };
+
+    const handleSelect = (id: number) => {
+        setQuery("");
+        onSelect(id);
+        onOpenChange(false);
+    };
+
+    const summary =
+        matches.length === 0
+            ? "Aucun Pokémon trouvé."
+            : `${matches.length} résultat${matches.length > 1 ? "s" : ""}${
+                  matches.length > shown.length ? `, ${shown.length} affichés` : ""
+              }.`;
+
+    return (
+        <Dialog open={open} onOpenChange={handleOpenChange}>
+            <DialogContent
+                onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    onCloseFocus();
+                }}
+                className="top-4 grid-rows-[auto_auto_auto_minmax(0,1fr)] translate-y-0 gap-3 p-4 pt-14 sm:top-[10dvh]"
+            >
+                <DialogHeader>
+                    <DialogTitle className="text-xl">{title}</DialogTitle>
+                    <DialogDescription>
+                        Recherchez par nom ou par numéro du Pokédex.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-1.5">
+                    <Label htmlFor="picker-search" className="text-sm font-semibold">
+                        Nom ou numéro
+                    </Label>
+                    <Input
+                        id="picker-search"
+                        type="search"
+                        inputMode="search"
+                        enterKeyHint="search"
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder="Pikachu, 25…"
+                    />
+                </div>
+                <p role="status" className="text-sm text-muted-foreground">
+                    {summary}
+                </p>
+                <ul className="grid max-h-[50dvh] gap-1.5 overflow-y-auto overscroll-contain">
+                    {shown.map((pokemon) => (
+                        <li key={pokemon.id}>
+                            <button
+                                type="button"
+                                onClick={() => handleSelect(pokemon.id)}
+                                className="flex min-h-14 w-full items-center gap-3 rounded-xl border bg-card px-2 text-left transition-colors hover:bg-secondary"
+                            >
+                                <PokemonImage
+                                    id={pokemon.id}
+                                    name={pokemon.name}
+                                    variant="sprite"
+                                    decorative
+                                    className="size-12"
+                                />
+                                <span className="grid min-w-0">
+                                    <span className="font-semibold">{pokemon.name}</span>
+                                    <span className="text-xs text-muted-foreground">
+                                        {formatNumber(pokemon.id)},{" "}
+                                        {pokemon.types.map(typeName).join(" et ")}
+                                    </span>
+                                </span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            </DialogContent>
+        </Dialog>
+    );
+}
