@@ -41,7 +41,7 @@ L'image de l'application est publiée sur Docker Hub : `20syldev/pokedex:1.0`. E
 
 Sans réglage, l'application reste celle de la formation : tout le monde voit les mêmes équipes. Avec la variable d'environnement `POKEDEX_ACCOUNTS=1` (dans `compose.yaml`, sous `environment` du service `app`), chacun crée un compte avec un nom d'utilisateur et un mot de passe, sans adresse e-mail, et ne voit et ne supprime que ses propres équipes.
 
-- **Pages** : `register.php`, `login.php`, `logout.php` et `account.php` (supprimer le compte et ses équipes, mot de passe redemandé). Elles répondent 404 quand les comptes sont désactivés.
+- **Pages** : `register.php`, `login.php`, `logout.php` et `account.php` (supprimer le compte et ses équipes, mot de passe redemandé ; voir aussi [l'administration](#ladministration)). Elles répondent 404 quand les comptes sont désactivés.
 - **Sans compte**, on parcourt le Pokédex et on compose une équipe. « Enregistrer » mène à la connexion, et l'équipe est toujours là au retour.
 - **Règles** : nom de 3 à 20 lettres sans accent, chiffres, `_` et `-`, unique sans tenir compte de la casse ; mot de passe de 10 à 200 caractères, pris en entier (les plus courants sont refusés) ; 20 équipes par compte, 1 000 comptes en tout.
 - **Sécurité** : mots de passe hachés avec `password_hash` (bcrypt, après un condensé SHA-384 pour que rien ne soit tronqué), jeton CSRF sur chaque formulaire, nouvel identifiant de session à la connexion et à la déconnexion, cookie `HttpOnly` et `SameSite=Lax` (et `Secure` en HTTPS).
@@ -49,6 +49,27 @@ Sans réglage, l'application reste celle de la formation : tout le monde voit le
 - **Données gardées** : le nom d'utilisateur, l'empreinte du mot de passe et les équipes. Un mot de passe perdu ne peut pas être récupéré.
 - **Essais de mot de passe** : après 10 mots de passe faux pour un même nom, la connexion à ce nom attend la fin d'une période de 10 minutes. Quelqu'un qui connaît un nom peut donc le bloquer un moment ; les appareils déjà connectés ne sont pas touchés.
 - **À prévoir en ligne** : ce frein ne porte que sur un nom à la fois, et rien ne limite les inscriptions ni les enregistrements. Une règle de limitation devant le serveur (proxy, pare-feu applicatif) doit couvrir `register.php`, `login.php`, `account.php`, `logout.php`, `save-team.php`, `delete-team.php` et `api/team.php`.
+
+### L'administration
+
+`account.php?admin` montre à un administrateur le nombre de comptes et d'équipes, la liste des comptes (nom, date de création, nombre d'équipes), et permet de supprimer le compte de quelqu'un d'autre : une page de confirmation redemande le mot de passe de l'administrateur, avec la même limite de 10 essais par 10 minutes que la connexion, comptée à part. Ni son propre compte ni celui d'un autre administrateur ne se suppriment de là. Pour tout autre visiteur, le paramètre est ignoré et la page reste « Mon compte ».
+
+Le rôle ne se donne que dans la base : le compte MySQL de l'application n'a que `SELECT` sur la table `admin`. Après avoir créé son compte sur le site, exécuter avec un compte qui peut écrire dans la base :
+
+```sql
+INSERT INTO admin (account_id) SELECT id FROM account WHERE username = 'votre-nom';
+```
+
+Le rôle s'applique à la page suivante. Sur une base importée avant ce rôle, créer d'abord la table (sans elle, personne n'est administrateur et le reste fonctionne) :
+
+```sql
+CREATE TABLE admin (
+  account_id INT UNSIGNED PRIMARY KEY,
+  FOREIGN KEY (account_id) REFERENCES account (id) ON DELETE CASCADE
+);
+```
+
+### La base
 
 Le compte MySQL de l'application a besoin de `SELECT` sur la base, `INSERT` et `DELETE` sur `team` et `account`, et `INSERT` sur `team_member`.
 
@@ -110,7 +131,7 @@ delete-team.php      supprimer une équipe
 register.php         créer un compte (avec POKEDEX_ACCOUNTS=1)
 login.php            se connecter
 logout.php           se déconnecter
-account.php          mon compte, et sa suppression
+account.php          mon compte, sa suppression, et l'administration
 js/                  le JavaScript, branché sur api/
 tests.html, tests/   les tests (tests/cleanup.php efface les équipes « [test] »)
 compose.yaml         les conteneurs du projet
