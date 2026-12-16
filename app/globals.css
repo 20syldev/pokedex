@@ -594,6 +594,21 @@
 }
 
 @layer base {
+    /* A double click on a control must not select its label */
+    button,
+    summary,
+    label,
+    header a,
+    nav a,
+    [role="button"],
+    [role="tab"],
+    [role="option"],
+    [role="menuitem"],
+    [data-slot="button"] {
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
     * {
         border-color: var(--border);
     }
