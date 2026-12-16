@@ -126,7 +126,7 @@ Le projet a été construit sur trois branches, une par jour : `day-1` (JavaScri
 
 ## Design
 
-L'habillage est celui de la direction « Dex signé » : une coque de Pokédex rouge, du papier crème, la police Poppins et une carte de dresseur qui signe l'auteur (page de la liste uniquement, une signature compacte partout ailleurs). Il a été fait **mobile d'abord** (de 320 px à 1280 px) et vérifié avec les règles WCAG 2.2 niveau AA.
+L'habillage est celui de la direction « Dex signé » : une coque de Pokédex rouge, du papier crème, la police Poppins et une carte qui signe l'auteur (page de la liste uniquement, une signature compacte partout ailleurs). Il a été fait **mobile d'abord** (de 320 px à 1280 px) et vérifié avec les règles WCAG 2.2 niveau AA.
 
 - **Ce qui a changé** : `css/style.css` est entièrement réécrit (thème clair et sombre selon le système, mouvement réduit, couleurs forcées), les polices Poppins sont auto-hébergées dans `css/fonts/` (aucune requête vers Google Fonts), les pages `index.html`, `my-teams.php` et `partials/*.php` reçoivent un balisage additif (lien d'évitement, repères, barre d'onglets, crédits), et deux petits scripts s'ajoutent sans toucher aux autres : `js/ux.js` (annonces pour les lecteurs d'écran, focus à l'ouverture d'une fiche, bouton « retour » du téléphone qui ferme la fiche ouverte, bouton « Choisir un Pokémon » dans les emplacements libres) et `js/teams.js` (confirmation avant de supprimer une équipe).
 - **Ce qui n'a pas changé** : les `id`, les classes et la structure que `js/*.js` fabriquent et que les tests interrogent. `tests.html` donne le même résultat qu'avant.
