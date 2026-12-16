@@ -80,6 +80,31 @@ Un navigateur qui demande une ancienne adresse est renvoyé vers la nouvelle (30
 - **Comparer** (`/compare`) : deux ou trois Pokémon côte à côte, avec un verdict, les faiblesses et les statistiques en graphique et en tableau. L'adresse se partage telle quelle.
 - **Mon équipe** : pour chaque type d'attaque, le nombre de membres faibles, résistants ou immunisés, et jusqu'à trois Pokémon qui couvrent les faiblesses.
 
+## Français et anglais
+
+L'interface existe en français, par défaut, et en anglais. Le commutateur FR / EN, en haut de chaque page, garde le choix un an dans le cookie `pokedex_lang`. La langue du navigateur n'est pas lue : sans ce cookie, tout le monde voit le français, y compris les tests du cours.
+
+- Les textes sont dans [`lang/fr.json`](lang/fr.json) et [`lang/en.json`](lang/en.json) : des clés à plat, `{nom}` pour les valeurs insérées, `.one` et `.other` pour les pluriels. PHP les lit avec `src/i18n.php`, le JavaScript les reçoit de `api/lang.php` et les lit avec `js/i18n.js`.
+- `index.html` reste écrit en français, ses éléments marqués `data-i18n` sont traduits dans le navigateur.
+- En anglais, les noms des 1 025 Pokémon, les descriptions des 151 premiers et les talents que ceux-ci possèdent viennent de `lang/pokemon-en.json`. Les autres descriptions et talents restent en français, marqués `lang="fr"`. Les nombres et les dates suivent la langue choisie.
+- Les réponses de `/dex-api/` restent en français, avec ou sans le cookie.
+
+Pour vérifier qu'aucun texte ne manque dans une des deux langues (la commande échoue sinon) :
+
+```bash
+php lang/check.php
+# sans PHP sur la machine, avec les conteneurs démarrés
+docker compose exec app php lang/check.php
+```
+
+`lang/pokemon-en.json` a été écrit une fois à partir des données PokéAPI du dépôt, celles du lundi et celles de la vitrine :
+
+```bash
+mkdir /tmp/jour-1
+git archive origin/day-1 data | tar -x -C /tmp/jour-1
+php database/full/english.php /tmp/jour-1/data <dossier data de la vitrine>
+```
+
 ## Les comptes visiteurs (facultatif)
 
 Sans réglage, l'application reste celle de la formation : tout le monde voit les mêmes équipes. Avec la variable d'environnement `POKEDEX_ACCOUNTS=1` (dans `compose.yaml`, sous `environment` du service `app`), chacun crée un compte avec un nom d'utilisateur et un mot de passe, sans adresse e-mail, et ne voit et ne supprime que ses propres équipes.
@@ -161,7 +186,7 @@ Pour essayer en local : ajouter `POKEDEX_ACCOUNTS: "1"` et `POKEDEX_API_ORIGINS:
 
 ## Les tests
 
-`tests.html`, ouvert par le serveur, lance les tests des étapes de mardi et de mercredi dans le navigateur (comptes désactivés : avec eux, enregistrer une équipe demande une connexion). Il crée des équipes nommées « [test] … » et les supprime ensuite. Le score attendu est de 28 sur 28 avec Docker.
+`tests.html`, ouvert par le serveur, lance les tests des étapes de mardi et de mercredi dans le navigateur (comptes désactivés : avec eux, enregistrer une équipe demande une connexion). Il crée des équipes nommées « [test] … » et les supprime ensuite. Le score attendu est de 28 sur 28 avec Docker. `php lang/check.php` contrôle à part les textes des deux langues.
 
 ## La vitrine web
 
@@ -179,7 +204,7 @@ Les scripts, la structure et les pages sont décrits dans [`web/README.md`](web/
 
 | Workflow | Quand | Ce qu'il fait |
 | --- | --- | --- |
-| [`check.yml`](.github/workflows/check.yml) | à chaque push sur `master` ou `design`, et sur les pull requests | Contrôles de la vitrine (types, lint, mise en forme, tests, contrastes, build), syntaxe de tous les fichiers PHP, construction de l'image Docker |
+| [`check.yml`](.github/workflows/check.yml) | à chaque push sur `master` ou `design`, et sur les pull requests | Contrôles de la vitrine (types, lint, mise en forme, tests, contrastes, build), syntaxe de tous les fichiers PHP, textes complets en français et en anglais, construction de l'image Docker |
 | [`docker.yml`](.github/workflows/docker.yml) | à chaque push sur `master` | Construit l'image de l'application, l'interroge avec une base jetable (et vérifie que rien hors de `public/` ne répond), puis la publie sur GHCR |
 | [`pages.yml`](.github/workflows/pages.yml) | à chaque push sur `master` | Construit la vitrine et la déploie sur GitHub Pages |
 
@@ -207,7 +232,8 @@ public/                  la racine du site
 src/                     les fonctions PHP : base, Pokémon, équipe, types, analyse, comparaison, comptes, sessions, boosters
 partials/                les morceaux de page communs : en-tête, pied de page, administration, données gardées
 database/                pokedex.sql (la base) et le Dockerfile de l'image de base de données
-database/full/           les Pokémon après le 151e et le script qui les écrit
+database/full/           les Pokémon après le 151e, et les scripts qui écrivent ces données et les textes anglais
+lang/                    les textes en français et en anglais, les données anglaises des Pokémon, check.php
 docker/                  les réglages de la base et d'Apache dans Docker
 router.php               les adresses courtes avec « php -S »
 config.example.php       modèle de config.php (identifiants de la base)
