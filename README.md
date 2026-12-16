@@ -7,7 +7,7 @@
 
 <p align="center"><em>Le Pokédex de poche : une application PHP et Docker, et sa vitrine web</em></p>
 
-Un Pokédex des 151 premiers Pokémon avec une équipe à composer, construit en trois jours : JavaScript le lundi, PHP et MariaDB le mardi, Docker le mercredi. Le dépôt contient aussi une vitrine web qui reprend l'habillage « Dex signé » et l'étend à tous les Pokémon : <https://20syldev.github.io/pokedex/>.
+Un Pokédex des 151 premiers Pokémon avec une équipe à composer, construit en trois jours : JavaScript le lundi, PHP et MariaDB le mardi, Docker le mercredi. Le dépôt contient aussi une vitrine web qui reprend l'habillage « Dex signé » et l'étend à tous les Pokémon : <https://dex.sylvain.sh/>.
 
 ## Ce que contient le dépôt
 
