@@ -229,7 +229,7 @@ L'habillage est celui de la direction « Dex signé » : une coque de Pokédex r
 - **Ce qui a changé** : `public/css/style.css` est entièrement réécrit (thème clair et sombre selon le système, mouvement réduit, couleurs forcées), les polices sont auto-hébergées dans `public/css/fonts/` (aucune requête vers Google Fonts), les pages `index.html`, `my-teams.php` et `partials/*.php` reçoivent un balisage additif (lien d'évitement, repères, barre d'onglets, crédits), et deux petits scripts s'ajoutent sans toucher aux autres : `public/js/ux.js` (annonces pour les lecteurs d'écran, focus à l'ouverture d'une fiche, bouton « retour » du téléphone qui ferme la fiche ouverte, bouton « Choisir un Pokémon » dans les emplacements libres) et `public/js/teams.js` (confirmation avant de supprimer une équipe).
 - **Ce qui n'a pas changé** : les `id`, les classes et la structure que `public/js/*.js` fabriquent et que les tests interrogent. `tests.html` donne le même résultat qu'avant.
 - **Mobile** : barre d'onglets collée en bas de l'écran (Pokédex, Mon équipe, Comparer, Mes équipes), bouton « Ajouter à l'équipe » collé au-dessus, cibles tactiles d'au moins 44 px, champs à 16 px, zones sûres (`env(safe-area-inset-*)`) et `dvh`. Sur grand écran, la barre passe en haut.
-- **Les crédits** : le pied de page de chaque page (`index.html` et `partials/footer.php`) garde le design adapté de Ricardo Schiniegoski (CC BY 4.0), PokéAPI, la mention de marque Nintendo, Game Freak et The Pokémon Company, et la signature « Conçu par Sylvain L. » qui renvoie vers sylvain.sh. Ne les retire pas en modifiant le pied de page.
+- **Les crédits** : un bouton « i » en bas à droite de chaque page (`index.html` et `partials/footer.php`, sans JavaScript) ouvre le panneau « Crédits et mentions » : le design adapté de Ricardo Schiniegoski (CC BY 4.0), PokéAPI, les licences des polices et des icônes, la mention de marque Nintendo, Game Freak et The Pokémon Company, ce que le site garde d'un compte et la signature « Conçu par Sylvain L. » qui renvoie vers sylvain.sh. Ne les retire pas en modifiant ce panneau, et garde les deux copies identiques.
 
 ## Crédits
 
@@ -237,7 +237,7 @@ L'habillage est celui de la direction « Dex signé » : une coque de Pokédex r
 - Données et images : [PokéAPI](https://pokeapi.co/).
 - Pokémon et les noms des personnages sont des marques de Nintendo, Game Freak et The Pokémon Company. Ce dépôt sert uniquement à l'apprentissage.
 - Polices [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) et [Outfit](https://github.com/Outfitio/Outfit-Fonts), sous licence SIL Open Font License 1.1 : les licences sont dans `public/css/fonts/`.
-- Icônes des types : formes de [Lucide](https://lucide.dev/) (licence ISC) et une tête de dragon dessinée pour ce projet.
+- Icônes : formes de [Lucide](https://lucide.dev/) (licences ISC et MIT, voir [`public/css/lucide-LICENSE.txt`](public/css/lucide-LICENSE.txt)) et une tête de dragon dessinée pour ce projet.
 - Le point de départ du projet est celui de la formation de Mickaël Lambert.
 
 ## Auteur
