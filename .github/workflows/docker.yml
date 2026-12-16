@@ -81,6 +81,10 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/.htaccess)" = 403
           curl -fsS "http://127.0.0.1:8080/api/pokemon.php?id=25" | grep -q Pikachu
           curl -fsS http://127.0.0.1:8080/api/pokemons.php | jq -e 'length == 151' > /dev/null
+          # French without a choice, English with the cookie of the language switch
+          curl -fsS "http://127.0.0.1:8080/api/pokemon.php?id=25" | jq -e '.types[0].label == "Électrik"' > /dev/null
+          curl -fsS -b pokedex_lang=en "http://127.0.0.1:8080/api/pokemon.php?id=25" | jq -e '.types[0].label == "Electric"' > /dev/null
+          curl -fsS http://127.0.0.1:8080/api/lang.php | grep -q window.I18N
           # only public/ is served: the code and the settings next to it have no address
           for path in config.php src/db.php partials/header.php docker/config.docker.php; do
             test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080/$path")" = 404
