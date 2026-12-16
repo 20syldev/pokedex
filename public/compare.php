@@ -85,7 +85,7 @@ require __DIR__ . '/../partials/header.php';
       <p class="hint"><?= te('compare.pickTwoHint') ?></p>
     </div>
   <?php else: ?>
-    <div class="card-box">
+    <div class="card-box compare-result">
       <h2 class="box-title"><?= te('compare.verdict') ?></h2>
       <p class="compare-verdict"><?= htmlspecialchars(compareVerdict(array_values($entries))) ?></p>
       <button type="button" id="share" class="button"><?= te('compare.share') ?></button>

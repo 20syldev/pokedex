@@ -51,7 +51,7 @@ require __DIR__ . '/../partials/header.php';
 <?php endif; ?>
 
 <?php if (accountsEnabled() && $account === null): ?>
-  <div class="account stack">
+  <div class="account stack account-gate">
     <p class="status"><?= te('teams.loginToSee') ?></p>
     <a class="button" href="login"><?= te('login.heading') ?></a>
     <p class="team-saved-link"><a class="link-row" href="register"><?= te('title.register') ?></a></p>

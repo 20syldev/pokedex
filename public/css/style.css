@@ -1554,6 +1554,41 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .topbar-team .brandrow > .glass { display: none; }
   .topbar-team .brand-text { flex: 0 1 auto; }
 
+  /* Team: the save form stays beside the summary, the analysis of a filled team goes under both.
+     js/ux.js moves the form before the analysis at this width, so that Tab follows the screen */
+  .team > .slots { grid-row: 1; }
+  .team > .summary { grid-area: 2 / 1; }
+  .team > .team-form { grid-area: 2 / 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+  /* The summary is as tall as the form: what it says stands in the middle of the room left */
+  .team > .summary { grid-template-rows: auto 1fr; }
+  #team-summary { align-self: center; }
+  .team-form > .box-title, .team-form > label { flex-basis: 100%; }
+  .team-form input[type="text"] { flex: 1 1 10rem; width: auto; min-width: 0; }
+  .team-form > .hint { flex-basis: 100%; order: 1; }
+  .suggestion .button { justify-self: start; }
+
+  /* Buttons take the width of their label */
+  .account-form .button, .team-form .button, .compare .card-box > .button { width: auto; justify-self: start; }
+  .compare-actions .button { flex: 0 0 auto; }
+  .pick-empty { min-height: 220px; }
+  .compare-result { grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; }
+  .compare-result > :not(.button) { grid-column: 1; }
+  .compare-result > .button { grid-area: 1 / 2 / span 2; }
+  /* The empty live region takes no line, so the button stays in the middle of the card */
+  .compare-result > .hint:empty { position: absolute; }
+
+  /* Short pages stand in the middle of the panel, a saved team or two included */
+  .panel:has(> .account-auth, > .account-confirm, > .account-few),
+  .panel:has(> .saved-teams):not(:has(.saved-team:nth-child(3))) { display: flex; flex-direction: column; justify-content: center; }
+
+  /* Their messages are as wide as what stands under them, not as the panel */
+  .panel:has(> .account-confirm) > .toast,
+  .panel:has(> .saved-teams):not(:has(.saved-team:nth-child(3))) > .toast { align-self: center; width: 100%; max-width: 34rem; }
+  .panel:has(> .saved-teams > .saved-team:only-child) > .toast { max-width: 24rem; }
+  .panel:has(> .saved-teams > .saved-team:nth-child(2):last-child) > .toast { max-width: calc(48rem + 18px); }
+  .panel:has(> .account-auth) > .toast { align-self: center; width: 100%; max-width: calc(54rem + 48px); }
+  .panel:has(> .account-few) > .toast { align-self: center; width: 100%; max-width: 54rem; }
+
   /* Sign in and register: the form beside what the site keeps */
   .account-auth { max-width: 60rem; grid-template-columns: minmax(0, 26rem) minmax(0, 28rem); justify-content: center; align-items: start; column-gap: 48px; }
   .account-auth > .toast { grid-column: 1 / -1; }
@@ -1566,6 +1601,18 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .panel:has(.saved-team:nth-child(3)) > .team-saved-link > .link-row { margin-left: -12px; }
   .account-confirm { max-width: 34rem; }
   .account-confirm > .card-box { padding: 24px; }
+
+  /* Saved teams: signed out, one card. Signed in, cards side by side with three Pokemon a line */
+  .account-gate { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px; max-width: 34rem; padding: 32px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: var(--shadow-card); }
+  .account-gate > .status { flex-basis: 100%; font-size: 1.0625rem; color: var(--ink); }
+  .panel > .saved-teams { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .panel > .saved-teams > .saved-team { grid-template-rows: auto 1fr auto; }
+  .panel > .saved-teams .saved-team-members { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
+  .saved-team-delete { align-items: flex-end; }
+  .panel:has(> .saved-teams > .saved-team) > .team-saved-link { margin-top: 8px; }
+  /* One or two teams make a centred group, from three the cards fill the width from the left */
+  .panel:has(> .saved-teams):not(:has(.saved-team:nth-child(3))) > .saved-teams { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 24rem)); justify-content: center; }
+  .panel:has(.saved-team:nth-child(3)) > :is(.status, .team-saved-link) { text-align: left; }
 
   /* Account: who is signed in on the left, the teams on the right, deletion apart underneath.
      The two columns wrap when enlarged text leaves them no room */
@@ -1629,6 +1676,10 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   /* Without a margin beside the page, the "i" button stands in the foot of the shell and scrolls with it */
   .app { position: relative; }
   .legal-open { position: absolute; right: 10px; bottom: 10px; }
+}
+/* Team: the six slots in one row once they have the room */
+@media (min-width: 1280px) {
+  .team > .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) and (max-width: 1343px) {
   /* A dark ring would be faint on the red foot */

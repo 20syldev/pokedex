@@ -36,6 +36,28 @@
     watch($('.detail-actions'), '--actions-size');
   }
 
+  // ---------- Team: on wide screens the save form is drawn beside the summary ----------
+
+  // Same width as the desktop layout of css/style.css
+  const wide = window.matchMedia('(min-width: 1024px)');
+
+  /**
+   * Puts the save form where the screen draws it: before the analysis on wide screens, after it
+   * elsewhere, so that the keyboard and screen readers go through the page in that order (WCAG 2.4.3).
+   */
+  function placeTeamForm() {
+    const form = $('#team-form');
+    const analysis = $('#team-analysis');
+    if (wide.matches === (form.nextElementSibling === analysis)) return;
+    const focused = document.activeElement;
+    if (wide.matches) analysis.before(form);
+    else analysis.after(form);
+    if (form.contains(focused)) focused.focus({ preventScroll: true });
+  }
+
+  wide.addEventListener('change', placeTeamForm);
+  placeTeamForm();
+
   // ---------- List: data-type on cards, "in team" flag for screen readers, results count ----------
 
   const metaElement = $('#list-meta');
