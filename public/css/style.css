@@ -292,7 +292,7 @@ button { cursor: pointer; }
   .dock-list:has(> li:nth-child(5)) .dock-short { display: inline; }
 }
 /* Enlarged text: four tabs make two rows of two, five take as many rows as their whole labels need */
-@container dock (max-width: 18.5rem) {
+@container dock (max-width: 16.5rem) {
   .dock-list:has(> li:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dock-list:has(> li:nth-child(5)) { display: flex; flex-wrap: wrap; }
   .dock-list:has(> li:nth-child(5)) > li { flex: 1 0 auto; }
@@ -301,6 +301,12 @@ button { cursor: pointer; }
 @container dock (max-width: 22rem) {
   .dock-list:has(> li:nth-child(5)) { gap: 2px; }
   .dock-list:has(> li:nth-child(5)) .dock-link { padding-inline: 0; letter-spacing: -0.01em; }
+}
+/* Five tabs on the smallest phones, next to the column of the "i" button: smaller labels rather than cut ones */
+@container dock (min-width: 16.5rem) and (max-width: 18.5rem) {
+  .dock-list:has(> li:nth-child(5)) { gap: 0; }
+  .dock-list:has(> li:nth-child(5)) .dock-link { font-size: 0.6875rem; }
+  .dock-list:has(> li:nth-child(5)) .dock-count { left: calc(50% + 2px); }
 }
 .dock-link {
   position: relative;
@@ -1062,6 +1068,7 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
   --focus: var(--ink);
 }
 .drawer[open] { display: flex; flex-direction: column; }
+.drawer:popover-open { display: flex; flex-direction: column; }
 .drawer::backdrop { background: rgba(0, 0, 0, 0.55); }
 html:has(dialog[open]) { overflow: hidden; }
 .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
@@ -1258,13 +1265,13 @@ button.link-row { border: 0; background: none; }
 /* The picker keeps its height while the results change */
 #picker[open] { height: 90vh; height: 90dvh; }
 
-/* ---------- Author card (list page), signature pill (other pages) and credits ---------- */
+/* ---------- Author card (list page) ---------- */
 .author {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 16px;
-  margin: 28px 16px 0;
+  margin: 28px 16px 24px;
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 24px;
@@ -1277,9 +1284,41 @@ button.link-row { border: 0; background: none; }
 .author-site { grid-column: 1 / -1; }
 .author-site .i { width: 16px; height: 16px; }
 
-.credits { order: 5; display: grid; gap: 8px; padding: 28px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left)); font-size: 0.75rem; line-height: 1.6; color: var(--muted); }
+/* ---------- Credits: an "i" button at the bottom right of every page, and the panel it opens ---------- */
+/* It never lies over content: on phones the tab bar keeps a column free for it, on large screens it stands
+   in the margin of the page. */
+.credits { order: 5; }
+.legal-open {
+  position: fixed;
+  z-index: 31;
+  right: calc(env(safe-area-inset-right, 0px) + 4px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #ffffff;
+  --focus: #ffffff;
+}
+.legal-open .i { width: 24px; height: 24px; stroke-width: 2; }
+/* Close to the edge of the screen: a tighter ring stays whole */
+.legal-open:focus-visible { outline-offset: 1px; }
+@media (max-width: 1023px) {
+  .dock { padding-right: calc(env(safe-area-inset-right, 0px) + 40px); }
+}
+/* Very short screens: the tab bar scrolls with the page, and the button with it */
+@media (max-height: 320px) and (max-width: 1023px) {
+  .app { position: relative; }
+  .legal-open { position: absolute; }
+}
+
+.legal .drawer-body { gap: 12px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); font-size: 0.8125rem; line-height: 1.6; color: var(--muted); }
+.legal strong { color: var(--ink); }
 .credits a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
-.legal-h { font-size: 1rem; font-weight: 700; color: var(--accent); }
 .credits .credits-sign a {
   display: inline-flex;
   align-items: center;
@@ -1295,12 +1334,10 @@ button.link-row { border: 0; background: none; }
   color: var(--muted);
   text-decoration: none;
 }
-.credits-sign { margin-bottom: 12px; }
+.credits-sign { margin-bottom: 4px; }
 .credits-sign .author-logo { width: 40px; height: 40px; }
-.credits-sign strong { font-weight: 700; color: var(--ink); }
+.credits-sign strong { font-weight: 700; }
 .credits-sign .i { width: 16px; height: 16px; color: var(--ink); }
-/* The author card already signs the list page: no second signature there. */
-.app:has(#view-list:not([hidden])) .credits-sign { display: none; }
 
 /* ---------- Animations ---------- */
 @keyframes float { 50% { transform: translateY(-6px); } }
@@ -1366,6 +1403,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 /* Desktop: the tab bar moves to the top (as tabs in the red header), the detail splits in two columns. */
 @media (min-width: 1024px) {
   :root { --dock-h: 0px; --actions-h: 0px; }
+  .content { padding-bottom: 16px; }
   html { scroll-padding-top: max(88px, calc(var(--dock-size, 0px) + 16px)); scroll-padding-bottom: 24px; }
 
   .dock {
@@ -1441,7 +1479,9 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .saved-team { padding: 22px; }
 
   .view-list .author { margin-top: 40px; }
-  .credits { padding: 28px 48px 44px; font-size: 0.8125rem; }
+  .legal-open { bottom: 8px; width: 32px; height: 32px; border-radius: 50%; color: var(--ink); --focus: var(--ink); }
+  .legal-open .i { width: 30px; height: 30px; stroke-width: 1.8; }
+  .legal-open circle { fill: var(--paper); }
 }
 
 /* Motion and interaction states: only transform, opacity and colors, so nothing shifts */
@@ -1449,14 +1489,14 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 /* ---------- Transitions ---------- */
 .dock-link, .dock-link .i, .dock-count, .glass, .glass .i, .filters-button, .filters-button .i, .search, .search .i,
 .search-clear, .choice-face, .filter-chip, .drawer-close, .picker-result, .pick-empty, .card, .card-image, .card-name, .card-number, .slot, .slot-image, .slot-remove, .slot-remove::before,
-.slot-empty::before, .slot-pick, .button, .button .i, .link-row, .link-row::before, .credits a, .credits a *, .credits-sign a, .credits-sign a *, .byline strong,
+.slot-empty::before, .slot-pick, .button, .button .i, .link-row, .link-row::before, .legal-open, .legal-open .i, .legal-open circle, .credits a, .credits a *, .credits-sign a, .credits-sign a *, .byline strong,
 .team-form input {
   transition-property: transform, opacity, color, background-color, border-color, box-shadow, text-decoration-color, text-decoration-thickness, filter;
   transition-duration: var(--t);
   transition-timing-function: var(--ease);
 }
 .dock-link:active, .glass:active, .filters-button:active, .card:active, .button:active, .link-row:active,
-.choice:active .choice-face, .filter-chip:active, .slot-remove:active::before { transition-duration: var(--t-press); }
+.choice:active .choice-face, .filter-chip:active, .slot-remove:active::before, .legal-open:active, .legal-open:active .i { transition-duration: var(--t-press); }
 .skip-link { transition: transform var(--t) var(--ease); }
 
 /* Translucent halo behind the signature, like the other pills */
@@ -1521,9 +1561,16 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 
   .team-form input:hover { border-color: var(--ink); }
 }
+@media (hover: hover) and (max-width: 1023px) {
+  .legal-open:hover { background: rgba(0, 0, 0, 0.2); }
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .legal-open:hover circle { fill: var(--cream-2); }
+}
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .dock-link:hover .i { transform: translateY(-2px); }
+  .legal-open:hover .i { transform: scale(1.1); }
   .glass:not(:disabled):hover .i { transform: scale(1.15); }
   .filters-button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.26); }
   button.card:hover { transform: translateY(-4px); }
@@ -1564,6 +1611,9 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
 .slot-remove:active { color: #ffffff; }
 .slot-remove:active::before { border-color: var(--red-deep); background: var(--red-deep); }
 .slot-empty:has(.slot-pick:active) { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+@media (max-width: 1023px) {
+  .legal-open:active { background: rgba(0, 0, 0, 0.34); }
+}
 @media (prefers-reduced-motion: no-preference) {
   .dock-link:active { transform: scale(0.94); }
   .byline:active::after { transform: scale(0.95); }
@@ -1576,6 +1626,7 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
   .link-row:active { transform: scale(0.96); }
   .slot-remove:active::before { transform: scale(0.9); }
   .slot-empty:has(.slot-pick:active) { transform: scale(0.97); }
+  .legal-open:active .i { transform: scale(0.9); }
 }
 
 /* ---------- Text links: hover and keyboard focus fill a red block behind the text, without moving it ---------- */
@@ -1644,7 +1695,7 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
   .skip-link, .button, .glass, .chip, .filters-button, .search, .dock-link, .drawer, .choice-face, .filter-chip,
   .picker-result, .pick-empty, .suggestion, .filters-count,
   .type-pill, .card, .slot, .slot-pick, .card-box, .saved-team, .saved-team-members li, .saved-team-count,
-  .team-form input, .account-form input, .toast, .no-pill, .dock-count, .slot-remove::before, .slot-empty::before {
+  .team-form input, .account-form input, .toast, .no-pill, .dock-count, .slot-remove::before, .slot-empty::before, .legal-open {
     border: 1px solid CanvasText;
   }
   .button:disabled { border-color: GrayText; color: GrayText; }
@@ -1665,6 +1716,7 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
   :focus-visible { outline: 3px solid Highlight; }
   .search:focus-within { outline-color: Highlight; }
   .byline::after { display: none; }
+  .legal-open circle { fill: none; }
   .author, .credits-sign a { border: 1px solid CanvasText; }
   .credits a, .link-row { text-decoration-color: currentColor !important; }
 }
@@ -1679,7 +1731,7 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
 
 /* ---------- Print: just the content ---------- */
 @media print {
-  .dock, .skip-link, .glass, .filters-button, .drawer, .detail-actions, .saved-team-delete { display: none !important; }
+  .dock, .skip-link, .glass, .filters-button, .drawer, .legal-open, .detail-actions, .saved-team-delete { display: none !important; }
   .shell, .hero { background: none !important; color: #000000 !important; box-shadow: none !important; }
   .panel, .sheet { box-shadow: none !important; }
 }
