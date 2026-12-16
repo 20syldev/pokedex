@@ -58,6 +58,12 @@ CREATE TABLE account (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Administrators (account.php?admin): the application only reads this table, the role is given on the server
+CREATE TABLE admin (
+  account_id INT UNSIGNED PRIMARY KEY,
+  FOREIGN KEY (account_id) REFERENCES account (id) ON DELETE CASCADE
+);
+
 -- Étapes 6 et 7 : les équipes enregistrées.
 CREATE TABLE team (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
