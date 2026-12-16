@@ -111,6 +111,11 @@ function buildChecks(
     add("primary on background (button edge)", t.primary, t.background, 3);
     add("primary on card (button edge)", t.primary, t.card, 3);
 
+    // Tall grass: the marks of a rustling spot on every ground of the map
+    for (const ground of ["ground", "patch", "shade", "sand", "water", "path", "halo"]) {
+        add(`meadow mark on ${ground}`, t["meadow-mark"], t[`meadow-${ground}`], 3);
+    }
+
     // Hover and pressed fills, the same mixes as the theme block of globals.css
     for (const [name, share] of [
         ["hover", 0.86],
