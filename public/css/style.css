@@ -1321,7 +1321,7 @@ button.link-row { border: 0; background: none; }
 
 /* ---------- Credits: an "i" button at the bottom right of every page, and the panel it opens ---------- */
 /* It never lies over content: on phones the tab bar keeps a column free for it, on large screens it stands
-   in the margin of the page. */
+   in the margin of the page, and without a margin in the foot of the shell. */
 .credits { order: 5; }
 .legal-open {
   position: fixed;
@@ -1527,6 +1527,42 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .legal-open circle { fill: var(--paper); }
 }
 
+/* ---------- Desktop layouts: pages designed for the width, nothing below 1024 px changes ---------- */
+
+@media (min-width: 1024px) {
+  /* The shell reaches the bottom of the window, whatever the page holds */
+  .content { display: flex; flex-direction: column; }
+  .view:not([hidden]) { display: flex; flex: 1 0 auto; flex-direction: column; }
+  .view > .shell { flex: 1 0 auto; }
+  .view:not(.view-detail) > .shell { display: flex; flex-direction: column; }
+  .view:not(.view-detail) > .shell > .panel { flex: 1 0 auto; }
+
+  /* The privacy link stands in the red foot of the shell, the list keeps it under the author card */
+  .view:not(#view-list) > .shell { padding-bottom: 52px; }
+  .credits-links { padding: 8px 16px 20px; }
+  .app:not(:has(#view-list:not([hidden]))) > .credits { width: fit-content; margin: -72px auto 0; }
+  .app:not(:has(#view-list:not([hidden]))) .credits-links { position: relative; }
+  .app:not(:has(#view-list:not([hidden]))) .credits-links a { color: #ffffff; --focus: #ffffff; }
+
+  /* One row of header: the title, then the language switch and the signature. The dock is the way back */
+  .topbar-team { grid-template-columns: minmax(0, 1fr) auto; padding: 4px 14px 12px; }
+  .topbar-team > .brandrow { grid-area: 1 / 1; }
+  .topbar-team > .strip { grid-area: 1 / 2; }
+  .topbar-team .brandrow > .glass { display: none; }
+  .topbar-team .brand-text { flex: 0 1 auto; }
+
+  /* Without a margin beside the page, the "i" button stands in the foot of the shell and scrolls with it */
+  .app { position: relative; }
+  .legal-open { position: absolute; right: 10px; bottom: 10px; }
+}
+@media (min-width: 1024px) and (max-width: 1343px) {
+  /* A dark ring would be faint on the red foot */
+  .app:not(:has(#view-list:not([hidden]))) .legal-open { --focus: #ffffff; }
+}
+@media (min-width: 1344px) {
+  .legal-open { position: fixed; right: 4px; bottom: 8px; }
+}
+
 /* Motion and interaction states: only transform, opacity and colors, so nothing shifts */
 
 /* ---------- Transitions ---------- */
@@ -1690,6 +1726,14 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
 .link-row:focus-visible { color: #ffffff; text-decoration-color: transparent; }
 .link-row:focus-visible::before { background: var(--red); }
 .credits a:active, .policy a:active { background: var(--red-deep); box-shadow: 0 0 0 2px var(--red-deep); color: #ffffff; text-decoration-color: transparent; }
+@media (min-width: 1024px) {
+  /* A red block would not show on the red shell: the privacy link gets a darker veil */
+  .app:not(:has(#view-list:not([hidden]))) .credits-links a:focus-visible { background: rgba(0, 0, 0, 0.3); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3); }
+  .app:not(:has(#view-list:not([hidden]))) .credits-links a:active { background: rgba(0, 0, 0, 0.5); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5); }
+}
+@media (hover: hover) and (min-width: 1024px) {
+  .app:not(:has(#view-list:not([hidden]))) .credits-links a:hover:not(:active) { background: rgba(0, 0, 0, 0.3); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3); }
+}
 .link-row:active { color: #ffffff; text-decoration-color: transparent; }
 .link-row:active::before { background: var(--red-deep); }
 
