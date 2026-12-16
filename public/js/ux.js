@@ -221,7 +221,9 @@
     $('#detail-image').alt = `Illustration de ${currentPokemon.name}`;
     syncTitle(currentViewName());
     if (previous === 'detail' && history.state?.view === 'detail') {
-      history.replaceState({ ...history.state, id: currentPokemon.id }, '');
+      // An address that names a sheet follows the arrows, so that it can be shared
+      const address = location.hash.startsWith('#pokemon-') ? `#pokemon-${currentPokemon.id}` : '';
+      history.replaceState({ ...history.state, id: currentPokemon.id }, '', address);
     }
     // A disabled button cannot keep the focus (first and last Pokémon): hand it to the other arrow.
     const active = document.activeElement;
@@ -232,7 +234,7 @@
     if (previous === 'detail') announce(`${currentPokemon.name}, numéro ${currentPokemon.number}`);
   }).observe($('#detail-name'), { childList: true });
 
-  // ---------- Entry from the PHP pages (index.html#equipe opens the team directly) ----------
+  // ---------- Entry from the PHP pages (/#equipe opens the team directly) ----------
 
   if (history.state?.view && location.hash !== '#equipe') {
     history.replaceState({ view: 'list', depth: 0 }, ''); // after a reload the page shows the list again
@@ -244,7 +246,7 @@
     showView('team');
   }
 
-  // compare.php links to a sheet as index.html#pokemon-25, which can open once the data is there
+  // The comparison links to a sheet as /#pokemon-25, which can open once the data is there
   document.addEventListener('pokedex:ready', () => {
     const id = Number(location.hash.match(/^#pokemon-(\d+)$/)?.[1]);
     if (!allPokemons.some((pokemon) => pokemon.id === id)) return;

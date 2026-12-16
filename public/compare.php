@@ -45,7 +45,7 @@ require __DIR__ . '/../partials/header.php';
           <div class="compare-id">
             <img src="<?= htmlspecialchars($pokemon['image']) ?>" alt="" width="96" height="96">
             <div>
-              <h3 class="compare-name"><a class="link-row" href="index.html#pokemon-<?= $pokemon['id'] ?>"><?= htmlspecialchars($pokemon['name']) ?><span class="visually-hidden">, voir sa fiche</span></a></h3>
+              <h3 class="compare-name"><a class="link-row" href="./#pokemon-<?= $pokemon['id'] ?>"><?= htmlspecialchars($pokemon['name']) ?><span class="visually-hidden">, voir sa fiche</span></a></h3>
               <p class="compare-number">#<?= $pokemon['number'] ?></p>
               <ul class="compare-types" aria-label="Types">
                 <?php foreach ($pokemon['types'] as $type): ?>

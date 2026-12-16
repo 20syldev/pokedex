@@ -27,7 +27,7 @@
       const value = index === slot ? id : chosen[index];
       if (value) params.set(key, value);
     });
-    return `compare.php?${params}#change-${slot}`;
+    return `compare?${params}#change-${slot}`;
   }
 
   /**

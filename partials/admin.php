@@ -68,7 +68,7 @@ require __DIR__ . '/header.php';
     <button type="submit" class="button">Supprimer</button>
   </form>
 
-  <p class="team-saved-link"><a class="link-row" href="account.php?admin">Annuler</a></p>
+  <p class="team-saved-link"><a class="link-row" href="account?admin">Annuler</a></p>
 <?php else: ?>
   <?php if ($error !== null): ?>
     <p class="toast toast-error" role="alert"><?= htmlspecialchars($error) ?></p>
@@ -94,7 +94,7 @@ require __DIR__ . '/header.php';
         </div>
         <?php if (!$row['is_admin']): ?>
           <div class="saved-team-delete">
-            <a class="button button-outline" href="account.php?admin&amp;delete=<?= (int) $row['id'] ?>" aria-label="Supprimer le compte <?= htmlspecialchars($row['username']) ?>">
+            <a class="button button-outline" href="account?admin&amp;delete=<?= (int) $row['id'] ?>" aria-label="Supprimer le compte <?= htmlspecialchars($row['username']) ?>">
               <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"></path></svg>
               Supprimer
             </a>
@@ -104,7 +104,7 @@ require __DIR__ . '/header.php';
     <?php endforeach; ?>
   </ul>
 
-  <p class="team-saved-link"><a class="link-row" href="account.php">Retour à mon compte</a></p>
+  <p class="team-saved-link"><a class="link-row" href="account">Retour à mon compte</a></p>
 <?php endif; ?>
 </div>
 <?php require __DIR__ . '/footer.php'; ?>

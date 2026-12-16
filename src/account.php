@@ -183,7 +183,7 @@ function currentAccount(): ?array
  */
 function afterSignIn(string $default): string
 {
-    return isset($_SESSION['draft_name']) ? 'index.html#equipe' : $default;
+    return isset($_SESSION['draft_name']) ? './#equipe' : $default;
 }
 
 /**

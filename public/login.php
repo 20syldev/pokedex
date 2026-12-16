@@ -70,7 +70,7 @@ require __DIR__ . '/../partials/header.php';
     <button type="submit" class="button">Se connecter</button>
   </form>
 
-  <p class="team-saved-link"><a class="link-row" href="register.php">Créer un compte</a></p>
+  <p class="team-saved-link"><a class="link-row" href="register">Créer un compte</a></p>
   <?php require __DIR__ . '/../partials/privacy.php'; ?>
 </div>
 <?php require __DIR__ . '/../partials/footer.php'; ?>

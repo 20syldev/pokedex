@@ -65,7 +65,7 @@ function joinWords(array $words): string
 }
 
 /**
- * Query string of compare.php for a choice of Pokemon.
+ * Address of the comparison for a choice of Pokemon.
  *
  * @param chosen - Id or null for each of the three slots
  * @returns The address
@@ -73,7 +73,7 @@ function joinWords(array $words): string
 function compareUrl(array $chosen): string
 {
     $query = http_build_query(array_filter(array_combine(['a', 'b', 'c'], $chosen)));
-    return $query === '' ? 'compare.php' : "compare.php?$query";
+    return $query === '' ? 'compare' : "compare?$query";
 }
 
 /**

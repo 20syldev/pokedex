@@ -53,8 +53,8 @@ require __DIR__ . '/../partials/header.php';
 <?php if (accountsEnabled() && $account === null): ?>
   <div class="account stack">
     <p class="status">Connectez-vous pour voir vos équipes enregistrées.</p>
-    <a class="button" href="login.php">Se connecter</a>
-    <p class="team-saved-link"><a class="link-row" href="register.php">Créer un compte</a></p>
+    <a class="button" href="login">Se connecter</a>
+    <p class="team-saved-link"><a class="link-row" href="register">Créer un compte</a></p>
   </div>
 <?php elseif (count($teams) === 0): ?>
   <p class="status">Aucune équipe enregistrée pour l'instant.</p>
@@ -95,5 +95,5 @@ require __DIR__ . '/../partials/header.php';
   <?php endforeach; ?>
 </ul>
 
-<p class="team-saved-link"><a class="link-row" href="index.html#equipe">Composer une nouvelle équipe</a></p>
+<p class="team-saved-link"><a class="link-row" href="./#equipe">Composer une nouvelle équipe</a></p>
 <?php require __DIR__ . '/../partials/footer.php'; ?>

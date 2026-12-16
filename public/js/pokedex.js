@@ -318,7 +318,7 @@ function showDetail(id) {
   document.querySelector('#detail-height').textContent = pokemon.height;
   document.querySelector('#detail-abilities').textContent = pokemon.abilities.join('\n'); // une par ligne
   document.querySelector('#detail-description').textContent = pokemon.description;
-  document.querySelector('#detail-compare').href = `compare.php?a=${pokemon.id}`;
+  document.querySelector('#detail-compare').href = `compare?a=${pokemon.id}`;
 
   // Les types : on vide, puis une pastille par type.
   const typesList = document.querySelector('#detail-types');

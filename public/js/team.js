@@ -84,7 +84,7 @@ function showAccount({ account, csrf, draftName }) {
     document.querySelector('.dock-list').append(item);
     link = item.firstElementChild;
   }
-  link.href = loggedIn ? 'account.php' : 'login.php';
+  link.href = loggedIn ? 'account' : 'login';
   link.querySelector('.dock-label').innerHTML = loggedIn
     ? '<span class="dock-long">Mon compte</span><span class="dock-short">Compte</span>'
     : 'Connexion';

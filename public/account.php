@@ -44,9 +44,9 @@ require __DIR__ . '/../partials/header.php';
   <div class="card-box">
     <h2 class="box-title"><?= htmlspecialchars($account['username']) ?></h2>
     <p class="hint">Compte créé le <time datetime="<?= date('c', strtotime($account['created_at'])) ?>"><?= date('d/m/Y', strtotime($account['created_at'])) ?></time>.</p>
-    <p class="team-saved-link"><a class="link-row" href="my-teams.php">Voir mes équipes enregistrées</a></p>
+    <p class="team-saved-link"><a class="link-row" href="teams">Voir mes équipes enregistrées</a></p>
 <?php if ($isAdmin): ?>
-    <p class="team-saved-link"><a class="link-row" href="account.php?admin">Administration</a></p>
+    <p class="team-saved-link"><a class="link-row" href="account?admin">Administration</a></p>
 <?php endif; ?>
     <form class="account-form" method="post" action="logout.php">
       <?= csrfField() ?>

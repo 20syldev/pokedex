@@ -96,7 +96,7 @@ require __DIR__ . '/../partials/header.php';
     <button type="submit" class="button">Créer mon compte</button>
   </form>
 
-  <p class="team-saved-link"><a class="link-row" href="login.php">J'ai déjà un compte</a></p>
+  <p class="team-saved-link"><a class="link-row" href="login">J'ai déjà un compte</a></p>
   <?php require __DIR__ . '/../partials/privacy.php'; ?>
 </div>
 <?php require __DIR__ . '/../partials/footer.php'; ?>
