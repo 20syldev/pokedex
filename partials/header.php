@@ -7,7 +7,7 @@ require_once __DIR__ . '/../src/account.php';
 if (accountsEnabled()) {
     resumeSession();
     $isLoggedIn = currentAccount() !== null;
-    $isAccount = in_array($pageTitle, ['Connexion', 'Créer un compte', 'Mon compte'], true);
+    $isAccount = in_array($pageTitle, ['Connexion', 'Créer un compte', 'Mon compte', 'Administration'], true);
 }
 ?>
 <!doctype html>

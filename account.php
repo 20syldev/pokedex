@@ -2,6 +2,7 @@
 
 require __DIR__ . '/src/db.php';
 require __DIR__ . '/src/account.php';
+require __DIR__ . '/src/admin.php';
 
 requireAccountsEnabled();
 resumeSession();
@@ -9,6 +10,13 @@ resumeSession();
 $account = currentAccount();
 if ($account === null) {
     redirect('login.php');
+}
+
+// For anybody else the parameter is ignored: nothing tells that an administration page exists
+$isAdmin = isAdmin(getDb(), (int) $account['id']);
+if ($isAdmin && isset($_GET['admin'])) {
+    require __DIR__ . '/partials/admin.php';
+    exit;
 }
 
 $error = null;
@@ -37,6 +45,9 @@ require __DIR__ . '/partials/header.php';
     <h2 class="box-title"><?= htmlspecialchars($account['username']) ?></h2>
     <p class="hint">Compte créé le <time datetime="<?= date('c', strtotime($account['created_at'])) ?>"><?= date('d/m/Y', strtotime($account['created_at'])) ?></time>.</p>
     <p class="team-saved-link"><a class="link-row" href="my-teams.php">Voir mes équipes enregistrées</a></p>
+<?php if ($isAdmin): ?>
+    <p class="team-saved-link"><a class="link-row" href="account.php?admin">Administration</a></p>
+<?php endif; ?>
     <form class="account-form" method="post" action="logout.php">
       <?= csrfField() ?>
       <button type="submit" class="button button-outline">Se déconnecter</button>
