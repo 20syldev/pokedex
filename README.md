@@ -7,13 +7,13 @@
 
 <p align="center"><em>Le Pokédex de poche : une application PHP et Docker, et sa vitrine web</em></p>
 
-Un Pokédex des 151 premiers Pokémon avec une équipe à composer, construit en trois jours : JavaScript le lundi, PHP et MariaDB le mardi, Docker le mercredi. Le dépôt contient aussi une vitrine web qui reprend l'habillage « Dex signé » et l'étend à tous les Pokémon : <https://dex.sylvain.sh/>.
+Un Pokédex des 151 premiers Pokémon avec une équipe à composer, construit en trois jours : JavaScript le lundi, PHP et MariaDB le mardi, Docker le mercredi. L'application peut ensuite charger les 1 025 Pokémon (voir [plus bas](#les-1-025-pokémon)). Le dépôt contient aussi une vitrine web qui reprend l'habillage « Dex signé » et l'étend à tous les Pokémon : <https://dex.sylvain.sh/>.
 
 ## Ce que contient le dépôt
 
 | Version | Où | Ce que c'est |
 | --- | --- | --- |
-| **Application PHP** | la racine | La liste, la recherche, le tri, la fiche détaillée et l'équipe de 6, servies par PHP avec une base MariaDB. Elle tourne en local ou dans des conteneurs, avec l'habillage « Dex signé » (mobile d'abord, vérifié WCAG 2.2 AA, voir [Design](#design)). |
+| **Application PHP** | la racine | La liste avec recherche, filtres et tri, la fiche détaillée, l'équipe de 6 avec ses faiblesses et la comparaison, servies par PHP avec une base MariaDB. Elle tourne en local ou dans des conteneurs, avec l'habillage « Dex signé » (mobile d'abord, vérifié WCAG 2.2 AA, voir [Design](#design)). |
 | **Vitrine web** | [`web/`](web/) | Une application Next.js statique, en ligne sur GitHub Pages : les 1 025 Pokémon, faiblesses, évolutions, analyse d'équipe, comparateur, quiz, collection et boosters. |
 
 ## Démarrer l'application PHP
@@ -37,6 +37,28 @@ Sans Docker (Apache ou XAMPP, PHP 8.3 et MariaDB) : importer `database/pokedex.s
 
 L'image de l'application est publiée sur Docker Hub : `20syldev/pokedex:1.0`. Elle ne contient que l'application, sans base de données : elle fonctionne avec le `compose.yaml` du dépôt, pas toute seule.
 
+## Les 1 025 Pokémon
+
+La base du cours garde ses 151 Pokémon, et les tests en attendent exactement 151. Les 874 autres sont dans un second fichier, à charger par-dessus :
+
+```bash
+docker compose exec -T db mariadb -uroot -ppokedex < database/full/pokedex-1025.sql
+```
+
+Il peut être rejoué sans risque et garde les équipes et les comptes. MariaDB ne l'exécute pas tout seul, puisqu'il est dans un sous-dossier. Pour revenir aux 151 : `docker compose down -v` puis `docker compose up -d` (les équipes enregistrées sont alors effacées).
+
+Ce fichier et `src/rarity.php` sont écrits à partir des données de la vitrine, à relancer quand elles changent :
+
+```bash
+php database/full/generate.php
+```
+
+## Les filtres, la comparaison et l'analyse d'équipe
+
+- **Liste** : recherche par nom ou numéro (sans tenir compte des accents), filtres par type (au moins un, ou tous), génération et rareté, tri par numéro, nom, total des statistiques, taille ou poids, nombre de résultats et filtres actifs à retirer un par un. Les choix sont gardés dans l'adresse de la page. Les générations n'apparaissent que si la base en contient plusieurs.
+- **Comparer** (`compare.php`) : deux ou trois Pokémon côte à côte, avec un verdict, les faiblesses et les statistiques en graphique et en tableau. L'adresse se partage telle quelle.
+- **Mon équipe** : pour chaque type d'attaque, le nombre de membres faibles, résistants ou immunisés, et jusqu'à trois Pokémon qui couvrent les faiblesses.
+
 ## Les comptes visiteurs (facultatif)
 
 Sans réglage, l'application reste celle de la formation : tout le monde voit les mêmes équipes. Avec la variable d'environnement `POKEDEX_ACCOUNTS=1` (dans `compose.yaml`, sous `environment` du service `app`), chacun crée un compte avec un nom d'utilisateur et un mot de passe, sans adresse e-mail, et ne voit et ne supprime que ses propres équipes.
@@ -47,8 +69,8 @@ Sans réglage, l'application reste celle de la formation : tout le monde voit le
 - **Sécurité** : mots de passe hachés avec `password_hash` (bcrypt, après un condensé SHA-384 pour que rien ne soit tronqué), jeton CSRF sur chaque formulaire, nouvel identifiant de session à la connexion et à la déconnexion, cookie `HttpOnly` et `SameSite=Lax` (et `Secure` en HTTPS).
 - **Sessions** : une connexion dure 7 jours sans visite (5 appareils par compte), une session anonyme garde la durée habituelle de PHP. Les fichiers sont dans le sous-dossier `pokedex-sessions` du dossier des sessions : redémarrer un conteneur dont `/tmp` est en mémoire déconnecte tout le monde.
 - **Données gardées** : le nom d'utilisateur, l'empreinte du mot de passe et les équipes. Un mot de passe perdu ne peut pas être récupéré.
-- **Essais de mot de passe** : après 10 mots de passe faux pour un même nom, la connexion à ce nom attend la fin d'une période de 10 minutes. Quelqu'un qui connaît un nom peut donc le bloquer un moment ; les appareils déjà connectés ne sont pas touchés.
-- **À prévoir en ligne** : ce frein ne porte que sur un nom à la fois, et rien ne limite les inscriptions ni les enregistrements. Une règle de limitation devant le serveur (proxy, pare-feu applicatif) doit couvrir `register.php`, `login.php`, `account.php`, `logout.php`, `save-team.php`, `delete-team.php` et `api/team.php`.
+- **Essais de mot de passe** : après 10 mots de passe faux pour un même nom, la connexion à ce nom attend la fin d'une période de 10 minutes. Quelqu'un qui connaît un nom peut donc le bloquer un moment (c'est accepté) ; les appareils déjà connectés ne sont pas touchés.
+- **À prévoir en ligne** : ce frein ne porte que sur un nom à la fois, et rien ne limite les inscriptions ni les enregistrements. Une règle de limitation devant le serveur (proxy, pare-feu applicatif) doit couvrir `register.php`, `login.php`, `account.php`, `logout.php`, `save-team.php`, `delete-team.php`, `api/team.php` et `dex-api/`. Même avec elle, une seule adresse peut remplir les 1 000 comptes en quelques minutes et fermer les inscriptions : c'est accepté, un administrateur supprime les comptes en trop.
 
 ### L'administration
 
@@ -71,7 +93,7 @@ CREATE TABLE admin (
 
 ### La base
 
-Le compte MySQL de l'application a besoin de `SELECT` sur la base, `INSERT` et `DELETE` sur `team` et `account`, et `INSERT` sur `team_member`.
+Le compte MySQL de l'application a besoin de `SELECT` sur la base, `INSERT` et `DELETE` sur `team` et `account`, `INSERT` sur `team_member`, et `INSERT` et `UPDATE` sur `collection`, `collection_card` et `game_record`.
 
 Une base neuve a déjà la table `account`. Sur une base importée avant les comptes, pour garder ses équipes, exécuter une fois :
 
@@ -88,9 +110,32 @@ ALTER TABLE team
   ADD FOREIGN KEY (account_id) REFERENCES account (id) ON DELETE CASCADE;
 ```
 
-Les équipes enregistrées avant restent dans la base, mais aucun compte ne les voit.
+Les équipes enregistrées avant restent dans la base, mais aucun compte ne les voit. Les jeux de la vitrine ont besoin de trois tables de plus : exécuter les `CREATE TABLE` de `collection`, `collection_card` et `game_record` de `database/pokedex.sql`.
 
 Le `compose.yaml` du dépôt sert au développement (phpMyAdmin, mot de passe root connu, `tests/` accessible) : même avec les comptes, il ne doit pas être exposé sur Internet. `tests/cleanup.php` répond 404 quand les comptes sont activés.
+
+## L'API pour la vitrine (`/dex-api/`)
+
+Ces fichiers sont le back-end qui doit permettre à la vitrine Next.js d'utiliser les mêmes comptes et la même base, pour que pièces, collection, records et équipes suivent un compte d'un appareil à l'autre. La vitrine ne les appelle pas encore : elle reste sans compte. Ils sont actifs seulement avec `POKEDEX_ACCOUNTS=1` (sinon 404).
+
+| Adresse | Méthode | Ce qu'elle fait |
+| --- | --- | --- |
+| `me.php` | GET | le compte connecté et sa partie, ou `{"account": null}` sans créer de session |
+| `register.php`, `login.php`, `logout.php` | POST | les mêmes règles et le même frein que les pages du site |
+| `import.php` | POST | reprend une seule fois la partie du navigateur, pièces limitées à 1 000 |
+| `daily.php` | POST | 300 pièces, une fois par jour (heure de Paris) |
+| `booster.php` | POST | paie 100 pièces et tire le booster côté serveur (`src/booster.php`, portage de `web/lib/boosters.ts`) |
+| `earn.php` | POST | gains des jeux, plafonnés par jour |
+| `records.php`, `seen.php` | POST | meilleurs scores du quiz, Pokémon vus |
+| `teams.php` | GET, POST | lire, enregistrer et supprimer ses équipes |
+
+Les champs de chaque POST sont lus en tête du fichier correspondant, et les réponses et les erreurs sont construites dans `src/dexapi.php`. Les règles :
+
+- Un POST doit venir du site lui-même ou d'une origine de `POKEDEX_API_ORIGINS` (liste séparée par des virgules, vide par défaut), et, une fois connecté, porter le jeton `csrf` de la réponse. Seules ces origines reçoivent les en-têtes CORS.
+- Le serveur n'accepte jamais un solde ni une liste de cartes du navigateur, sauf à l'import. Les écritures d'un compte passent l'une après l'autre (verrou de ligne).
+- Une erreur répond `{"error": code, "message": texte}`.
+
+Pour essayer en local : ajouter `POKEDEX_ACCOUNTS: "1"` et `POKEDEX_API_ORIGINS: http://localhost:2751` au service `app` de `compose.yaml`, puis, une fois le client écrit, lancer la vitrine avec `NEXT_PUBLIC_API_URL=http://localhost:8080 npm run dev` et l'ouvrir sur <http://localhost:2751> (`localhost` des deux côtés, sinon le cookie n'est pas envoyé).
 
 ## Les tests
 
@@ -119,12 +164,15 @@ Les scripts, la structure et les pages sont décrits dans [`web/README.md`](web/
 
 ```
 catalog.php          une première page PHP
+compare.php          la comparaison de deux ou trois Pokémon
 partials/            l'en-tête et le pied de page communs
 config.example.php   modèle de config.php (identifiants de la base)
 config.docker.php    les réglages de la base dans Docker
 database/            pokedex.sql (la base) et le Dockerfile de l'image de base de données
-src/                 les fonctions PHP : base, Pokémon, équipe, comptes, sessions
+database/full/       les Pokémon après le 151e et le script qui les écrit
+src/                 les fonctions PHP : base, Pokémon, équipe, types, analyse, comparaison, comptes, sessions, boosters
 api/                 les adresses appelées par le JavaScript, qui répondent du JSON
+dex-api/             le back-end de la vitrine : comptes, parties et équipes en JSON
 save-team.php        enregistrer l'équipe
 my-teams.php         les équipes enregistrées
 delete-team.php      supprimer une équipe
@@ -147,11 +195,11 @@ Le projet a été construit sur trois branches, une par jour : `day-1` (JavaScri
 
 ## Design
 
-L'habillage est celui de la direction « Dex signé » : une coque de Pokédex rouge, du papier crème, la police Poppins et une carte qui signe l'auteur (page de la liste uniquement, une signature compacte partout ailleurs). Il a été fait **mobile d'abord** (de 320 px à 1280 px) et vérifié avec les règles WCAG 2.2 niveau AA.
+L'habillage est celui de la direction « Dex signé » : une coque de Pokédex rouge, du papier crème, les polices Bricolage Grotesque (titres) et Outfit (texte), une icône par type et une carte qui signe l'auteur (page de la liste uniquement, une signature compacte partout ailleurs). Il a été fait **mobile d'abord** (de 320 px à 1280 px) et vérifié avec les règles WCAG 2.2 niveau AA.
 
-- **Ce qui a changé** : `css/style.css` est entièrement réécrit (thème clair et sombre selon le système, mouvement réduit, couleurs forcées), les polices Poppins sont auto-hébergées dans `css/fonts/` (aucune requête vers Google Fonts), les pages `index.html`, `my-teams.php` et `partials/*.php` reçoivent un balisage additif (lien d'évitement, repères, barre d'onglets, crédits), et deux petits scripts s'ajoutent sans toucher aux autres : `js/ux.js` (annonces pour les lecteurs d'écran, focus à l'ouverture d'une fiche, bouton « retour » du téléphone qui ferme la fiche ouverte, bouton « Choisir un Pokémon » dans les emplacements libres) et `js/teams.js` (confirmation avant de supprimer une équipe).
+- **Ce qui a changé** : `css/style.css` est entièrement réécrit (thème clair et sombre selon le système, mouvement réduit, couleurs forcées), les polices sont auto-hébergées dans `css/fonts/` (aucune requête vers Google Fonts), les pages `index.html`, `my-teams.php` et `partials/*.php` reçoivent un balisage additif (lien d'évitement, repères, barre d'onglets, crédits), et deux petits scripts s'ajoutent sans toucher aux autres : `js/ux.js` (annonces pour les lecteurs d'écran, focus à l'ouverture d'une fiche, bouton « retour » du téléphone qui ferme la fiche ouverte, bouton « Choisir un Pokémon » dans les emplacements libres) et `js/teams.js` (confirmation avant de supprimer une équipe).
 - **Ce qui n'a pas changé** : les `id`, les classes et la structure que `js/*.js` fabriquent et que les tests interrogent. `tests.html` donne le même résultat qu'avant.
-- **Mobile** : barre d'onglets collée en bas de l'écran (Pokédex, Mon équipe, Mes équipes), bouton « Ajouter à l'équipe » collé au-dessus, cibles tactiles d'au moins 44 px, champs à 16 px, zones sûres (`env(safe-area-inset-*)`) et `dvh`. Sur grand écran, la barre passe en haut.
+- **Mobile** : barre d'onglets collée en bas de l'écran (Pokédex, Mon équipe, Comparer, Mes équipes), bouton « Ajouter à l'équipe » collé au-dessus, cibles tactiles d'au moins 44 px, champs à 16 px, zones sûres (`env(safe-area-inset-*)`) et `dvh`. Sur grand écran, la barre passe en haut.
 - **Les crédits** : le pied de page de chaque page (`index.html` et `partials/footer.php`) garde le design adapté de Ricardo Schiniegoski (CC BY 4.0), PokéAPI, la mention de marque Nintendo, Game Freak et The Pokémon Company, et la signature « Conçu par Sylvain L. » qui renvoie vers sylvain.sh. Ne les retire pas en modifiant le pied de page.
 
 ## Crédits
@@ -159,7 +207,8 @@ L'habillage est celui de la direction « Dex signé » : une coque de Pokédex r
 - Design adapté du [Pokédex de Ricardo Schiniegoski](https://www.figma.com/community/file/979132880663340794), sous licence CC BY 4.0.
 - Données et images : [PokéAPI](https://pokeapi.co/).
 - Pokémon et les noms des personnages sont des marques de Nintendo, Game Freak et The Pokémon Company. Ce dépôt sert uniquement à l'apprentissage.
-- Police [Poppins](https://github.com/itfoundry/Poppins), sous licence SIL Open Font License 1.1 : la licence est dans `css/fonts/OFL.txt`.
+- Polices [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) et [Outfit](https://github.com/Outfitio/Outfit-Fonts), sous licence SIL Open Font License 1.1 : les licences sont dans `css/fonts/`.
+- Icônes des types : formes de [Lucide](https://lucide.dev/) (licence ISC) et une tête de dragon dessinée pour ce projet.
 - Le point de départ du projet est celui de la formation de Mickaël Lambert.
 
 ## Auteur
