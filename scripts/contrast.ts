@@ -134,19 +134,7 @@ function buildChecks(
         4.5,
     );
 
-    // Trainer card: both ends of the face, the panel and the pastel title band
-    for (const surface of ["trainer-face-from", "trainer-face-to", "trainer-panel"]) {
-        add(`trainer-ink on ${surface}`, t["trainer-ink"], t[surface], 4.5);
-        add(`trainer-soft on ${surface}`, t["trainer-soft"], t[surface], 4.5);
-        add(`ring on ${surface}`, t.ring, t[surface], 3);
-    }
-
-    add("trainer-panel on trainer-ink (card button)", t["trainer-panel"], t["trainer-ink"], 4.5);
-
-    // Band colors of the logo, fixed in both themes
-    for (const band of ["#fa97a8", "#efa1d4", "#bdb0e7"]) {
-        add(`logo-ink on ${band}`, "#2c1b33", band, 4.5);
-    }
+    add("card on foreground (author card button)", t.card, t.foreground, 4.5);
 
     for (let i = 1; i <= 5; i += 1) {
         add(`chart-${i} on card`, t[`chart-${i}`], t.card, 3);
