@@ -11,12 +11,12 @@ export type ApiErrorCode =
     | "claimed"
     | "notEmpty"
     | "unavailable"
-    | "network";
+    | "network"
+    | "switched";
 
 export interface ApiFailure {
     ok: false;
     code: ApiErrorCode;
-    message: string;
 }
 
 export type ApiResult = { ok: true; data: Record<string, unknown> } | ApiFailure;
@@ -36,32 +36,30 @@ export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "
 // Longest wait for an answer before the server counts as unreachable, in milliseconds
 export const API_TIMEOUT_MS = 8000;
 
-// French message of the failures that carry none, or whose answer is not the JSON of the contract
-export const API_MESSAGES: Record<ApiErrorCode, string> = {
-    disabled: "Les comptes sont désactivés sur ce serveur.",
-    origin: "Le serveur a refusé la demande.",
-    auth: "Connectez-vous pour continuer.",
-    csrf: "La demande a expiré, réessayez.",
-    invalid: "Le serveur a refusé la demande.",
-    taken: "Ce nom d’utilisateur est déjà pris.",
-    full: "Le nombre maximal est atteint.",
-    throttled: "Trop de demandes, patientez un instant avant de réessayer.",
-    funds: "Vous n’avez pas assez de pièces.",
-    claimed: "Récompense déjà reçue aujourd’hui.",
-    notEmpty: "Ce compte a déjà une partie, rien n’a été importé.",
-    unavailable: "Le serveur des comptes est indisponible, réessayez plus tard.",
-    network: "Le serveur des comptes est injoignable, vérifiez votre connexion puis réessayez.",
-};
+// Codes the server can answer with, "switched" is only raised by the client
+const SERVER_CODES: readonly ApiErrorCode[] = [
+    "disabled",
+    "origin",
+    "auth",
+    "csrf",
+    "invalid",
+    "taken",
+    "full",
+    "throttled",
+    "funds",
+    "claimed",
+    "notEmpty",
+    "unavailable",
+];
 
 /**
- * Builds the failure of a code with its usual message.
+ * Builds the failure of a code, the page writes its sentence in the language on screen.
  *
  * @param code - Error code
- * @param message - French text of the server, the usual one of the code by default
  * @returns The failed result
  */
-export function failure(code: ApiErrorCode, message?: string): ApiFailure {
-    return { ok: false, code, message: message || API_MESSAGES[code] };
+export function failure(code: ApiErrorCode): ApiFailure {
+    return { ok: false, code };
 }
 
 /**
@@ -82,11 +80,7 @@ export function readAnswer(status: number, body: unknown): ApiResult {
 
     const code = data?.error;
 
-    if (typeof code === "string" && Object.hasOwn(API_MESSAGES, code)) {
-        const message = typeof data?.message === "string" ? data.message : undefined;
-
-        return failure(code as ApiErrorCode, message);
-    }
+    if (SERVER_CODES.includes(code as ApiErrorCode)) return failure(code as ApiErrorCode);
 
     return failure(status === 429 ? "throttled" : "unavailable");
 }

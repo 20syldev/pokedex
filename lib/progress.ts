@@ -24,7 +24,6 @@ export interface ProgressRow {
 
 export interface GenerationProgress extends ProgressRow {
     generation: Generation;
-    region: string;
 }
 
 export interface TypeProgress extends ProgressRow {
@@ -39,17 +38,7 @@ export interface TrackFilters {
 export type StatusCounts = Record<StatusFilter, number>;
 
 // Generations with the region they are named after, in release order
-export const GENERATIONS: readonly { generation: Generation; region: string }[] = [
-    { generation: 1, region: "Kanto" },
-    { generation: 2, region: "Johto" },
-    { generation: 3, region: "Hoenn" },
-    { generation: 4, region: "Sinnoh" },
-    { generation: 5, region: "Unys" },
-    { generation: 6, region: "Kalos" },
-    { generation: 7, region: "Alola" },
-    { generation: 8, region: "Galar" },
-    { generation: 9, region: "Paldea" },
-];
+export const GENERATIONS: readonly Generation[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 /**
  * Builds a fast lookup of the collection state of any Pokemon.
@@ -104,9 +93,8 @@ export function progressByGeneration(
     entries: readonly TrackEntry[],
     state: CollectionState,
 ): GenerationProgress[] {
-    return GENERATIONS.map(({ generation, region }) => ({
+    return GENERATIONS.map((generation) => ({
         generation,
-        region,
         ...progressOf(
             entries.filter((entry) => entry.generation === generation),
             state,
@@ -193,15 +181,4 @@ export function percent(part: number, total: number): number {
     if (total <= 0) return 0;
 
     return Math.min(100, Math.floor((part / total) * 100));
-}
-
-/**
- * Adds the French plural mark to a word, "s" from two upwards.
- *
- * @param count - Quantity the word goes with
- * @param word - Singular form that takes a regular "s", for example "capture"
- * @returns The word, pluralised when the count is 2 or more
- */
-export function plural(count: number, word: string): string {
-    return count >= 2 ? `${word}s` : word;
 }

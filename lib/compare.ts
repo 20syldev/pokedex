@@ -1,6 +1,8 @@
 import { STAT_KEYS, type StatKey, statLabel, statTotal } from "@/lib/format";
 import type { Pokemon } from "@/types/pokemon";
 
+import { FRENCH, type Translator } from "./i18n";
+
 export type CompareEntry = Pick<Pokemon, "id" | "name" | "types" | "stats" | "height" | "weight">;
 
 export type CompareStatKey = StatKey | "total";
@@ -14,31 +16,17 @@ export interface CompareRow {
 
 interface Dimension {
     score: (entry: CompareEntry) => number;
-    two: string;
-    many: string;
-    tie: string;
+    name: "faster" | "bulkier" | "stronger";
 }
 
-// Three yardsticks of the one-line verdict: speed, bulk (hp and both defenses) and raw attack power
+// Speed, bulk and offensive power, in the order the verdict reports them
 const DIMENSIONS: readonly Dimension[] = [
-    {
-        score: (entry) => entry.stats.speed,
-        two: "est plus rapide",
-        many: "est le plus rapide",
-        tie: "sont à égalité en vitesse",
-    },
+    { score: (entry) => entry.stats.speed, name: "faster" },
     {
         score: (entry) => entry.stats.hp + entry.stats.defense + entry.stats.specialDefense,
-        two: "est plus résistant",
-        many: "est le plus résistant",
-        tie: "sont à égalité en résistance",
+        name: "bulkier",
     },
-    {
-        score: (entry) => entry.stats.attack + entry.stats.specialAttack,
-        two: "frappe plus fort",
-        many: "frappe le plus fort",
-        tie: "sont à égalité en puissance",
-    },
+    { score: (entry) => entry.stats.attack + entry.stats.specialAttack, name: "stronger" },
 ];
 
 /**
@@ -63,42 +51,36 @@ export function bestIndexes(values: readonly number[]): number[] {
  * @param entries - The compared Pokemon, in display order
  * @returns One row per stat with a value per Pokemon and the positions of the best values
  */
-export function statRows(entries: readonly CompareEntry[]): CompareRow[] {
+export function statRows(
+    entries: readonly CompareEntry[],
+    i18n: Translator = FRENCH,
+): CompareRow[] {
     const rows: CompareRow[] = STAT_KEYS.map((key) => {
         const values = entries.map((entry) => entry.stats[key]);
 
-        return { key, label: statLabel(key, "long"), values, best: bestIndexes(values) };
+        return { key, label: statLabel(key, "long", i18n), values, best: bestIndexes(values) };
     });
     const totals = entries.map((entry) => statTotal(entry.stats));
 
-    rows.push({ key: "total", label: "Total", values: totals, best: bestIndexes(totals) });
+    const label = i18n.t("stats.total");
+
+    rows.push({ key: "total", label, values: totals, best: bestIndexes(totals) });
 
     return rows;
 }
 
 /**
- * Joins names in a French sentence: "A", "A et B", "A, B et C".
+ * Writes the verdict of a comparison: who is faster, bulkier and hits harder.
  *
- * @param names - Names to join
- * @returns The enumeration
+ * @param entries - Compared Pokemon, their names already in the language of the translator
+ * @param i18n - Translator, French by default
+ * @returns One sentence, or the request for a second Pokemon
  */
-function joinNames(names: readonly string[]): string {
-    if (names.length <= 1) return names.join("");
-
-    return `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`;
-}
-
-/**
- * Writes the one-line French verdict of a comparison.
- *
- * Compares speed, bulk and attack power. A dimension where every Pokemon is level is skipped, and
- * when everything is level the verdict says so.
- *
- * @param entries - The compared Pokemon, in display order
- * @returns A sentence such as "Dracaufeu est plus rapide, Tortank est plus resistant et Dracaufeu frappe plus fort."
- */
-export function compareVerdict(entries: readonly CompareEntry[]): string {
-    if (entries.length < 2) return "Choisissez au moins deux Pokémon pour les comparer.";
+export function compareVerdict(
+    entries: readonly CompareEntry[],
+    i18n: Translator = FRENCH,
+): string {
+    if (entries.length < 2) return i18n.t("compare.needTwo");
 
     const clauses: string[] = [];
 
@@ -106,19 +88,15 @@ export function compareVerdict(entries: readonly CompareEntry[]): string {
         const winners = bestIndexes(entries.map(dimension.score)).map((i) => entries[i].name);
 
         if (winners.length === 1) {
-            clauses.push(`${winners[0]} ${entries.length === 2 ? dimension.two : dimension.many}`);
+            const form = entries.length === 2 ? "Two" : "Many";
+
+            clauses.push(`${winners[0]} ${i18n.t(`compare.${dimension.name}${form}`)}`);
         } else if (winners.length > 1) {
-            clauses.push(`${joinNames(winners)} ${dimension.tie}`);
+            clauses.push(`${i18n.list(winners)} ${i18n.t(`compare.${dimension.name}Tie`)}`);
         }
     }
 
-    if (clauses.length === 0)
-        return "Ces Pokémon sont à égalité en vitesse, en résistance et en puissance.";
+    if (clauses.length === 0) return i18n.t("compare.allTied");
 
-    const sentence =
-        clauses.length === 1
-            ? clauses[0]
-            : `${clauses.slice(0, -1).join(", ")} et ${clauses[clauses.length - 1]}`;
-
-    return `${sentence}.`;
+    return `${i18n.list(clauses)}.`;
 }

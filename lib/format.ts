@@ -1,6 +1,6 @@
-import typesData from "@/data/types.json";
-import type { PokemonType, Stats, TypeNames } from "@/types/pokemon";
+import type { PokemonType, Stats } from "@/types/pokemon";
 
+import { DEFAULT_LANGUAGE, formatCount, FRENCH, type Language, type Translator } from "./i18n";
 import type { Multiplier } from "./typechart";
 
 export type StatKey = keyof Stats;
@@ -9,9 +9,6 @@ export type StatLabelVariant = "short" | "long";
 
 // Non-breaking space, so a value never wraps away from its unit
 const NBSP = " ";
-
-// French names of the 18 types, straight from the dataset
-const TYPE_NAMES = typesData as TypeNames;
 
 // The six base stats in display order
 export const STAT_KEYS: readonly StatKey[] = [
@@ -22,26 +19,6 @@ export const STAT_KEYS: readonly StatKey[] = [
     "specialDefense",
     "speed",
 ];
-
-// Short labels fit a 320 px row, long labels are for headings and accessible names
-const STAT_LABELS: Record<StatLabelVariant, Record<StatKey, string>> = {
-    short: {
-        hp: "PV",
-        attack: "Attaque",
-        defense: "Défense",
-        specialAttack: "Att. spé.",
-        specialDefense: "Déf. spé.",
-        speed: "Vitesse",
-    },
-    long: {
-        hp: "Points de vie",
-        attack: "Attaque",
-        defense: "Défense",
-        specialAttack: "Attaque spéciale",
-        specialDefense: "Défense spéciale",
-        speed: "Vitesse",
-    },
-};
 
 /**
  * Formats the national dex number with at least three digits.
@@ -54,54 +31,56 @@ export function formatNumber(id: number): string {
 }
 
 /**
- * Formats a decimal number with a French comma and a fixed number of digits.
+ * Formats a decimal number with a fixed number of digits.
  *
  * @param value - The number to format
- * @param digits - Digits after the comma, 1 by default
- * @returns The text, for example "9,0"
+ * @param digits - Digits after the separator, 1 by default
+ * @param lang - Language of the text, French by default
+ * @returns The text, "9,0" in French and "9.0" in English
  */
-export function formatDecimal(value: number, digits = 1): string {
-    return value.toFixed(digits).replace(".", ",");
+export function formatDecimal(
+    value: number,
+    digits = 1,
+    lang: Language = DEFAULT_LANGUAGE,
+): string {
+    const text = value.toFixed(digits);
+
+    return lang === "fr" ? text.replace(".", ",") : text;
 }
 
-/**
- * Formats an integer with French digit grouping.
- *
- * @param value - Integer to format
- * @returns The text with a non-breaking space between thousands, for example "1 025"
- */
-export function formatCount(value: number): string {
-    return String(Math.trunc(value)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
-}
+export { formatCount };
 
 /**
  * Formats a height given in metres.
  *
  * @param metres - Height in metres, as stored in the dataset
- * @returns The text with a comma and a non-breaking space, for example "0,5 m"
+ * @param lang - Language of the text, French by default
+ * @returns The text with a non-breaking space before the unit, for example "0,5 m"
  */
-export function formatHeight(metres: number): string {
-    return `${formatDecimal(metres)}${NBSP}m`;
+export function formatHeight(metres: number, lang: Language = DEFAULT_LANGUAGE): string {
+    return `${formatDecimal(metres, 1, lang)}${NBSP}m`;
 }
 
 /**
  * Formats a weight given in kilograms.
  *
  * @param kilograms - Weight in kilograms, as stored in the dataset
+ * @param lang - Language of the text, French by default
  * @returns The text with one decimal, for example "9,0 kg"
  */
-export function formatWeight(kilograms: number): string {
-    return `${formatDecimal(kilograms)}${NBSP}kg`;
+export function formatWeight(kilograms: number, lang: Language = DEFAULT_LANGUAGE): string {
+    return `${formatDecimal(kilograms, 1, lang)}${NBSP}kg`;
 }
 
 /**
- * Returns the French name of a type.
+ * Returns the name of a type.
  *
  * @param type - Type id
- * @returns The French name, for example "Electrik" with its accent
+ * @param i18n - Translator, French by default
+ * @returns The name, for example "Electrik" with its accent in French
  */
-export function typeName(type: PokemonType): string {
-    return TYPE_NAMES[type];
+export function typeName(type: PokemonType, i18n: Translator = FRENCH): string {
+    return i18n.t(`types.${type}`);
 }
 
 /**
@@ -109,10 +88,15 @@ export function typeName(type: PokemonType): string {
  *
  * @param key - Stat key
  * @param variant - "short" for compact rows, "long" for headings, "short" by default
- * @returns The French label
+ * @param i18n - Translator, French by default
+ * @returns The label
  */
-export function statLabel(key: StatKey, variant: StatLabelVariant = "short"): string {
-    return STAT_LABELS[variant][key];
+export function statLabel(
+    key: StatKey,
+    variant: StatLabelVariant = "short",
+    i18n: Translator = FRENCH,
+): string {
+    return i18n.t(`stats.${variant}.${key}`);
 }
 
 /**
@@ -129,8 +113,11 @@ export function statTotal(stats: Stats): number {
  * Formats a damage multiplier for display.
  *
  * @param value - Multiplier from the type chart
+ * @param lang - Language of the text, French by default
  * @returns The text, for example "x2", "x0,5" (with the multiplication sign) or "0" for an immunity
  */
-export function formatMultiplier(value: Multiplier): string {
-    return value === 0 ? "0" : `×${String(value).replace(".", ",")}`;
+export function formatMultiplier(value: Multiplier, lang: Language = DEFAULT_LANGUAGE): string {
+    const text = lang === "fr" ? String(value).replace(".", ",") : String(value);
+
+    return value === 0 ? "0" : `×${text}`;
 }

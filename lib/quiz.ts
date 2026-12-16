@@ -1,5 +1,6 @@
 import type { Generation, PokemonType } from "@/types/pokemon";
 
+import { FRENCH, type Translator } from "./i18n";
 import type { Random } from "./random";
 
 export interface QuizEntry {
@@ -18,8 +19,6 @@ export type QuizDifficultyId = "kanto" | "gen3" | "all";
 
 export interface QuizDifficulty {
     id: QuizDifficultyId;
-    label: string;
-    description: string;
     maxGeneration: Generation;
 }
 
@@ -42,8 +41,6 @@ export type QuizModeId = "classic" | "survival" | "timeAttack" | "daily";
 
 export interface QuizMode {
     id: QuizModeId;
-    label: string;
-    description: string;
 }
 
 export type QuizRecords = Record<Exclude<QuizModeId, "classic">, Record<QuizDifficultyId, number>>;
@@ -75,20 +72,14 @@ export const PERFECT_BONUS = 5;
 export const QUIZ_DIFFICULTIES: readonly QuizDifficulty[] = [
     {
         id: "kanto",
-        label: "Kanto",
-        description: "151 Pokémon, la première génération",
         maxGeneration: 1,
     },
     {
         id: "gen3",
-        label: "Générations 1 à 3",
-        description: "386 Pokémon, de Kanto à Hoenn",
         maxGeneration: 3,
     },
     {
         id: "all",
-        label: "Tous les Pokémon",
-        description: "1 025 Pokémon, toutes les générations",
         maxGeneration: 9,
     },
 ];
@@ -103,17 +94,13 @@ export const LOOKALIKES: readonly (readonly number[])[] = [
 
 // Selectable game modes, the French texts are shown on the start screen
 export const QUIZ_MODES: readonly QuizMode[] = [
-    { id: "classic", label: "Classique", description: "10 questions, à votre rythme" },
-    { id: "survival", label: "Survie", description: "3 vies, sans limite de questions" },
+    { id: "classic" },
+    { id: "survival" },
     {
         id: "timeAttack",
-        label: "Contre-la-montre",
-        description: "Un maximum de bonnes réponses en 60 secondes",
     },
     {
         id: "daily",
-        label: "Défi du jour",
-        description: "Les mêmes 10 questions pour tous, récompensé une fois par jour",
     },
 ];
 
@@ -299,37 +286,38 @@ export function isPerfect(correct: number, rounds: number): boolean {
 }
 
 /**
- * Writes the spoken and visible feedback of an answer.
+ * Says how a question went.
  *
- * @param outcome - "correct", "wrong" or "timeout" when the timer ran out
- * @param name - French name of the right Pokemon
- * @returns A short French sentence that names the Pokemon
+ * @param outcome - "correct", "wrong" or "timeout"
+ * @param name - The expected answer, in the language of the translator
+ * @param i18n - Translator, French by default
+ * @returns The sentence shown after the answer
  */
-export function feedbackMessage(outcome: QuizOutcome, name: string): string {
-    if (outcome === "correct") return `Bravo, c’est ${name} !`;
-
-    if (outcome === "timeout") return `Temps écoulé, c’était ${name}.`;
-
-    return `Raté, c’était ${name}.`;
+export function feedbackMessage(
+    outcome: QuizOutcome,
+    name: string,
+    i18n: Translator = FRENCH,
+): string {
+    return i18n.t(`quiz.feedback.${outcome}`, { name });
 }
 
 /**
- * Picks the congratulation line of the end screen.
+ * Comments on the score of a finished game.
  *
- * @param correct - Number of right answers
- * @param rounds - Number of questions
- * @returns A short French sentence matching the score
+ * @param correct - Right answers
+ * @param rounds - Questions asked
+ * @param i18n - Translator, French by default
+ * @returns One encouraging sentence
  */
-export function scoreMessage(correct: number, rounds: number): string {
-    if (isPerfect(correct, rounds)) return "Sans faute, quel œil de maître Pokémon !";
+export function scoreMessage(correct: number, rounds: number, i18n: Translator = FRENCH): string {
+    if (isPerfect(correct, rounds)) return i18n.t("quiz.verdict.perfect");
 
     const ratio = rounds > 0 ? correct / rounds : 0;
 
-    if (ratio >= 0.8) return "Excellent, vous connaissez bien vos Pokémon.";
+    if (ratio >= 0.8) return i18n.t("quiz.verdict.great");
+    if (ratio >= 0.5) return i18n.t("quiz.verdict.fair");
 
-    if (ratio >= 0.5) return "Pas mal, encore un peu d’entraînement.";
-
-    return "Courage, le Pokédex n’attend que vous.";
+    return i18n.t("quiz.verdict.low");
 }
 
 /**

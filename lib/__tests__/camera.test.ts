@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { centerOn, clampCamera, isInView, isUnder, nearestTo } from "@/lib/camera";
+import { centerOn, clampCamera, isInView, isUnder, markOffset, nearestTo } from "@/lib/camera";
 
 // A world larger than the view on both axes
 const world = { width: 2000, height: 1500 };
@@ -59,5 +59,17 @@ describe("isUnder", () => {
         expect(isUnder({ x: 100, y: 70 }, { x: 0, y: 0 }, 36, [{ ...panels[0], width: 0 }])).toBe(
             false,
         );
+    });
+});
+
+describe("markOffset", () => {
+    it("moves the mark by its own size for one view travelled", () => {
+        expect(markOffset({ x: 0, y: 0 }, view, world)).toBe("0% 0%");
+        expect(markOffset({ x: 400, y: 150 }, view, world)).toBe("100% 50%");
+    });
+
+    it("stays put before the view is measured or when the world is smaller", () => {
+        expect(markOffset({ x: 9, y: 9 }, { width: 0, height: 0 }, world)).toBe("0% 0%");
+        expect(markOffset({ x: -200, y: 0 }, { width: 2400, height: 300 }, world)).toBe("0% 0%");
     });
 });

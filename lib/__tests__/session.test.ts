@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { EMPTY_ACCOUNT_MEMORY, sanitizeAccountMemory } from "../account";
 import { type Api, type ApiFields, type ApiResult, failure } from "../api";
 import { pendingCoins } from "../outbox";
-import { createAccountSession, SWITCHED_MESSAGE } from "../session";
+import { createAccountSession } from "../session";
 import { createPersistentStore } from "../store";
 
 /**
@@ -155,12 +155,12 @@ describe("member", () => {
         expect(memory.getSnapshot().member).toBe("");
     });
 
-    it("gives the refusal of a login as its message", async () => {
-        const { account } = start({ "login.php": [failure("auth", "Mot de passe incorrect.")] });
+    it("gives the refusal of a login as its code", async () => {
+        const { account } = start({ "login.php": [failure("auth")] });
 
         await expect(account.login("Sacha", "x")).resolves.toEqual({
             ok: false,
-            message: "Mot de passe incorrect.",
+            code: "auth",
         });
     });
 
@@ -287,7 +287,7 @@ describe("member", () => {
 
         await expect(account.openBooster(100)).resolves.toEqual({
             ok: false,
-            message: SWITCHED_MESSAGE,
+            code: "switched",
         });
         expect(account.getSnapshot().username).toBe("Ondine");
         expect(calls.filter((call) => call.file === "booster.php")).toHaveLength(1);

@@ -10,6 +10,8 @@ import {
 } from "@/lib/typechart";
 import type { Pokemon, PokemonType, Stats } from "@/types/pokemon";
 
+import { FRENCH, type MessageKey, type Translator } from "./i18n";
+
 export type TeamMember = Pick<Pokemon, "id" | "name" | "types" | "stats">;
 
 export type Candidate = TeamMember & Pick<Pokemon, "isLegendary" | "isMythical" | "isBaby">;
@@ -56,20 +58,24 @@ export const MIN_SUGGESTION_TOTAL = 400;
 const TYPE_COUNT = POKEMON_TYPES.length;
 
 /**
- * Joins French type names in a sentence: "Feu", "Feu et Eau", "Feu, Eau et Glace".
+ * Joins type names in a sentence: "Feu", "Feu et Eau", "Feu, Eau et Glace".
  *
  * @param types - Types to name, in the order to display
  * @param limit - Maximum number of names written, the rest is summed up as "et N autres"
- * @returns The French enumeration
+ * @param i18n - Translator, French by default
+ * @returns The enumeration
  */
-export function listTypes(types: readonly PokemonType[], limit = types.length): string {
-    const shown = types.slice(0, limit).map(typeName);
+export function listTypes(
+    types: readonly PokemonType[],
+    limit = types.length,
+    i18n: Translator = FRENCH,
+): string {
+    const shown = types.slice(0, limit).map((type) => typeName(type, i18n));
     const hidden = types.length - shown.length;
 
-    if (hidden > 0) return `${shown.join(", ")} et ${hidden} autre${hidden > 1 ? "s" : ""}`;
-    if (shown.length <= 1) return shown.join("");
+    if (hidden > 0) return i18n.t("verdict.others", { types: shown.join(", "), count: hidden });
 
-    return `${shown.slice(0, -1).join(", ")} et ${shown[shown.length - 1]}`;
+    return i18n.list(shown);
 }
 
 /**
@@ -146,12 +152,13 @@ function crowdedTypes(members: readonly TeamMember[]): PokemonType[] {
 }
 
 /**
- * Writes the plain French strengths of a team from its numbers.
+ * Writes the plain strengths of a team from its numbers.
  *
  * @param members - The team
  * @param defense - Rows of the defensive table
  * @param covered - Types hit super effectively by the team's own types
  * @param stats - Team stats
+ * @param i18n - Translator
  * @returns Short sentences, possibly none
  */
 function writeStrengths(
@@ -159,62 +166,63 @@ function writeStrengths(
     defense: readonly DefenseRow[],
     covered: readonly PokemonType[],
     stats: TeamStats,
+    i18n: Translator,
 ): string[] {
     const sentences: string[] = [];
     const solid = defense.filter((row) => row.resist + row.immune >= 3 && row.weak <= 1);
     const distinct = teamTypes(members).length;
 
+    const tally = { covered: covered.length, total: TYPE_COUNT };
+
     if (covered.length >= 14) {
-        sentences.push(
-            `Très bonne couverture offensive : ${covered.length} types sur ${TYPE_COUNT} touchés par un coup super efficace.`,
-        );
+        sentences.push(i18n.t("verdict.coverageGreat", tally));
     } else if (covered.length >= 11) {
-        sentences.push(
-            `Bonne couverture offensive : ${covered.length} types sur ${TYPE_COUNT} touchés par un coup super efficace.`,
-        );
+        sentences.push(i18n.t("verdict.coverageGood", tally));
     }
 
     if (solid.length > 0) {
-        sentences.push(
-            `Solide face à ${listTypes(
-                solid.map((row) => row.type),
-                4,
-            )} : au moins trois membres résistent ou sont immunisés.`,
+        const types = listTypes(
+            solid.map((row) => row.type),
+            4,
+            i18n,
         );
+
+        sentences.push(i18n.t("verdict.solid", { types }));
     }
 
     if (members.length >= 3 && !defense.some((row) => row.danger)) {
-        sentences.push("Aucun type d’attaque ne menace trois membres ou plus à la fois.");
+        sentences.push(i18n.t("verdict.noThreat"));
     }
 
     if (members.length > 0 && stats.average.speed >= 80) {
-        sentences.push(
-            `Équipe rapide : vitesse moyenne de ${formatDecimal(stats.average.speed, 0)}.`,
-        );
+        const speed = formatDecimal(stats.average.speed, 0, i18n.lang);
+
+        sentences.push(i18n.t("verdict.fast", { speed }));
     }
 
     if (members.length > 0 && meanOf(stats.average, ["hp", "defense", "specialDefense"]) >= 80) {
-        sentences.push("Équipe robuste : points de vie et défenses moyens élevés.");
+        sentences.push(i18n.t("verdict.sturdy"));
     }
 
     if (members.length > 0 && meanOf(stats.average, ["attack", "specialAttack"]) >= 85) {
-        sentences.push("Forte puissance offensive : attaques moyennes élevées.");
+        sentences.push(i18n.t("verdict.powerful"));
     }
 
     if (members.length >= 4 && distinct >= 8) {
-        sentences.push(`Grande variété : ${distinct} types différents dans l’équipe.`);
+        sentences.push(i18n.t("verdict.variety", { number: distinct }));
     }
 
     return sentences;
 }
 
 /**
- * Writes the plain French weaknesses of a team from its numbers.
+ * Writes the plain weaknesses of a team from its numbers.
  *
  * @param members - The team
  * @param defense - Rows of the defensive table
  * @param missing - Types the team cannot hit super effectively
  * @param stats - Team stats
+ * @param i18n - Translator
  * @returns Short sentences, possibly none
  */
 function writeWeaknesses(
@@ -222,6 +230,7 @@ function writeWeaknesses(
     defense: readonly DefenseRow[],
     missing: readonly PokemonType[],
     stats: TeamStats,
+    i18n: Translator,
 ): string[] {
     const sentences: string[] = [];
     const danger = defense.filter((row) => row.danger).map((row) => row.type);
@@ -230,63 +239,53 @@ function writeWeaknesses(
         .map((row) => row.type);
     const crowded = crowdedTypes(members);
 
-    if (danger.length > 0) {
-        sentences.push(`Trois membres ou plus sont faibles face à ${listTypes(danger)}.`);
-    }
+    // Writes one sentence naming some types
+    const about = (key: MessageKey, types: PokemonType[], limit = types.length) =>
+        sentences.push(i18n.t(key, { types: listTypes(types, limit, i18n) }));
 
-    if (exposed.length > 0) {
-        sentences.push(`Peu de résistances face à ${listTypes(exposed, 5)}.`);
-    }
+    if (danger.length > 0) about("verdict.weakTo", danger);
+    if (exposed.length > 0) about("verdict.fewResists", exposed, 5);
 
-    if (members.length > 0 && missing.length > 0) {
-        sentences.push(
-            `Aucun coup super efficace avec les types de l’équipe contre ${listTypes(missing, 5)}.`,
-        );
-    }
-
-    if (crowded.length > 0) {
-        sentences.push(`Trois membres ou plus partagent le type ${listTypes(crowded)}.`);
-    }
+    if (members.length > 0 && missing.length > 0) about("verdict.missing", [...missing], 5);
+    if (crowded.length > 0) about("verdict.crowded", crowded);
 
     if (members.length > 0 && stats.average.speed < 60) {
-        sentences.push(
-            `Équipe lente : vitesse moyenne de ${formatDecimal(stats.average.speed, 0)}.`,
-        );
+        const speed = formatDecimal(stats.average.speed, 0, i18n.lang);
+
+        sentences.push(i18n.t("verdict.slow", { speed }));
     }
 
     if (members.length > 0 && meanOf(stats.average, ["hp", "defense", "specialDefense"]) < 60) {
-        sentences.push("Équipe fragile : points de vie et défenses moyens faibles.");
+        sentences.push(i18n.t("verdict.frail"));
     }
 
     if (members.length < TEAM_SIZE) {
-        const free = TEAM_SIZE - members.length;
-
-        sentences.push(
-            `Il reste ${free} emplacement${free > 1 ? "s" : ""} libre${free > 1 ? "s" : ""}.`,
-        );
+        sentences.push(i18n.t("verdict.free", { count: TEAM_SIZE - members.length }));
     }
 
     return sentences;
 }
 
 /**
- * Builds the strengths and weaknesses of a team as plain French sentences.
+ * Builds the strengths and weaknesses of a team as plain sentences.
  *
  * @param members - The team
+ * @param i18n - Translator, French by default
  * @returns Strengths and weaknesses, each list has at least one sentence
  */
-export function buildVerdict(members: readonly TeamMember[]): Verdict {
+export function buildVerdict(members: readonly TeamMember[], i18n: Translator = FRENCH): Verdict {
     const defense = defenseRows(members);
     const own = teamTypes(members);
     const missing = uncovered(own);
     const covered = POKEMON_TYPES.filter((type) => !missing.includes(type));
     const stats = teamStats(members);
-    const strengths = writeStrengths(members, defense, own.length > 0 ? covered : [], stats);
-    const weaknesses = writeWeaknesses(members, defense, own.length > 0 ? missing : [], stats);
+    const attacking = own.length > 0;
+    const strengths = writeStrengths(members, defense, attacking ? covered : [], stats, i18n);
+    const weaknesses = writeWeaknesses(members, defense, attacking ? missing : [], stats, i18n);
 
     return {
-        strengths: strengths.length > 0 ? strengths : ["Aucun point fort marqué pour l’instant."],
-        weaknesses: weaknesses.length > 0 ? weaknesses : ["Aucun point faible notable, bien joué."],
+        strengths: strengths.length > 0 ? strengths : [i18n.t("verdict.noStrength")],
+        weaknesses: weaknesses.length > 0 ? weaknesses : [i18n.t("verdict.noWeakness")],
     };
 }
 
@@ -297,9 +296,13 @@ export function buildVerdict(members: readonly TeamMember[]): Verdict {
  * defending types, as the type chart does.
  *
  * @param members - The team, from zero to six Pokemon
+ * @param i18n - Translator of the verdict, French by default
  * @returns Defensive table, dangerous types, offensive coverage, stats and the verdict
  */
-export function analyzeTeam(members: readonly TeamMember[]): TeamAnalysis {
+export function analyzeTeam(
+    members: readonly TeamMember[],
+    i18n: Translator = FRENCH,
+): TeamAnalysis {
     const defense = defenseRows(members);
     const own = teamTypes(members);
     const missing = own.length > 0 ? uncovered(own) : [...POKEMON_TYPES];
@@ -311,7 +314,7 @@ export function analyzeTeam(members: readonly TeamMember[]): TeamAnalysis {
         covered: POKEMON_TYPES.filter((type) => !missing.includes(type)),
         uncovered: missing,
         stats: teamStats(members),
-        verdict: buildVerdict(members),
+        verdict: buildVerdict(members, i18n),
     };
 }
 

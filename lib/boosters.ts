@@ -1,6 +1,7 @@
 import type { Pokemon, PokemonType } from "@/types/pokemon";
 
 import { formatDecimal, statTotal } from "./format";
+import { DEFAULT_LANGUAGE, FRENCH, type Language, type Translator } from "./i18n";
 import type { Random } from "./random";
 
 export type Rarity = "common" | "uncommon" | "rare" | "ultra";
@@ -54,14 +55,6 @@ export interface RarityShare {
 
 // Rarities from the most common to the rarest, the index is the rank used for comparisons
 export const RARITIES: readonly Rarity[] = ["common", "uncommon", "rare", "ultra"];
-
-// French label of each rarity, feminine because it qualifies a card
-export const RARITY_LABELS: Record<Rarity, string> = {
-    common: "Commune",
-    uncommon: "Peu commune",
-    rare: "Rare",
-    ultra: "Ultra rare",
-};
 
 // Number of cards in one booster
 export const PACK_SIZE = 5;
@@ -369,16 +362,21 @@ export function chanceOfAtLeast(minimum: Rarity): number {
 }
 
 /**
- * Formats a fraction as a French percentage.
+ * Formats a fraction as a percentage.
  *
  * @param fraction - Value from 0 to 1
  * @param digits - Decimal places kept, trailing zeros are dropped
- * @returns For example "60 %" or "9,4 %" with a non-breaking space before the sign
+ * @param lang - Language of the text, French by default
+ * @returns For example "60 %" or "9,4 %" in French, "60%" or "9.4%" in English
  */
-export function formatPercent(fraction: number, digits = 1): string {
-    const text = formatDecimal(fraction * 100, digits).replace(/,0+$/, "");
+export function formatPercent(
+    fraction: number,
+    digits = 1,
+    lang: Language = DEFAULT_LANGUAGE,
+): string {
+    const text = formatDecimal(fraction * 100, digits, lang).replace(/[.,]0+$/, "");
 
-    return `${text}\u00a0%`;
+    return lang === "fr" ? `${text}\u00a0%` : `${text}%`;
 }
 
 /**
@@ -404,39 +402,46 @@ export function openCards(
 }
 
 /**
- * Describes the number of new Pokemon and duplicates of a pack in French.
+ * Sums up a pack as the number of new cards and of duplicates.
  *
- * @param newCount - Cards that were not in the collection
- * @param duplicateCount - Cards that were already owned
- * @returns A French sentence with the two counts, agreed in the plural, such as "1 nouveau ..., 4 doublons"
+ * @param newCount - Cards of Pokemon not caught before
+ * @param duplicateCount - Cards of Pokemon already caught
+ * @param i18n - Translator, French by default
+ * @returns The two counts, agreed in the plural, such as "1 nouveau Pokémon, 4 doublons"
  */
-export function summaryText(newCount: number, duplicateCount: number): string {
-    const fresh = `${newCount} ${newCount > 1 ? "nouveaux" : "nouveau"} Pokémon`;
-    const duplicates = `${duplicateCount} ${duplicateCount > 1 ? "doublons" : "doublon"}`;
-
-    return `${fresh}, ${duplicates}`;
+export function summaryText(
+    newCount: number,
+    duplicateCount: number,
+    i18n: Translator = FRENCH,
+): string {
+    return i18n.t("boosters.summary", {
+        fresh: i18n.t("boosters.newCount", { count: newCount }),
+        duplicates: i18n.t("boosters.duplicateCount", { count: duplicateCount }),
+    });
 }
 
 /**
- * Builds the sentence announced to screen readers when a card is revealed.
+ * Describes a revealed card for the live region.
  *
- * @param position - Position of the card in the pack, from 1
- * @param total - Number of cards in the pack
+ * @param position - Place of the card in the pack, from 1
+ * @param total - Number of cards of the pack
  * @param card - The revealed card
- * @param isNew - True when the Pokemon was not in the collection yet
- * @returns For example "Carte 2 sur 5 : Dracaufeu, ultra rare, version holographique, nouvelle"
+ * @param isNew - Whether the Pokemon was not caught before
+ * @param i18n - Translator, French by default
+ * @returns The sentence with the name, the rarity and the state of the card
  */
 export function cardAnnouncement(
     position: number,
     total: number,
     card: DrawnCard,
     isNew: boolean,
+    i18n: Translator = FRENCH,
 ): string {
-    const parts = [card.entry.name, RARITY_LABELS[card.entry.rarity].toLowerCase()];
+    const parts = [i18n.name(card.entry), i18n.t(`rarity.${card.entry.rarity}`).toLowerCase()];
 
-    if (card.holo) parts.push("version holographique");
+    if (card.holo) parts.push(i18n.t("boosters.announceHolo"));
 
-    parts.push(isNew ? "nouvelle" : "doublon");
+    parts.push(i18n.t(isNew ? "boosters.announceNew" : "boosters.announceDuplicate"));
 
-    return `Carte ${position} sur ${total} : ${parts.join(", ")}`;
+    return i18n.t("boosters.announce", { position, total, parts: parts.join(", ") });
 }

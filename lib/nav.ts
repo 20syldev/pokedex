@@ -1,16 +1,16 @@
 export interface NavItem {
     href: string;
-    label: string;
+    id: "dex" | "team" | "compare" | "games" | "collection";
     prefixes: readonly string[];
 }
 
 // The five main destinations, in navigation order. Prefixes keep a section highlighted on its sub pages
 export const NAV_ITEMS: readonly NavItem[] = [
-    { href: "/", label: "Pokédex", prefixes: ["/pokemon"] },
-    { href: "/equipe", label: "Équipe", prefixes: [] },
-    { href: "/comparer", label: "Comparer", prefixes: [] },
-    { href: "/jeux", label: "Jeux", prefixes: ["/quiz", "/boosters", "/herbes"] },
-    { href: "/collection", label: "Collection", prefixes: [] },
+    { href: "/", id: "dex", prefixes: ["/pokemon"] },
+    { href: "/equipe", id: "team", prefixes: [] },
+    { href: "/comparer", id: "compare", prefixes: [] },
+    { href: "/jeux", id: "games", prefixes: ["/quiz", "/boosters", "/herbes"] },
+    { href: "/collection", id: "collection", prefixes: [] },
 ];
 
 /**

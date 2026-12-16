@@ -5,7 +5,7 @@ import { statTotal } from "./format";
 
 export type PokemonSummary = Pick<Pokemon, "id" | "slug" | "name" | "types">;
 
-export type Searchable = Pick<Pokemon, "id" | "name" | "slug">;
+export type Searchable = Pick<Pokemon, "id" | "name" | "slug"> & { alias?: string };
 
 export type SortKey =
     | "id"
@@ -34,6 +34,9 @@ export interface PokemonQuery {
     filters?: PokemonFilters;
     sort?: { key: SortKey; direction?: SortDirection };
 }
+
+// Shortest query that also looks up the French name behind an English one
+const ALIAS_LENGTH = 3;
 
 // Full dataset, sorted by id. Importing this module puts the whole JSON (about 660 KB) in the bundle
 const ALL = pokemonData as unknown as readonly Pokemon[];
@@ -120,7 +123,7 @@ export function normalize(text: string): string {
  * @param pokemon - Candidate
  * @param needle - Normalised query, never empty
  * @param digits - The query as a number without leading zeros when it is only digits, otherwise null
- * @returns A rank from 0 to 6, or -1 when the Pokemon does not match
+ * @returns A rank from 0 to 7, or -1 when the Pokemon does not match
  */
 function scoreMatch(pokemon: Searchable, needle: string, digits: string | null): number {
     const name = normalize(pokemon.name);
@@ -135,15 +138,20 @@ function scoreMatch(pokemon: Searchable, needle: string, digits: string | null):
     if (digits !== null && String(pokemon.id).startsWith(digits)) return 5;
     if (normalize(pokemon.slug).replaceAll(" ", "").includes(compactNeedle)) return 6;
 
+    const alias = normalize(pokemon.alias ?? "").replaceAll(" ", "");
+
+    if (compactNeedle.length >= ALIAS_LENGTH && alias.startsWith(compactNeedle)) return 7;
+
     return -1;
 }
 
 /**
- * Searches Pokemon by French name or by number, ignoring case and accents.
+ * Searches Pokemon by name or by number, ignoring case and accents.
  *
  * A query made of digits (with an optional leading "#") matches the number first, then numbers
- * that start with it. Names are matched whole, by prefix, by word start and by substring, with the
- * English slug as the last resort. Results are ranked by match quality, then by number.
+ * that start with it. Names are matched whole, by prefix, by word start and by substring, then the
+ * English slug, and last the start of the French name that an English list keeps as alias. Results
+ * are ranked by match quality, then by number.
  *
  * @param list - Pokemon to search in
  * @param query - Text typed by the user, an empty query returns the whole list

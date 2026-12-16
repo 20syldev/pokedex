@@ -12,7 +12,14 @@ import {
     type ServerPack,
     type Session,
 } from "./account";
-import { type Api, type ApiFailure, type ApiFields, type ApiResult, failure } from "./api";
+import {
+    type Api,
+    type ApiErrorCode,
+    type ApiFailure,
+    type ApiFields,
+    type ApiResult,
+    failure,
+} from "./api";
 import {
     type Batch,
     BATCH_KINDS,
@@ -41,7 +48,7 @@ export type AccountNotice = "expired" | "unsent" | "unreachable" | "offline" | "
 
 export type EarnSource = CoinKind | "challenge";
 
-export type Outcome<T = unknown> = ({ ok: true } & T) | { ok: false; message: string };
+export type Outcome<T = unknown> = ({ ok: true } & T) | { ok: false; code: ApiErrorCode };
 
 export interface AccountSnapshot {
     status: AccountStatus;
@@ -69,9 +76,6 @@ interface Shelved {
 
 // Time during which a new look at the session is not worth a request, in milliseconds
 export const REFRESH_MS = 60_000;
-
-// Message of an action dropped because the cookie now belongs to another account
-export const SWITCHED_MESSAGE = "Un autre compte est maintenant connecté, rien n’a été envoyé.";
 
 /**
  * Keeps the account of the visitor in step with the shared back end.
@@ -244,7 +248,7 @@ export function createAccountSession({
         if (answer.code !== "csrf" || status !== "member") return answer;
 
         // A cookie now held by another account must not make this request act on it
-        if (username !== owner) return failure("csrf", SWITCHED_MESSAGE);
+        if (username !== owner) return failure("switched");
 
         return api.post(file, { ...fields, csrf }, keepalive);
     };
@@ -376,13 +380,13 @@ export function createAccountSession({
 
                 if (status === "member") return { ok: true };
 
-                return { ok: false, message: answer.message };
+                return { ok: false, code: answer.code };
             }
 
             const session = parseSession(answer.data);
 
             if (!session || session === "guest") {
-                return { ok: false, message: failure("unavailable").message };
+                return { ok: false, code: "unavailable" };
             }
 
             adopt(session);
@@ -400,14 +404,12 @@ export function createAccountSession({
             if (!answer.ok) {
                 if (answer.code === "auth") await look();
 
-                return { ok: false, message: answer.message };
+                return { ok: false, code: answer.code };
             }
 
             const teams = parseTeams(answer.data);
 
-            return teams
-                ? { ok: true, teams }
-                : { ok: false, message: failure("unavailable").message };
+            return teams ? { ok: true, teams } : { ok: false, code: "unavailable" };
         });
 
     return {
@@ -480,7 +482,7 @@ export function createAccountSession({
                 const answer = await post("logout.php", {});
 
                 if (!answer.ok && status === "member") {
-                    return { ok: false, message: answer.message };
+                    return { ok: false, code: answer.code };
                 }
 
                 if (status === "member") leave("guest");
@@ -494,14 +496,14 @@ export function createAccountSession({
                 if (!answer.ok) {
                     if (answer.code === "notEmpty") await look();
 
-                    return { ok: false, message: answer.message };
+                    return { ok: false, code: answer.code };
                 }
 
                 const done = store(answer.data);
 
                 emit();
 
-                return done ? { ok: true } : { ok: false, message: failure("unavailable").message };
+                return done ? { ok: true } : { ok: false, code: "unavailable" };
             }),
         claimDaily: (): Promise<Outcome<{ granted: number }>> =>
             serial(async (): Promise<Outcome<{ granted: number }>> => {
@@ -511,11 +513,11 @@ export function createAccountSession({
                 if (!answer.ok) {
                     if (answer.code === "claimed") await look();
 
-                    return { ok: false, message: answer.message };
+                    return { ok: false, code: answer.code };
                 }
 
                 if (!store(answer.data) || !server) {
-                    return { ok: false, message: failure("unavailable").message };
+                    return { ok: false, code: "unavailable" };
                 }
 
                 emit();
@@ -533,13 +535,13 @@ export function createAccountSession({
                     // The pack may have been paid even if its answer was lost
                     if (transient(answer) || answer.code === "funds") await look();
 
-                    return { ok: false, message: answer.message };
+                    return { ok: false, code: answer.code };
                 }
 
                 const pack = parsePack(answer.data);
 
                 if (!store(answer.data) || !pack) {
-                    return { ok: false, message: failure("unavailable").message };
+                    return { ok: false, code: "unavailable" };
                 }
 
                 emit();

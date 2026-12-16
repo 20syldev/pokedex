@@ -6,7 +6,6 @@ import {
     createStatusLookup,
     filterEntries,
     percent,
-    plural,
     progressByGeneration,
     progressByType,
     progressOf,
@@ -48,7 +47,6 @@ describe("progress", () => {
         expect(rows).toHaveLength(9);
         expect(rows[0]).toMatchObject({
             generation: 1,
-            region: "Kanto",
             total: 151,
             seen: 5,
             caught: 3,
@@ -100,13 +98,5 @@ describe("filters", () => {
             seen: 2,
             caught: 3,
         });
-    });
-});
-
-describe("plural", () => {
-    it("pluralises from two upwards, as French does", () => {
-        expect(plural(0, "capturé")).toBe("capturé");
-        expect(plural(1, "capturé")).toBe("capturé");
-        expect(plural(2, "capturé")).toBe("capturés");
     });
 });

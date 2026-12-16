@@ -1,6 +1,7 @@
 import { type BoosterGuarantee, type BoosterState, isRarity, type Rarity } from "./boosters";
 import type { CollectionState } from "./collection";
 import { isPokemonId, TEAM_SIZE } from "./constants";
+import type { Message } from "./i18n";
 import { type MeadowState, sanitizeMeadow } from "./meadow";
 import {
     QUIZ_DIFFICULTIES,
@@ -537,31 +538,33 @@ export function openAccountDialog(mode: "login" | "register" = "login"): void {
  *
  * @param mode - "login" or "register"
  * @param fields - Typed username, password and, to register, the password again
- * @returns The French message of each wrong field, an empty object when all are fine
+ * @returns The sentence of each wrong field, an empty object when all are fine
  */
 export function checkCredentials(
     mode: "login" | "register",
     fields: { username: string; password: string; confirmation: string },
-): Partial<Record<"username" | "password" | "confirmation", string>> {
+): Partial<Record<"username" | "password" | "confirmation", Message>> {
     const { username, password, confirmation } = fields;
-    const errors: Partial<Record<"username" | "password" | "confirmation", string>> = {};
+    const errors: Partial<Record<"username" | "password" | "confirmation", Message>> = {};
     const length = [...password].length;
 
     if (mode === "login") {
-        if (!username.trim()) errors.username = "Saisissez votre nom d’utilisateur.";
-        if (!password) errors.password = "Saisissez votre mot de passe.";
+        if (!username.trim()) errors.username = { key: "account.usernameMissing" };
+        if (!password) errors.password = { key: "account.passwordMissing" };
 
         return errors;
     }
 
     if (!USERNAME_PATTERN.test(username.trim())) {
-        errors.username = "De 3 à 20 caractères : lettres sans accent, chiffres, « _ » et « - ».";
+        errors.username = { key: "account.usernameRule" };
     }
 
     if (length < PASSWORD_MIN || length > PASSWORD_MAX) {
-        errors.password = `Le mot de passe doit faire de ${PASSWORD_MIN} à ${PASSWORD_MAX} caractères.`;
+        const values = { min: PASSWORD_MIN, max: PASSWORD_MAX };
+
+        errors.password = { key: "account.passwordLength", values };
     } else if (confirmation !== password) {
-        errors.confirmation = "Les deux mots de passe sont différents.";
+        errors.confirmation = { key: "account.passwordMismatch" };
     }
 
     return errors;

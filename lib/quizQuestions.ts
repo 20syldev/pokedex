@@ -1,6 +1,8 @@
 import type { PokemonType } from "@/types/pokemon";
 
+import { QUIZ_MASK } from "./clue";
 import { formatCount, formatHeight, formatMultiplier, formatWeight, typeName } from "./format";
+import { FRENCH } from "./i18n";
 import {
     createQuestion,
     pickDistractors,
@@ -13,6 +15,8 @@ import {
 import type { QuizFact } from "./quizFacts";
 import { createRandom, type Random } from "./random";
 import { multiplier, POKEMON_TYPES } from "./typechart";
+
+export { QUIZ_MASK };
 
 export type QuestionKind =
     | "silhouette"
@@ -44,9 +48,6 @@ interface Comparison {
     limit: (best: number) => number;
     format: (value: number) => string;
 }
-
-// Placeholder of a hidden word in a description
-export const QUIZ_MASK = "???";
 
 // Every kind of question a session mixes
 export const QUESTION_KINDS: readonly QuestionKind[] = [
@@ -163,7 +164,7 @@ export function createQuestionFor(
 
             if (choices.length < QUIZ_OPTIONS) return null;
 
-            const prompt = "Qui est ce Pokémon ?";
+            const prompt = FRENCH.t("quiz.prompts.silhouette");
 
             return { kind, subject, prompt, choices, answerId: subject.id };
         }
@@ -178,7 +179,7 @@ export function createQuestionFor(
             return assemble(
                 kind,
                 subject,
-                `Lequel de ces types ${name} possède-t-il ?`,
+                FRENCH.t("quiz.prompts.type", { name }),
                 typeChoice(right),
                 wrong.map((type) => typeChoice(type)),
                 random,
@@ -193,7 +194,7 @@ export function createQuestionFor(
             return assemble(
                 kind,
                 subject,
-                "De quel Pokémon parle cette description ?",
+                FRENCH.t("quiz.prompts.flavor"),
                 pokemonChoice(subject),
                 draw(subject, candidates),
                 random,
@@ -208,7 +209,7 @@ export function createQuestionFor(
             return assemble(
                 kind,
                 subject,
-                `En quel Pokémon évolue ${name} ?`,
+                FRENCH.t("quiz.prompts.evolution", { name }),
                 pokemonChoice(next),
                 draw(next, strangers()),
                 random,
@@ -232,7 +233,7 @@ export function createQuestionFor(
             return assemble(
                 kind,
                 subject,
-                `Quel type d’attaque est super efficace contre ${name} ?`,
+                FRENCH.t("quiz.prompts.weakness", { name }),
                 choice(right),
                 wrong.map(choice),
                 random,
@@ -247,16 +248,11 @@ export function createQuestionFor(
                 .sort((a, b) => value(b) - value(a) || a.id - b.id)
                 .slice(0, CLOSEST);
             const choice = (fact: QuizFact) => pokemonChoice(fact, format(value(fact)));
-            const prompts = {
-                heaviest: "Lequel de ces Pokémon est le plus lourd ?",
-                tallest: "Lequel de ces Pokémon est le plus grand ?",
-                strongest: "Lequel de ces Pokémon a le plus haut total de statistiques ?",
-            };
 
             return assemble(
                 kind,
                 subject,
-                prompts[kind],
+                FRENCH.t(`quiz.prompts.${kind}`),
                 choice(subject),
                 shuffle(lower, random)
                     .slice(0, QUIZ_OPTIONS - 1)

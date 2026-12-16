@@ -3,6 +3,8 @@ import { queryPokemon, type SortDirection, type SortKey } from "@/lib/pokemon";
 import { POKEMON_TYPES } from "@/lib/typechart";
 import type { Generation, Pokemon, PokemonType } from "@/types/pokemon";
 
+import { FRENCH, type Translator } from "./i18n";
+
 export type ListSortKey = Extract<SortKey, "id" | "name" | "total" | "height" | "weight">;
 
 export type StatusFilter = "all" | "caught" | "seen" | "unseen";
@@ -40,34 +42,13 @@ export const DEFAULT_LIST_STATE: ListState = {
 };
 
 // Generations with the region they introduced, in French
-export const GENERATIONS: readonly { id: Generation; region: string }[] = [
-    { id: 1, region: "Kanto" },
-    { id: 2, region: "Johto" },
-    { id: 3, region: "Hoenn" },
-    { id: 4, region: "Sinnoh" },
-    { id: 5, region: "Unys" },
-    { id: 6, region: "Kalos" },
-    { id: 7, region: "Alola" },
-    { id: 8, region: "Galar" },
-    { id: 9, region: "Paldea" },
-];
+export const GENERATIONS: readonly Generation[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-// Sort criteria offered in the filter panel, with their French label
-export const SORT_OPTIONS: readonly { key: ListSortKey; label: string }[] = [
-    { key: "id", label: "Numéro" },
-    { key: "name", label: "Nom" },
-    { key: "total", label: "Total des statistiques" },
-    { key: "height", label: "Taille" },
-    { key: "weight", label: "Poids" },
-];
+// Sort keys offered by the list, in menu order
+export const SORT_KEYS: readonly ListSortKey[] = ["id", "name", "total", "height", "weight"];
 
-// Collection filter choices with their French label
-export const STATUS_OPTIONS: readonly { value: StatusFilter; label: string }[] = [
-    { value: "all", label: "Tous" },
-    { value: "caught", label: "Capturés" },
-    { value: "seen", label: "Vus, non capturés" },
-    { value: "unseen", label: "Jamais vus" },
-];
+// Choices of the collection filter, in menu order
+export const STATUS_FILTERS: readonly StatusFilter[] = ["all", "caught", "seen", "unseen"];
 
 // Value written in the URL for each sort key, French like the rest of the interface
 const SORT_PARAM: Record<ListSortKey, string> = {
@@ -113,14 +94,14 @@ export function parseListState(input: string | URLSearchParams): ListState {
     const generations = (params.get("gen") ?? "")
         .split(",")
         .map(Number)
-        .filter((value): value is Generation => GENERATIONS.some((entry) => entry.id === value));
+        .filter((value): value is Generation => GENERATIONS.includes(value as Generation));
     const status = keyOfValue(STATUS_PARAM, params.get("statut"));
 
     return {
         query: (params.get("q") ?? "").slice(0, 60),
         types: POKEMON_TYPES.filter((type) => types.includes(type)),
         typeMatch: params.get("types_tous") === "1" ? "all" : "any",
-        generations: GENERATIONS.map((entry) => entry.id).filter((id) => generations.includes(id)),
+        generations: GENERATIONS.filter((id) => generations.includes(id)),
         legendary: params.get("rares") === "1",
         status: status ?? "all",
         sort: keyOfValue(SORT_PARAM, params.get("tri")) ?? DEFAULT_LIST_STATE.sort,
@@ -196,50 +177,49 @@ export function isCustomized(state: ListState): boolean {
 }
 
 /**
- * Describes the sort of a state for people, for example "Nom, de A a Z".
+ * Puts the current sort into words.
  *
  * @param state - Current state
- * @returns A short French sentence fragment
+ * @param i18n - Translator, French by default
+ * @returns For example "Numéro, croissant" or "Nom, de Z à A"
  */
-export function describeSort(state: ListState): string {
-    const label = SORT_OPTIONS.find((option) => option.key === state.sort)?.label ?? "Numéro";
+export function describeSort(state: ListState, i18n: Translator = FRENCH): string {
     const ascending = state.direction === "asc";
-    const order =
-        state.sort === "name"
-            ? ascending
-                ? "de A à Z"
-                : "de Z à A"
-            : ascending
-              ? "croissant"
-              : "décroissant";
+    const byName = ascending ? "filters.describeAz" : "filters.describeZa";
+    const byValue = ascending ? "filters.describeAsc" : "filters.describeDesc";
 
-    return `${label}, ${order}`;
+    return i18n.t("filters.describe", {
+        label: i18n.t(`filters.sortKeys.${state.sort}`),
+        order: i18n.t(state.sort === "name" ? byName : byValue),
+    });
 }
 
 /**
- * Lists the filters in force as removable entries, one per type and generation.
+ * Lists the filters in force, one entry per removable chip.
  *
  * @param state - Current state
- * @returns The entries in display order, each with a French label and a function that drops it
+ * @param i18n - Translator, French by default
+ * @returns The chips in the order of the filter panel
  */
-export function activeFilters(state: ListState): ActiveFilter[] {
+export function activeFilters(state: ListState, i18n: Translator = FRENCH): ActiveFilter[] {
     const entries: ActiveFilter[] = [];
 
     for (const type of state.types) {
         entries.push({
             id: `type-${type}`,
-            label: typeName(type),
+            label: typeName(type, i18n),
             type,
             remove: (current) => ({ ...current, types: current.types.filter((t) => t !== type) }),
         });
     }
 
     for (const generation of state.generations) {
-        const region = GENERATIONS.find((entry) => entry.id === generation)?.region;
-
         entries.push({
             id: `gen-${generation}`,
-            label: `Génération ${generation}, ${region}`,
+            label: i18n.t("filters.generationRegion", {
+                id: generation,
+                region: i18n.t(`regions.${generation}`),
+            }),
             remove: (current) => ({
                 ...current,
                 generations: current.generations.filter((g) => g !== generation),
@@ -250,7 +230,7 @@ export function activeFilters(state: ListState): ActiveFilter[] {
     if (state.legendary) {
         entries.push({
             id: "legendary",
-            label: "Légendaires et fabuleux",
+            label: i18n.t("filters.legendary"),
             remove: (current) => ({ ...current, legendary: false }),
         });
     }
@@ -258,7 +238,7 @@ export function activeFilters(state: ListState): ActiveFilter[] {
     if (state.status !== "all") {
         entries.push({
             id: "status",
-            label: STATUS_OPTIONS.find((option) => option.value === state.status)?.label ?? "",
+            label: i18n.t(`filters.status.${state.status}`),
             remove: (current) => ({ ...current, status: "all" }),
         });
     }

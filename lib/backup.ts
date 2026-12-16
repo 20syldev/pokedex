@@ -1,5 +1,7 @@
 import { type CollectionState, localDateKey, sanitizeCollection } from "@/lib/collection";
 
+import type { MessageKey } from "./i18n";
+
 export interface BackupFile {
     app: string;
     version: number;
@@ -7,7 +9,7 @@ export interface BackupFile {
     collection: CollectionState;
 }
 
-export type BackupResult = { ok: true; state: CollectionState } | { ok: false; error: string };
+export type BackupResult = { ok: true; state: CollectionState } | { ok: false; error: MessageKey };
 
 // Identifier written in every backup, so a file of another app is refused
 export const BACKUP_APP = "pokedex-de-poche";
@@ -62,11 +64,11 @@ export function serializeBackup(state: CollectionState, now: Date = new Date()):
  * bad counts are dropped instead of breaking the app.
  *
  * @param text - Raw content of the chosen file
- * @returns The collection to restore, or a French message telling why the file is refused
+ * @returns The collection to restore, or the key of the sentence telling why the file is refused
  */
 export function parseBackup(text: string): BackupResult {
     if (text.length > MAX_BACKUP_BYTES) {
-        return { ok: false, error: "Ce fichier est trop volumineux pour être une sauvegarde." };
+        return { ok: false, error: "backup.tooBig" };
     }
 
     let parsed: unknown;
@@ -74,28 +76,28 @@ export function parseBackup(text: string): BackupResult {
     try {
         parsed = JSON.parse(text);
     } catch {
-        return { ok: false, error: "Ce fichier n’est pas un JSON valide." };
+        return { ok: false, error: "backup.notJson" };
     }
 
     if (typeof parsed !== "object" || parsed === null) {
-        return { ok: false, error: "Ce fichier ne ressemble pas à une sauvegarde du Pokédex." };
+        return { ok: false, error: "backup.notBackup" };
     }
 
     const file = parsed as Record<string, unknown>;
 
     if (file.app !== BACKUP_APP) {
-        return { ok: false, error: "Ce fichier ne ressemble pas à une sauvegarde du Pokédex." };
+        return { ok: false, error: "backup.notBackup" };
     }
 
     if (typeof file.version !== "number" || file.version > BACKUP_VERSION) {
         return {
             ok: false,
-            error: "Cette sauvegarde vient d’une version plus récente du Pokédex.",
+            error: "backup.newer",
         };
     }
 
     if (typeof file.collection !== "object" || file.collection === null) {
-        return { ok: false, error: "La sauvegarde ne contient pas de collection." };
+        return { ok: false, error: "backup.empty" };
     }
 
     return { ok: true, state: sanitizeCollection(file.collection) };

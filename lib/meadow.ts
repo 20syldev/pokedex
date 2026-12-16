@@ -1,6 +1,6 @@
 import type { PokemonType } from "@/types/pokemon";
 
-import { plural } from "./progress";
+import { FRENCH, type Translator } from "./i18n";
 import type { Random } from "./random";
 
 export type Habitat = "meadow" | "forest" | "water" | "rocks";
@@ -89,22 +89,6 @@ export const HABITAT_TYPES: Record<Habitat, readonly PokemonType[]> = {
     forest: ["bug", "grass", "poison", "fairy", "dark", "ghost"],
     water: ["water"],
     rocks: ["rock", "ground", "steel", "ice", "dragon"],
-};
-
-// French name of the plant of each habitat
-export const PLANT_NAMES: Record<Habitat, string> = {
-    meadow: "hautes herbes",
-    forest: "fougères",
-    water: "roseaux",
-    rocks: "buisson sec",
-};
-
-// French name of each habitat
-export const HABITAT_NAMES: Record<Habitat, string> = {
-    meadow: "prairie",
-    forest: "forêt",
-    water: "bord de l’eau",
-    rocks: "collines",
 };
 
 // State of a new visitor: no day yet, nothing sprouted
@@ -323,48 +307,59 @@ export function dwellerOf(dwellers: Dwellers, habitat: Habitat, pick: number): D
 }
 
 /**
- * Names a rustling spot for its button.
+ * Names a rustling spot for the button that searches it.
  *
  * @param habitat - Habitat of the spot
  * @param kind - What the spot holds
- * @param dweller - Pokemon peeking out, for a peek spot
- * @returns A French label with the plant and the habitat, and what shows in the spot
+ * @param dweller - Pokemon peeking out, only for "peek", named in the language of the translator
+ * @param i18n - Translator, French by default
+ * @returns A label with the plant and the habitat, and what shows in the spot
  */
-export function spotLabel(habitat: Habitat, kind: LootKind, dweller?: Dweller): string {
-    const plant = PLANT_NAMES[habitat];
-    const place = HABITAT_NAMES[habitat];
+export function spotLabel(
+    habitat: Habitat,
+    kind: LootKind,
+    dweller?: Dweller,
+    i18n: Translator = FRENCH,
+): string {
+    const plant = i18n.t(`meadow.plants.${habitat}`);
+    const place = i18n.t(`meadow.habitats.${habitat}`);
 
-    if (kind === "peek" && dweller) return `Fouiller : ${dweller.name} caché, ${plant}, ${place}`;
-    if (kind === "rare") return `Fouiller : ${plant}, reflets dorés, ${place}`;
+    if (kind === "peek" && dweller) {
+        return i18n.t("meadow.searchPeek", { name: i18n.name(dweller), plant, place });
+    }
 
-    return `Fouiller : ${plant}, ${place}`;
+    if (kind === "rare") return i18n.t("meadow.searchRare", { plant, place });
+
+    return i18n.t("meadow.search", { plant, place });
 }
 
 /**
- * Builds the sentence announced after a search.
+ * Tells what a search found, for the live region.
  *
- * @param find - Result of the search
- * @param dweller - Pokemon that was peeking out, if any
- * @returns A French sentence with the Pokemon if any, the coins and the total of the day
+ * @param find - Outcome of the search
+ * @param dweller - Pokemon that was peeking out, when there was one
+ * @param i18n - Translator, French by default
+ * @returns The sentences with the coins, the streak bonus and the day total
  */
-export function findAnnouncement(find: Find, dweller?: Dweller): string {
-    const total = `${find.state.earned} sur ${MEADOW_DAY_LIMIT} aujourd’hui.`;
-    const amount = `${find.coins} ${plural(find.coins, "pièce")}`;
+export function findAnnouncement(find: Find, dweller?: Dweller, i18n: Translator = FRENCH): string {
+    const total = i18n.t("meadow.total", { earned: find.state.earned, limit: MEADOW_DAY_LIMIT });
+    const amount = i18n.t("counts.coins", { count: find.coins });
+    const name = dweller ? i18n.name(dweller) : "";
     const parts: string[] = [];
 
     if (find.coins === 0) {
-        if (dweller) parts.push(`${dweller.name} détale.`);
+        if (dweller) parts.push(i18n.t("meadow.fled", { name }));
 
-        parts.push("Plus de pièces dans les herbes pour aujourd’hui, revenez demain.");
+        parts.push(i18n.t("meadow.none"));
 
         return parts.join(" ");
     }
 
-    if (find.kind === "peek" && dweller) parts.push(`${dweller.name} détale et laisse ${amount}.`);
-    else if (find.kind === "rare") parts.push(`Trouvaille dorée : ${amount}.`);
-    else parts.push(`${amount}.`);
+    if (find.kind === "peek" && dweller) parts.push(i18n.t("meadow.left", { name, amount }));
+    else if (find.kind === "rare") parts.push(i18n.t("meadow.golden", { amount }));
+    else parts.push(i18n.t("meadow.found", { amount }));
 
-    if (find.bonus > 0) parts.push(`Dont ${find.bonus} de série.`);
+    if (find.bonus > 0) parts.push(i18n.t("meadow.bonus", { bonus: find.bonus }));
 
     parts.push(total);
 

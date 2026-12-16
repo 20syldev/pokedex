@@ -49,27 +49,27 @@ describe("parseBackup", () => {
     };
 
     it("refuses text that is not JSON", () => {
-        expect(refused("not json")).toBe("Ce fichier n’est pas un JSON valide.");
-        expect(refused("")).toContain("JSON");
+        expect(refused("not json")).toBe("backup.notJson");
+        expect(refused("")).toBe("backup.notJson");
     });
 
     it("refuses JSON of another shape", () => {
-        expect(refused("null")).toContain("sauvegarde du Pokédex");
-        expect(refused("[1,2]")).toContain("sauvegarde du Pokédex");
-        expect(refused(JSON.stringify({ app: "other", version: 1, collection: {} }))).toContain(
-            "sauvegarde du Pokédex",
+        expect(refused("null")).toBe("backup.notBackup");
+        expect(refused("[1,2]")).toBe("backup.notBackup");
+        expect(refused(JSON.stringify({ app: "other", version: 1, collection: {} }))).toBe(
+            "backup.notBackup",
         );
     });
 
     it("refuses a newer version and a missing collection", () => {
-        expect(refused(JSON.stringify({ app: BACKUP_APP, version: 99, collection: {} }))).toContain(
-            "plus récente",
+        expect(refused(JSON.stringify({ app: BACKUP_APP, version: 99, collection: {} }))).toBe(
+            "backup.newer",
         );
-        expect(refused(JSON.stringify({ app: BACKUP_APP, version: 1 }))).toContain("collection");
+        expect(refused(JSON.stringify({ app: BACKUP_APP, version: 1 }))).toBe("backup.empty");
     });
 
     it("refuses a file that is too large", () => {
-        expect(refused("x".repeat(MAX_BACKUP_BYTES + 1))).toContain("volumineux");
+        expect(refused("x".repeat(MAX_BACKUP_BYTES + 1))).toBe("backup.tooBig");
     });
 
     it("sanitises the content instead of trusting it", () => {

@@ -146,7 +146,7 @@ describe("score and reward", () => {
 
 describe("messages", () => {
     it("names the Pokemon in every outcome", () => {
-        expect(feedbackMessage("correct", "Bulbizarre")).toBe("Bravo, c’est Bulbizarre !");
+        expect(feedbackMessage("correct", "Bulbizarre")).toBe("Bravo, c’est Bulbizarre\u00a0!");
         expect(feedbackMessage("wrong", "Bulbizarre")).toBe("Raté, c’était Bulbizarre.");
         expect(feedbackMessage("timeout", "Bulbizarre")).toContain("Bulbizarre");
     });

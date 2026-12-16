@@ -334,10 +334,10 @@ describe("openCards and announcements", () => {
         const card = { ...entry(6, "Dracaufeu", "ultra"), holo: true };
 
         expect(cardAnnouncement(2, 5, entry(6, "Dracaufeu", "ultra"), true)).toBe(
-            "Carte 2 sur 5 : Dracaufeu, ultra rare, nouvelle",
+            "Carte 2 sur 5\u00a0: Dracaufeu, ultra rare, nouvelle",
         );
         expect(cardAnnouncement(5, 5, card, false)).toBe(
-            "Carte 5 sur 5 : Dracaufeu, ultra rare, version holographique, doublon",
+            "Carte 5 sur 5\u00a0: Dracaufeu, ultra rare, version holographique, doublon",
         );
     });
 });

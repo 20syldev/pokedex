@@ -25,11 +25,10 @@ describe("readAnswer", () => {
         expect(readAnswer(200, { account: null })).toEqual({ ok: true, data: { account: null } });
     });
 
-    it("keeps the code and the message of the server", () => {
+    it("keeps the code of the server, not its message", () => {
         expect(readAnswer(409, { error: "claimed", message: "Déjà reçu." })).toEqual({
             ok: false,
             code: "claimed",
-            message: "Déjà reçu.",
         });
     });
 

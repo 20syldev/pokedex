@@ -54,6 +54,22 @@ export function centerOn(point: Point, view: Size, world: Size): Point {
 }
 
 /**
+ * Places the mark of the view on a plan of the world. The mark is as large as the share of the world
+ * in view, so its move is written as a share of its own size.
+ *
+ * @param camera - Top left corner of the view
+ * @param view - Size of the view
+ * @param world - Size of the world
+ * @returns The value of the CSS translate property
+ */
+export function markOffset(camera: Point, view: Size, world: Size): string {
+    const share = (position: number, size: number, total: number) =>
+        size > 0 ? (Math.max(0, position) / Math.min(size, total)) * 100 : 0;
+
+    return `${share(camera.x, view.width, world.width)}% ${share(camera.y, view.height, world.height)}%`;
+}
+
+/**
  * Tells whether a point is in the view, at some distance from its edges.
  *
  * @param point - Point of the world

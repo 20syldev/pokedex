@@ -109,8 +109,4 @@ export interface EvolutionChain {
 
 export type TypeNames = Record<PokemonType, string>;
 
-export interface Labels {
-    colors: Record<PokemonColor, string>;
-    habitats: Record<PokemonHabitat, string>;
-    eggGroups: Record<EggGroup, string>;
-}
+export type EnglishPokemon = [name: string, genus: string, flavor: string, abilities: string[]];
