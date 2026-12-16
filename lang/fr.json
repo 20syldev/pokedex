@@ -276,6 +276,7 @@
     "privacy.data": "Votre nom d'utilisateur, une empreinte de votre mot de passe, vos équipes enregistrées et vos parties. Un cookie garde votre connexion.",
     "privacy.noEmail": "Aucune adresse e-mail n'est demandée\u00a0: un mot de passe perdu ne se récupère pas depuis le site.",
     "privacy.more": "Lire la page confidentialité",
+    "policy.toc": "Sommaire",
     "policy.intro": "pokedex.sylvain.sh est un projet étudiant, non commercial. Je n'y mets ni publicité ni outil de mesure d'audience. Cette page concerne uniquement pokedex.sylvain.sh\u00a0: une copie installée ailleurs (XAMPP, Docker) dépend de la personne qui l'installe, et je n'en reçois aucune donnée.",
     "policy.updated": "Dernière mise à jour\u00a0: {date}",
     "policy.controller.title": "Responsable du traitement",
