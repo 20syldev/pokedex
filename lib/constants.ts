@@ -1,5 +1,5 @@
 // Public URL of the deployed site, used for metadata only (the base path is part of it)
-export const SITE_URL = "https://20syldev.github.io/pokedex/";
+export const SITE_URL = "https://dex.sylvain.sh/";
 
 // Product name shown in the header, the browser title and the social metadata
 export const SITE_NAME = "Pokédex de poche";
