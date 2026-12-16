@@ -1,7 +1,7 @@
 <h1 align="center">
     <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg" />
-        <img src="assets/logo-light.svg" alt="Pokédex" width="420" />
+        <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg" />
+        <img src=".github/assets/logo-light.svg" alt="Pokédex" width="420" />
     </picture>
 </h1>
 
@@ -13,7 +13,7 @@ Un Pokédex des 151 premiers Pokémon avec une équipe à composer, construit en
 
 | Version | Où | Ce que c'est |
 | --- | --- | --- |
-| **Application PHP** | la racine | La liste avec recherche, filtres et tri, la fiche détaillée, l'équipe de 6 avec ses faiblesses et la comparaison, servies par PHP avec une base MariaDB. Elle tourne en local ou dans des conteneurs, avec l'habillage « Dex signé » (mobile d'abord, vérifié WCAG 2.2 AA, voir [Design](#design)). |
+| **Application PHP** | [`public/`](public/), `src/`, `partials/`, `database/` | La liste avec recherche, filtres et tri, la fiche détaillée, l'équipe de 6 avec ses faiblesses et la comparaison, servies par PHP avec une base MariaDB. Elle tourne en local ou dans des conteneurs, avec l'habillage « Dex signé » (mobile d'abord, vérifié WCAG 2.2 AA, voir [Design](#design)). |
 | **Vitrine web** | [`web/`](web/) | Une application Next.js statique, en ligne sur GitHub Pages : les 1 025 Pokémon, faiblesses, évolutions, analyse d'équipe, comparateur, quiz, collection et boosters. |
 
 ## Démarrer l'application PHP
@@ -31,9 +31,18 @@ docker compose up -d --build
 | phpMyAdmin | <http://localhost:8081/> |
 | MariaDB (depuis la machine) | `localhost:3307` |
 
-La base `pokedex` est remplie au premier démarrage avec les 151 Pokémon (`database/pokedex.sql`). `docker compose down` arrête tout, le volume `db-data` garde les équipes enregistrées.
+La base `pokedex` est remplie au premier démarrage avec les 151 Pokémon (`database/pokedex.sql`). `docker compose down` arrête tout, le volume `db-data` garde les équipes enregistrées. Après une mise à jour du dépôt, garder `--build` : l'image dit à Apache de ne servir que `public/`.
 
-Sans Docker (Apache ou XAMPP, PHP 8.3 et MariaDB) : importer `database/pokedex.sql`, copier `config.example.php` en `config.php`, y mettre les identifiants de la base, puis ouvrir le dossier dans le serveur web. `config.php` n'est jamais suivi par git.
+### Sans Docker (XAMPP, MAMP ou Apache)
+
+Il faut PHP 8.3 (avec `pdo_mysql` et `mbstring`) et MariaDB. Importer `database/pokedex.sql`, puis copier `config.example.php` en `config.php`, à la racine du dépôt, et y mettre les identifiants de la base. `config.php` n'est jamais suivi par git.
+
+Seul le dossier `public/` doit être servi. Au choix :
+
+- **XAMPP ou MAMP, sans rien configurer** : copier le dépôt dans `htdocs/pokedex` et ouvrir <http://localhost/pokedex/> (`http://localhost:8888/pokedex/` avec MAMP). Le `.htaccess` de la racine renvoie chaque adresse vers `public/`, et rien d'autre n'est lisible. Il demande `mod_rewrite` et `AllowOverride All`, déjà actifs dans XAMPP et MAMP. **Sur un autre Apache, vérifier que `http://.../pokedex/database/pokedex.sql` répond 404** : avec `AllowOverride None`, le `.htaccess` est ignoré et tout le dossier est lisible.
+- **Un Apache à soi** : mettre le `DocumentRoot` du site sur le dossier `public/`. Aucun `.htaccess` n'est alors nécessaire.
+
+Pour un essai rapide, sans Apache : `php -S localhost:8000 -t public`.
 
 L'image de l'application est publiée sur Docker Hub : `20syldev/pokedex:1.0`. Elle ne contient que l'application, sans base de données : elle fonctionne avec le `compose.yaml` du dépôt, pas toute seule.
 
@@ -47,10 +56,10 @@ docker compose exec -T db mariadb -uroot -ppokedex < database/full/pokedex-1025.
 
 Il peut être rejoué sans risque et garde les équipes et les comptes. MariaDB ne l'exécute pas tout seul, puisqu'il est dans un sous-dossier. Pour revenir aux 151 : `docker compose down -v` puis `docker compose up -d` (les équipes enregistrées sont alors effacées).
 
-Ce fichier et `src/rarity.php` sont écrits à partir des données de la vitrine, à relancer quand elles changent :
+Ce fichier et `src/rarity.php` sont écrits à partir des données de la vitrine, à relancer quand elles changent, avec le dossier qui contient son `pokemon.json` (la vitrine a son propre code, ailleurs que dans l'application PHP) :
 
 ```bash
-php database/full/generate.php
+php database/full/generate.php <dossier data de la vitrine>
 ```
 
 ## Les filtres, la comparaison et l'analyse d'équipe
@@ -124,7 +133,7 @@ Ces fichiers sont le back-end qui doit permettre à la vitrine Next.js d'utilise
 | `register.php`, `login.php`, `logout.php` | POST | les mêmes règles et le même frein que les pages du site |
 | `import.php` | POST | reprend une seule fois la partie du navigateur, pièces limitées à 1 000 |
 | `daily.php` | POST | 300 pièces, une fois par jour (heure de Paris) |
-| `booster.php` | POST | paie 100 pièces et tire le booster côté serveur (`src/booster.php`, portage de `web/lib/boosters.ts`) |
+| `booster.php` | POST | paie 100 pièces et tire le booster côté serveur (`src/booster.php`, portage de `lib/boosters.ts` de la vitrine) |
 | `earn.php` | POST | gains des jeux, plafonnés par jour |
 | `records.php`, `seen.php` | POST | meilleurs scores du quiz, Pokémon vus |
 | `teams.php` | GET, POST | lire, enregistrer et supprimer ses équipes |
@@ -158,47 +167,51 @@ Les scripts, la structure et les pages sont décrits dans [`web/README.md`](web/
 | Workflow | Quand | Ce qu'il fait |
 | --- | --- | --- |
 | [`check.yml`](.github/workflows/check.yml) | à chaque push sur `master` ou `design`, et sur les pull requests | Contrôles de la vitrine (types, lint, mise en forme, tests, contrastes, build), syntaxe de tous les fichiers PHP, construction de l'image Docker |
+| [`docker.yml`](.github/workflows/docker.yml) | à chaque push sur `master` | Construit l'image de l'application, l'interroge avec une base jetable (et vérifie que rien hors de `public/` ne répond), puis la publie sur GHCR |
 | [`pages.yml`](.github/workflows/pages.yml) | à chaque push sur `master` | Construit la vitrine et la déploie sur GitHub Pages |
 
 ## Organisation des fichiers
 
+Seul `public/` a une adresse web : le code, les réglages et la base restent à côté, hors d'atteinte.
+
 ```
-catalog.php          une première page PHP
-compare.php          la comparaison de deux ou trois Pokémon
-partials/            l'en-tête et le pied de page communs
-config.example.php   modèle de config.php (identifiants de la base)
-config.docker.php    les réglages de la base dans Docker
-database/            pokedex.sql (la base) et le Dockerfile de l'image de base de données
-database/full/       les Pokémon après le 151e et le script qui les écrit
-src/                 les fonctions PHP : base, Pokémon, équipe, types, analyse, comparaison, comptes, sessions, boosters
-api/                 les adresses appelées par le JavaScript, qui répondent du JSON
-dex-api/             le back-end de la vitrine : comptes, parties et équipes en JSON
-save-team.php        enregistrer l'équipe
-my-teams.php         les équipes enregistrées
-delete-team.php      supprimer une équipe
-register.php         créer un compte (avec POKEDEX_ACCOUNTS=1)
-login.php            se connecter
-logout.php           se déconnecter
-account.php          mon compte, sa suppression, et l'administration
-js/                  le JavaScript, branché sur api/
-tests.html, tests/   les tests (tests/cleanup.php efface les équipes « [test] »)
-compose.yaml         les conteneurs du projet
-Dockerfile           la recette de l'image de l'application
-web/                 la vitrine Next.js
-assets/              le logo du dépôt
-.github/workflows/   l'intégration continue et le déploiement
+public/                  la racine du site
+  index.html             la liste, la fiche et l'équipe
+  catalog.php            une première page PHP
+  compare.php            la comparaison de deux ou trois Pokémon
+  save-team.php          enregistrer l'équipe
+  my-teams.php           les équipes enregistrées
+  delete-team.php        supprimer une équipe
+  register.php           créer un compte (avec POKEDEX_ACCOUNTS=1)
+  login.php, logout.php  se connecter et se déconnecter
+  account.php            mon compte, sa suppression, et l'administration
+  api/                   les adresses appelées par le JavaScript, qui répondent du JSON
+  dex-api/               le back-end de la vitrine : comptes, parties et équipes en JSON
+  js/, css/              le JavaScript, la feuille de style et les polices
+  tests.html, tests/     les tests (tests/cleanup.php efface les équipes « [test] »)
+src/                     les fonctions PHP : base, Pokémon, équipe, types, analyse, comparaison, comptes, sessions, boosters
+partials/                les morceaux de page communs : en-tête, pied de page, administration, données gardées
+database/                pokedex.sql (la base) et le Dockerfile de l'image de base de données
+database/full/           les Pokémon après le 151e et le script qui les écrit
+docker/                  les réglages de la base dans Docker
+config.example.php       modèle de config.php (identifiants de la base)
+.htaccess                pour XAMPP et MAMP : renvoie chaque adresse vers public/
+compose.yaml             les conteneurs du projet
+Dockerfile               la recette de l'image de l'application
+web/                     la vitrine Next.js
+.github/                 l'intégration continue, le déploiement et le logo du dépôt
 ```
 
 ## Le parcours
 
-Le projet a été construit sur trois branches, une par jour : `day-1` (JavaScript), `day-2` (PHP et base de données) et `day-3` (Docker). `master` porte le résultat final : l'habillage « Dex signé » et la vitrine web y ont été ajoutés après le rendu.
+Le projet a été construit sur trois branches, une par jour : `day-1` (JavaScript), `day-2` (PHP et base de données) et `day-3` (Docker). `master` porte le résultat final : l'habillage « Dex signé » et la vitrine web y ont été ajoutés après le rendu. Les fichiers, à la racine sur les branches des jours, y sont rangés : là où les consignes citent `catalog.php` ou `api/`, il faut lire `public/catalog.php` ou `public/api/`.
 
 ## Design
 
 L'habillage est celui de la direction « Dex signé » : une coque de Pokédex rouge, du papier crème, les polices Bricolage Grotesque (titres) et Outfit (texte), une icône par type et une carte qui signe l'auteur (page de la liste uniquement, une signature compacte partout ailleurs). Il a été fait **mobile d'abord** (de 320 px à 1280 px) et vérifié avec les règles WCAG 2.2 niveau AA.
 
-- **Ce qui a changé** : `css/style.css` est entièrement réécrit (thème clair et sombre selon le système, mouvement réduit, couleurs forcées), les polices sont auto-hébergées dans `css/fonts/` (aucune requête vers Google Fonts), les pages `index.html`, `my-teams.php` et `partials/*.php` reçoivent un balisage additif (lien d'évitement, repères, barre d'onglets, crédits), et deux petits scripts s'ajoutent sans toucher aux autres : `js/ux.js` (annonces pour les lecteurs d'écran, focus à l'ouverture d'une fiche, bouton « retour » du téléphone qui ferme la fiche ouverte, bouton « Choisir un Pokémon » dans les emplacements libres) et `js/teams.js` (confirmation avant de supprimer une équipe).
-- **Ce qui n'a pas changé** : les `id`, les classes et la structure que `js/*.js` fabriquent et que les tests interrogent. `tests.html` donne le même résultat qu'avant.
+- **Ce qui a changé** : `public/css/style.css` est entièrement réécrit (thème clair et sombre selon le système, mouvement réduit, couleurs forcées), les polices sont auto-hébergées dans `public/css/fonts/` (aucune requête vers Google Fonts), les pages `index.html`, `my-teams.php` et `partials/*.php` reçoivent un balisage additif (lien d'évitement, repères, barre d'onglets, crédits), et deux petits scripts s'ajoutent sans toucher aux autres : `public/js/ux.js` (annonces pour les lecteurs d'écran, focus à l'ouverture d'une fiche, bouton « retour » du téléphone qui ferme la fiche ouverte, bouton « Choisir un Pokémon » dans les emplacements libres) et `public/js/teams.js` (confirmation avant de supprimer une équipe).
+- **Ce qui n'a pas changé** : les `id`, les classes et la structure que `public/js/*.js` fabriquent et que les tests interrogent. `tests.html` donne le même résultat qu'avant.
 - **Mobile** : barre d'onglets collée en bas de l'écran (Pokédex, Mon équipe, Comparer, Mes équipes), bouton « Ajouter à l'équipe » collé au-dessus, cibles tactiles d'au moins 44 px, champs à 16 px, zones sûres (`env(safe-area-inset-*)`) et `dvh`. Sur grand écran, la barre passe en haut.
 - **Les crédits** : le pied de page de chaque page (`index.html` et `partials/footer.php`) garde le design adapté de Ricardo Schiniegoski (CC BY 4.0), PokéAPI, la mention de marque Nintendo, Game Freak et The Pokémon Company, et la signature « Conçu par Sylvain L. » qui renvoie vers sylvain.sh. Ne les retire pas en modifiant le pied de page.
 
@@ -207,7 +220,7 @@ L'habillage est celui de la direction « Dex signé » : une coque de Pokédex r
 - Design adapté du [Pokédex de Ricardo Schiniegoski](https://www.figma.com/community/file/979132880663340794), sous licence CC BY 4.0.
 - Données et images : [PokéAPI](https://pokeapi.co/).
 - Pokémon et les noms des personnages sont des marques de Nintendo, Game Freak et The Pokémon Company. Ce dépôt sert uniquement à l'apprentissage.
-- Polices [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) et [Outfit](https://github.com/Outfitio/Outfit-Fonts), sous licence SIL Open Font License 1.1 : les licences sont dans `css/fonts/`.
+- Polices [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) et [Outfit](https://github.com/Outfitio/Outfit-Fonts), sous licence SIL Open Font License 1.1 : les licences sont dans `public/css/fonts/`.
 - Icônes des types : formes de [Lucide](https://lucide.dev/) (licence ISC) et une tête de dragon dessinée pour ce projet.
 - Le point de départ du projet est celui de la formation de Mickaël Lambert.
 
