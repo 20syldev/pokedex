@@ -76,6 +76,8 @@ jobs:
           curl -fsS -o /dev/null http://127.0.0.1:8080/my-teams.php
           curl -fsS "http://127.0.0.1:8080/api/pokemon.php?id=25" | grep -q Pikachu
           curl -fsS http://127.0.0.1:8080/api/pokemons.php | jq -e 'length == 151' > /dev/null
+          # accounts are off by default: the back end of the showcase answers that it does not exist
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/dex-api/me.php)" = 404
 
       - uses: docker/login-action@v4
         if: steps.meta.outputs.tags != ''
