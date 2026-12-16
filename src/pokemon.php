@@ -3,6 +3,11 @@
 // Niveaux : ★ facile, ★★ moyen, ★★★ difficile. Fais les TODO dans l'ordre de leurs numéros (le TODO 1 est dans src/db.php, le TODO 5 dans api/pokemon.php).
 // toPokemon() et ses petites fonctions sont fournies : c'est le toPokemon() de lundi, écrit en PHP.
 
+require_once __DIR__ . '/rarity.php';
+
+// Last id of each generation, in order
+const GENERATION_LAST_IDS = [151, 251, 386, 493, 649, 721, 809, 905, 1025];
+
 const STAT_LABELS = [
     'hp' => 'PV',
     'attack' => 'ATQ',
@@ -26,6 +31,36 @@ function formatNumber(int $id): string
 function formatMeasure(float $value, string $unit): string
 {
     return number_format($value, 1, ',', ' ') . ' ' . $unit;
+}
+
+/**
+ * Generation that introduced a Pokemon.
+ *
+ * @param id - National dex number
+ * @returns 1 to 9
+ */
+function generationOf(int $id): int
+{
+    foreach (GENERATION_LAST_IDS as $index => $last) {
+        if ($id <= $last) {
+            return $index + 1;
+        }
+    }
+    return count(GENERATION_LAST_IDS);
+}
+
+/**
+ * Number of evolutions from the first Pokemon of the line, which counts for the rarity of a booster card.
+ *
+ * @param id - National dex number
+ * @returns 0, 1 or 2
+ */
+function evolutionStage(int $id): int
+{
+    if (in_array($id, THIRD_STAGE_IDS, true)) {
+        return 2;
+    }
+    return in_array($id, SECOND_STAGE_IDS, true) ? 1 : 0;
 }
 
 /**
@@ -57,6 +92,10 @@ function toPokemon(array $row, array $types, array $abilities): array
         'description' => $row['description'],
         'image' => $row['image'],
         'stats' => $stats,
+        'generation' => generationOf((int) $row['id']),
+        'legendary' => in_array((int) $row['id'], LEGENDARY_IDS, true),
+        'baby' => in_array((int) $row['id'], BABY_IDS, true),
+        'stage' => evolutionStage((int) $row['id']),
     ];
 }
 

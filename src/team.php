@@ -85,3 +85,15 @@ function removeFromTeam(int $id): void
 {
     $_SESSION['team'] = array_values(array_filter(getTeam(), fn (int $teamId) => $teamId !== $id));
 }
+
+/**
+ * Tells whether a team name can be kept: 1 to 40 characters, no control, bidirectional or unassigned one.
+ *
+ * @param name - Name, already trimmed
+ * @returns True when it can be saved
+ */
+function validTeamName(string $name): bool
+{
+    // The zero width joiner stays, composed emojis need it. A text that is not UTF-8 gives false, not 0
+    return $name !== '' && mb_strlen($name) <= 40 && preg_match('/(?!\x{200D})\p{C}/u', $name) === 0;
+}
