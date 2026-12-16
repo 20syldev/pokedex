@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleCheck, Eye, EyeOff, List } from "lucide-react";
+import { ChevronDown, CircleDot, Eye, EyeOff, List } from "lucide-react";
 import { useId } from "react";
 
 import { RadioCards } from "@/components/quiz/RadioCards";
@@ -64,7 +64,7 @@ export function Filters({
                     {
                         value: "caught",
                         label: "Capturés",
-                        icon: CircleCheck,
+                        icon: CircleDot,
                         detail: formatCount(counts.caught),
                     },
                 ]}

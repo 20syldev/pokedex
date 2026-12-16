@@ -2,6 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import { ChevronDown, CircleCheck, Coins, Copy, Eye } from "lucide-react";
+import { Collapsible } from "radix-ui";
 import type { ReactNode } from "react";
 import { useId } from "react";
 
@@ -161,47 +162,49 @@ export function Summary({ entries }: SummaryProps) {
                     {plural(collection.coins, "pièce")}
                 </span>
             </p>
-            <details className="group rounded-2xl border bg-card shadow-card open:pb-3">
-                <summary className="press flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 font-bold hover:bg-secondary active:bg-secondary-press [&::-webkit-details-marker]:hidden">
+            <Collapsible.Root className="rounded-2xl border bg-card shadow-card">
+                <Collapsible.Trigger className="group press flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-4 text-left font-bold hover:bg-secondary active:bg-secondary-press">
                     Détail par génération et par type
                     <ChevronDown
                         aria-hidden="true"
-                        className="size-5 transition-[rotate] duration-200 group-open:rotate-180"
+                        className="size-5 shrink-0 transition-[rotate] duration-300 group-data-[state=open]:rotate-180"
                     />
-                </summary>
-                <div className="px-3 pt-2 group-open:enter">
-                    <Tabs defaultValue="generation">
-                        <TabsList className="w-full">
-                            <TabsTrigger value="generation">Par génération</TabsTrigger>
-                            <TabsTrigger value="type">Par type</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="generation" className="pt-2">
-                            <ul className="grid gap-2 lg:grid-cols-2">
-                                {progressByGeneration(entries, state).map((row) => (
-                                    <Row
-                                        key={row.generation}
-                                        label={`Génération ${row.generation} (${row.region})`}
-                                        name={`Génération ${row.generation}`}
-                                        row={row}
-                                    />
-                                ))}
-                            </ul>
-                        </TabsContent>
-                        <TabsContent value="type" className="pt-2">
-                            <ul className="grid gap-2 lg:grid-cols-2">
-                                {progressByType(entries, state).map((row) => (
-                                    <Row
-                                        key={row.type}
-                                        label={<TypeBadge type={row.type} />}
-                                        name={`Type ${typeName(row.type)}`}
-                                        row={row}
-                                    />
-                                ))}
-                            </ul>
-                        </TabsContent>
-                    </Tabs>
-                </div>
-            </details>
+                </Collapsible.Trigger>
+                <Collapsible.Content className="overflow-hidden duration-300 ease-dex data-[state=closed]:animate-collapsible-up data-[state=closed]:fill-mode-forwards data-[state=open]:animate-collapsible-down">
+                    <div className="px-3 pt-2 pb-3">
+                        <Tabs defaultValue="generation">
+                            <TabsList className="w-full">
+                                <TabsTrigger value="generation">Par génération</TabsTrigger>
+                                <TabsTrigger value="type">Par type</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="generation" className="pt-2">
+                                <ul className="grid gap-2 lg:grid-cols-2">
+                                    {progressByGeneration(entries, state).map((row) => (
+                                        <Row
+                                            key={row.generation}
+                                            label={`Génération ${row.generation} (${row.region})`}
+                                            name={`Génération ${row.generation}`}
+                                            row={row}
+                                        />
+                                    ))}
+                                </ul>
+                            </TabsContent>
+                            <TabsContent value="type" className="pt-2">
+                                <ul className="grid gap-2 lg:grid-cols-2">
+                                    {progressByType(entries, state).map((row) => (
+                                        <Row
+                                            key={row.type}
+                                            label={<TypeBadge type={row.type} />}
+                                            name={`Type ${typeName(row.type)}`}
+                                            row={row}
+                                        />
+                                    ))}
+                                </ul>
+                            </TabsContent>
+                        </Tabs>
+                    </div>
+                </Collapsible.Content>
+            </Collapsible.Root>
         </section>
     );
 }

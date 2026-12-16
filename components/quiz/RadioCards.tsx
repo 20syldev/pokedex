@@ -25,7 +25,7 @@ interface RadioCardsProps<T extends string> {
  * Single choice among a few options, drawn as large tappable cards on top of native radio buttons.
  *
  * The radios keep the platform behavior for free: arrow keys move the choice, Tab leaves the group,
- * the legend names it. The chosen card shows a filled check and a heavier border, so the state is
+ * the legend names it. The chosen card shows a filled check and a colored border, so the state is
  * never carried by color alone. In the stack layout each card is at least 56 px tall, in the wrap
  * layout (filters) at least 44 px and the cards flow on several lines at 320 px.
  *
@@ -71,19 +71,30 @@ export function RadioCards<T extends string>({
                                 onChange={() => onChange(option.value)}
                                 className="sr-only"
                             />
-                            <span
-                                aria-hidden="true"
-                                className={cn(
-                                    "shrink-0 place-items-center",
-                                    stacked ? "grid" : "hidden group-has-checked/radio:grid",
-                                )}
-                            >
-                                {stacked ? (
-                                    <Circle className="size-5 text-input group-has-checked/radio:hidden" />
-                                ) : null}
-                                <CircleCheck className="hidden size-5 text-primary-text group-has-checked/radio:block group-has-checked/radio:pop" />
-                            </span>
-                            {Icon ? <Icon aria-hidden="true" className="size-5 shrink-0" /> : null}
+                            {stacked ? (
+                                <>
+                                    <span
+                                        aria-hidden="true"
+                                        className="grid shrink-0 place-items-center"
+                                    >
+                                        <Circle className="size-5 text-input group-has-checked/radio:hidden" />
+                                        <CircleCheck className="hidden size-5 text-primary-text group-has-checked/radio:block group-has-checked/radio:pop" />
+                                    </span>
+                                    {Icon ? (
+                                        <Icon aria-hidden="true" className="size-5 shrink-0" />
+                                    ) : null}
+                                </>
+                            ) : (
+                                <span
+                                    aria-hidden="true"
+                                    className="grid shrink-0 *:col-start-1 *:row-start-1"
+                                >
+                                    {Icon ? (
+                                        <Icon className="size-5 transition-[opacity,scale] duration-200 group-has-checked/radio:scale-50 group-has-checked/radio:opacity-0" />
+                                    ) : null}
+                                    <CircleCheck className="size-5 scale-50 text-primary-text opacity-0 transition-[opacity,scale] duration-200 group-has-checked/radio:scale-100 group-has-checked/radio:opacity-100" />
+                                </span>
+                            )}
                             <span className="min-w-0 flex-1">
                                 <span className="block leading-tight font-semibold">
                                     {option.label}
