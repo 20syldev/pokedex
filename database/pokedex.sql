@@ -73,6 +73,40 @@ CREATE TABLE team (
   FOREIGN KEY (account_id) REFERENCES account (id) ON DELETE CASCADE
 );
 
+-- Games of a visitor account: coins, daily bonus, booster counters and the caps of the day (/dex-api/)
+CREATE TABLE collection (
+  account_id INT UNSIGNED PRIMARY KEY,
+  coins INT UNSIGNED NOT NULL DEFAULT 0,
+  last_daily DATE NULL,
+  since_rare TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  packs_opened INT UNSIGNED NOT NULL DEFAULT 0,
+  earned_day DATE NULL, -- day of the two counters below
+  earned_quiz SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  earned_explore SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  challenge_day DATE NULL,
+  imported TINYINT UNSIGNED NOT NULL DEFAULT 0, -- 1 once the game of a browser was copied
+  FOREIGN KEY (account_id) REFERENCES account (id) ON DELETE CASCADE
+);
+
+-- One row per Pokemon seen (copies 0) or caught, no key on pokemon: the boosters draw from all 1025
+CREATE TABLE collection_card (
+  account_id INT UNSIGNED NOT NULL,
+  pokemon_id SMALLINT UNSIGNED NOT NULL,
+  copies SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (account_id, pokemon_id),
+  FOREIGN KEY (account_id) REFERENCES account (id) ON DELETE CASCADE
+);
+
+-- Best quiz score of each mode and difficulty
+CREATE TABLE game_record (
+  account_id INT UNSIGNED NOT NULL,
+  mode VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  difficulty VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  score INT UNSIGNED NOT NULL,
+  PRIMARY KEY (account_id, mode, difficulty),
+  FOREIGN KEY (account_id) REFERENCES account (id) ON DELETE CASCADE
+);
+
 CREATE TABLE team_member (
   team_id INT UNSIGNED NOT NULL,
   pokemon_id SMALLINT UNSIGNED NOT NULL,
