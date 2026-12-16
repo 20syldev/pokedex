@@ -13,6 +13,5 @@ Dockerfile
 database
 README.md
 
-# The repository files and the logos never belong to the PHP image.
+# The repository files never belong to the PHP image.
 .github
-assets
