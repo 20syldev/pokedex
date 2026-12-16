@@ -50,11 +50,21 @@ CREATE TABLE pokemon_ability (
   FOREIGN KEY (ability_key) REFERENCES ability (ability_key)
 );
 
+-- Visitor accounts (POKEDEX_ACCOUNTS=1), the collation ignores case so "Sacha" and "sacha" are one name
+CREATE TABLE account (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(20) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Étapes 6 et 7 : les équipes enregistrées.
 CREATE TABLE team (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(40) NOT NULL,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  account_id INT UNSIGNED NULL, -- NULL: team saved without an account
+  FOREIGN KEY (account_id) REFERENCES account (id) ON DELETE CASCADE
 );
 
 CREATE TABLE team_member (
