@@ -1,15 +1,16 @@
 # Pokédex de poche, vitrine web
 
 Vitrine statique du Pokédex de poche, déployée sur GitHub Pages : <https://dex.sylvain.sh/>.
-Direction visuelle « Dex signé » : coque rouge de Pokédex, papier crème, Poppins, carte d'auteur
-signée par l’auteur. Pensée d’abord pour le pouce (mobile), vérifiée WCAG 2.2 AA.
+Direction visuelle « Dex signé » : coque rouge de Pokédex, papier crème, Bricolage Grotesque pour les
+titres et Outfit pour le texte, carte d'auteur signée par l’auteur. Pensée d’abord pour le pouce (mobile), vérifiée WCAG 2.2 AA.
 
 ## Stack
 
 - Next.js (App Router, export statique), React 19, TypeScript strict
 - Tailwind CSS v4 (`@tailwindcss/postcss`), tous les jetons dans `app/globals.css`
 - shadcn/ui (style `new-york`, Radix via `radix-ui`), Lucide React, Sonner
-- next-themes (clair, sombre, système), Poppins via `next/font/google` (auto-hébergée au build)
+- next-themes (clair, sombre, système), polices variables auto-hébergées via `next/font/local`
+  (`app/fonts/`, licence SIL Open Font License à côté de chaque fichier)
 - Vitest pour la logique pure, ESLint 9 (config plate) et Prettier
 
 ## Scripts
@@ -29,6 +30,8 @@ Variables d’environnement :
 - `NEXT_PUBLIC_BASE_PATH` : préfixe du site, vide par défaut (à renseigner si le site est servi sous un sous-dossier)
 - `NEXT_DIST_DIR` : dossier de sortie de Next (`.next` par défaut), utile pour lancer plusieurs
   serveurs de développement en parallèle (`NEXT_DIST_DIR=.next-core npm run dev`)
+- `NEXT_PUBLIC_API_URL` : adresse de l’application PHP qui sert les comptes (`/dex-api/`), sans barre
+  finale. Vide par défaut : aucun compte n’apparaît et le site fonctionne entièrement dans le navigateur
 
 ## Structure
 
@@ -37,7 +40,7 @@ app/            layout, pages, globals.css (seul fichier CSS), icon.svg (favicon
 components/     composants communs (DexShell, SiteHeader, TabBar, PokemonCard...)
 components/ui/  composants shadcn, adaptés au tactile (cibles de 44 px, focus visible)
 components/<x>/ composants d’une fonctionnalité : list, detail, team, compare, quiz,
-                collection, boosters, command
+                collection, boosters, meadow (hautes herbes), command, account
 hooks/          état persistant (useTeam, useCollection, useSettings...) et utilitaires React
 lib/            logique pure (types, recherche, équipe, quiz, boosters...), tests dans lib/__tests__
 data/           jeu de données des 1 025 Pokémon, généré par scripts/pokemon.ts
@@ -53,13 +56,33 @@ scripts/        scripts Node en TypeScript (pokemon.ts, contrast.ts)
 | `/pokemon/[id]` | Fiche : statistiques, faiblesses, évolutions, ajout à l’équipe        |
 | `/equipe`       | Équipe de six, analyse, suggestions, partage et image                 |
 | `/comparer`     | Comparaison de deux ou trois Pokémon                                  |
-| `/jeux`         | Pièces du jour, accès au quiz et aux boosters                         |
-| `/quiz`         | Qui est ce Pokémon ? en dix manches                                   |
+| `/jeux`         | Pièces du jour, accès au quiz, aux hautes herbes et aux boosters      |
+| `/quiz`         | Quiz en quatre modes, dont un défi du jour                            |
+| `/herbes`       | Grande carte à fouiller pour des pièces, 400 par jour au plus         |
 | `/boosters`     | Ouverture de paquets de cinq cartes                                   |
 | `/collection`   | Suivi des Pokémon vus et capturés, sauvegarde en JSON                 |
 
 Les fichiers de composants sont en PascalCase, ceux de `lib/`, `hooks/` et `data/` en camelCase.
-L’état du joueur (équipe, collection, pièces, réglages) reste dans le `localStorage` du navigateur.
+Sans compte, l’état du joueur (équipe, collection, pièces, réglages) reste dans le `localStorage` du
+navigateur.
+
+## Comptes
+
+Avec `NEXT_PUBLIC_API_URL`, l’en-tête propose de se connecter avec le même compte que sur le Pokédex
+en PHP. Le serveur garde alors la collection, les pièces, le bonus du jour, les boosters, les records
+du quiz et les équipes enregistrées. L’équipe en cours, les réglages et les herbes qui bruissent
+restent sur l’appareil.
+
+- La partie jouée sans compte n’est jamais écrasée : elle réapparaît à la déconnexion et peut être
+  copiée une fois sur un compte encore vide.
+- Les gains sont envoyés par lots, ceux qui n’ont pas pu partir sont renvoyés au retour du serveur,
+  ou à la reconnexion après une session expirée, tant que la page reste ouverte.
+- Si le serveur est injoignable ou pas encore à jour, le site reste utilisable comme invité.
+- La logique est dans `lib/` (`api.ts`, `account.ts`, `outbox.ts`, `session.ts`), testée sans réseau.
+
+En local, l’application PHP doit avoir les comptes activés (`POKEDEX_ACCOUNTS=1`) et autoriser
+l’origine de la vitrine (`POKEDEX_API_ORIGINS=http://localhost:2751`). Il faut ouvrir les deux avec
+`localhost`, et non `127.0.0.1` pour l’un des deux, sinon le cookie de session n’est pas envoyé.
 
 ## Jetons de design et accessibilité
 
@@ -68,10 +91,16 @@ L’état du joueur (équipe, collection, pièces, réglages) reste dans le `loc
 - Un élément porteur de `data-type="fire"` expose `bg-type`, `text-on-type` et `text-type-text`.
 - Utilitaires de `globals.css` : `dex-shell`, `dex-screen`, `dex-tint`, `dex-hero`, `touch-target`,
   `hit-area`, `pt-safe`, `pb-safe`, `px-safe`, `pb-dock`, `focus-inverse`, `focus-on-type`.
+- Aucun contrôle natif visible : liste de choix (`SelectField`), cases à cocher et boutons radio
+  (Radix), bouton d’effacement des recherches. L’import de sauvegarde passe par un bouton.
+- Un lien de texte utilise `link-fill` : un pavé rouge derrière les mots au survol et au clavier
+  (pavé blanc sur la coque rouge).
+- `TypeIcon` accompagne partout le nom écrit d’un type, il reste décoratif.
 - `npm run contrast` doit rester vert : texte à 4,5:1, composants d’interface et focus à 3:1.
 - Barres d’action collées en bas : `--dock-height` (défini dans `globals.css`, nul à partir de `lg`)
   alimente le `scroll-padding` et `pb-dock`, pour que le focus ne passe jamais dessous.
-- Pas d’animation infinie (WCAG 2.2.2) et `prefers-reduced-motion` respecté globalement.
+- Pas d’animation infinie (WCAG 2.2.2), sauf les herbes de `/herbes`, qu’un bouton fige, et
+  `prefers-reduced-motion` respecté globalement.
 
 ## Déploiement
 
