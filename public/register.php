@@ -4,47 +4,54 @@ require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/account.php';
 
 requireAccountsEnabled();
-openSession();
-
-if (currentAccount() !== null) {
-    redirect('account.php');
+formAddress('register');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    resumeSession();
+} else {
+    requireFormSession('register');
 }
 
-$username = '';
-$errors = [];
+if (currentAccount() !== null) {
+    redirect('account');
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim(postString('username'));
     $password = postString('password');
+    $errors = [];
 
     if (!csrfValid()) {
-        http_response_code(403);
-        $errors['form'] = 'Le formulaire a expiré : envoyez-le de nouveau.';
-    } else {
-        if (!preg_match(USERNAME_PATTERN, $username)) {
-            $errors['username'] = 'De 3 à 20 caractères : lettres sans accent, chiffres, « _ » et « - ».';
-        }
-        if (mb_strlen($password) < PASSWORD_MIN || mb_strlen($password) > PASSWORD_MAX) {
-            $errors['password'] = 'Le mot de passe doit faire de ' . PASSWORD_MIN . ' à ' . PASSWORD_MAX . ' caractères.';
-        } elseif (weakPassword($password, $username)) {
-            $errors['password'] = 'Ce mot de passe est trop facile à deviner : choisissez-en un autre.';
-        } elseif (postString('confirmation') !== $password) {
-            $errors['confirmation'] = 'Les deux mots de passe sont différents.';
-        }
-        if ($errors === [] && accountsFull(getDb())) {
-            $errors['form'] = 'Le nombre maximal de comptes est atteint : aucun nouveau compte ne peut être créé.';
-        }
-        if ($errors === []) {
-            $id = createAccount(getDb(), $username, $password);
-            if ($id === null) {
-                $errors['username'] = "Ce nom d'utilisateur est déjà pris.";
-            } else {
-                signIn($id);
-                redirect(afterSignIn('account.php?created=1'));
-            }
+        rejectForm('register');
+    }
+    if (!preg_match(USERNAME_PATTERN, $username)) {
+        $errors['username'] = 'De 3 à 20 caractères : lettres sans accent, chiffres, « _ » et « - ».';
+    }
+    if (mb_strlen($password) < PASSWORD_MIN || mb_strlen($password) > PASSWORD_MAX) {
+        $errors['password'] = 'Le mot de passe doit faire de ' . PASSWORD_MIN . ' à ' . PASSWORD_MAX . ' caractères.';
+    } elseif (weakPassword($password, $username)) {
+        $errors['password'] = 'Ce mot de passe est trop facile à deviner : choisissez-en un autre.';
+    } elseif (postString('confirmation') !== $password) {
+        $errors['confirmation'] = 'Les deux mots de passe sont différents.';
+    }
+    if ($errors === [] && accountsFull(getDb())) {
+        $errors['form'] = 'Le nombre maximal de comptes est atteint : aucun nouveau compte ne peut être créé.';
+    }
+    if ($errors === []) {
+        $id = createAccount(getDb(), $username, $password);
+        if ($id === null) {
+            $errors['username'] = "Ce nom d'utilisateur est déjà pris.";
+        } else {
+            signIn($id);
+            redirect(afterSignIn('account?created=1'));
         }
     }
+    keepForm('register', ['username' => mb_substr($username, 0, 20), 'errors' => $errors]);
+    redirect('register');
 }
+
+$form = takeForm('register');
+$username = $form['username'] ?? '';
+$errors = $form['errors'] ?? [];
 
 // The first field in error receives the focus: a screen reader then reads its label and its message.
 $firstError = array_key_first($errors);
@@ -55,6 +62,9 @@ require __DIR__ . '/../partials/header.php';
   <?php if (isset($_GET['deleted'])): ?>
     <p class="toast" role="status">Votre compte et vos équipes ont été supprimés.</p>
   <?php endif; ?>
+  <?php if (session_status() !== PHP_SESSION_ACTIVE): ?>
+    <p class="toast toast-error" role="alert">Votre navigateur refuse les cookies : ils sont nécessaires pour créer un compte.</p>
+  <?php endif; ?>
   <?php if (isset($_SESSION['draft_name'])): ?>
     <p class="toast" role="status">Créez un compte pour enregistrer votre équipe : elle est conservée.</p>
   <?php endif; ?>
@@ -62,7 +72,7 @@ require __DIR__ . '/../partials/header.php';
     <p class="toast toast-error" role="alert"><?= htmlspecialchars($errors['form']) ?></p>
   <?php endif; ?>
 
-  <form class="account-form card-box" method="post" action="register.php">
+  <form class="account-form card-box" method="post" action="dex-api/site/register.php">
     <h2 class="box-title">Nouveau compte</h2>
     <?= csrfField() ?>
 

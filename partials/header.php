@@ -88,3 +88,6 @@ if (accountsEnabled()) {
             </div>
           </header>
           <main class="panel" id="main">
+<?php if (isset($_GET['expired'])): ?>
+            <p class="toast toast-error" role="alert">Ce formulaire a expiré : rien n'a été modifié. Recommencez.</p>
+<?php endif; ?>

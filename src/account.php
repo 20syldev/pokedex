@@ -193,6 +193,10 @@ function afterSignIn(string $default): string
  */
 function redirect(string $location): never
 {
+    // Seen from dex-api/site/, the pages are two folders up
+    if (defined('FORM_ENDPOINT')) {
+        $location = '../../' . preg_replace('#^\./#', '', $location);
+    }
     header('Location: ' . $location);
     exit;
 }
@@ -209,16 +213,101 @@ function requireAccountsEnabled(): void
 }
 
 /**
- * Refuses a form without the right CSRF token, forged or sent after the session expired.
+ * Refuses a form without the right CSRF token or posted to the wrong address: nothing is changed, and the page it
+ * came from says so.
+ *
+ * @param page - Address of that page
  */
-function rejectForm(): never
+function rejectForm(string $page): never
 {
-    http_response_code(403);
-    $pageTitle = 'Formulaire expiré';
-    require __DIR__ . '/../partials/header.php';
-    echo '<p class="toast toast-error" role="alert">Ce formulaire a expiré : rien n\'a été modifié. '
-        . 'Rechargez la page précédente, puis recommencez.</p>';
-    echo '<p class="team-saved-link"><a class="link-row" href="index.html">Retour au Pokédex</a></p>';
-    require __DIR__ . '/../partials/footer.php';
-    exit;
+    redirect($page . (str_contains($page, '?') ? '&' : '?') . 'expired=1');
+}
+
+/**
+ * Keeps the writes of the site under /dex-api/, the one path the rate limiting rule covers: with accounts, a form
+ * sent straight to a page changes nothing, and dex-api/site/ only takes forms.
+ *
+ * @param page - Address of the page that holds the form
+ */
+function formAddress(string $page): void
+{
+    if (!accountsEnabled()) {
+        return;
+    }
+    $posted = $_SERVER['REQUEST_METHOD'] === 'POST';
+    if ($posted && !defined('FORM_ENDPOINT')) {
+        rejectForm($page);
+    }
+    if (!$posted && defined('FORM_ENDPOINT')) {
+        redirect($page);
+    }
+}
+
+/**
+ * Reads the messages the address asks a page to show, anything else is dropped.
+ *
+ * @returns Each known flag of the query, set to 1
+ */
+function pageFlags(): array
+{
+    return array_fill_keys(array_keys(array_intersect_key($_GET, ['bye' => 1, 'deleted' => 1, 'expired' => 1])), 1);
+}
+
+/**
+ * Builds the address of a page with its query.
+ *
+ * @param page - Short address of the page
+ * @param query - Values of the query
+ * @returns The address
+ */
+function pageAddress(string $page, array $query): string
+{
+    return $query === [] ? $page : $page . '?' . http_build_query($query);
+}
+
+/**
+ * Opens the session of a page with a form for visitors. A visitor without one goes through
+ * dex-api/site/session.php, so sessions are only created under the rate limited path.
+ *
+ * @param page - "login" or "register"
+ */
+function requireFormSession(string $page): void
+{
+    resumeSession();
+
+    // "s" says the visitor is back from there: still without a session, the browser refuses cookies
+    $back = isset($_GET['s']);
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        if ($back) {
+            redirect(pageAddress($page, pageFlags()));
+        }
+        return;
+    }
+    if (!$back) {
+        redirect('dex-api/site/session.php?' . http_build_query(['page' => $page] + pageFlags()));
+    }
+}
+
+/**
+ * Keeps what a refused form has to show, for the page loaded right after: the address never is that of the POST.
+ *
+ * @param page - Name of the form
+ * @param state - Values to show again, never a password
+ */
+function keepForm(string $page, array $state): void
+{
+    $_SESSION['form'][$page] = $state;
+}
+
+/**
+ * Reads once what keepForm() kept.
+ *
+ * @param page - Name of the form
+ * @returns The values, or an empty array
+ */
+function takeForm(string $page): array
+{
+    $state = $_SESSION['form'][$page] ?? [];
+    unset($_SESSION['form'][$page]);
+    return $state;
 }

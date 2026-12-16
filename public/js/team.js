@@ -6,6 +6,12 @@ const TEAM_MAX = 6;
 /** Les id des membres de l'équipe, dans l'ordre où ils ont été ajoutés. */
 let team = [];
 
+// File a change of the team is sent to, showAccount() points it under the rate limited path
+let teamWrites = 'team.php';
+
+// First reading of the team: a change sent before its answer would not know where to go
+let teamRequest = Promise.resolve();
+
 /**
  * @param {number} id
  * @returns {boolean} true si le Pokémon est déjà dans l'équipe
@@ -42,11 +48,14 @@ async function sendTeamAction(action, id) {
   const body = new FormData();
   body.append('action', action);
   body.append('id', id);
+  await teamRequest;
   try {
-    const data = await fetchJson('team.php', { method: 'POST', body });
+    const data = await fetchJson(teamWrites, { method: 'POST', body });
     if (Array.isArray(data.team)) {
       team = data.team;
     }
+    // The first change creates the session: its token is for the save form
+    if (data.account) showAccount(data);
     return { ok: data.ok !== false && Array.isArray(data.team), message: data.message ?? '' };
   } catch (error) {
     console.error(error);
@@ -90,6 +99,8 @@ function showAccount({ account, csrf, draftName }) {
     : 'Connexion';
 
   const form = document.querySelector('#team-form');
+  form.setAttribute('action', 'dex-api/site/save-team.php');
+  teamWrites = '../dex-api/site/team.php';
   let token = form.querySelector('input[name="csrf"]');
   if (!token) {
     token = document.createElement('input');
@@ -425,6 +436,7 @@ async function setupTeam() {
 
   // Le formulaire « Enregistrer l'équipe » est maintenant un formulaire classique : PHP le traite (save-team.php).
 
-  await loadTeam();
+  teamRequest = loadTeam();
+  await teamRequest;
   renderTeam();
 }

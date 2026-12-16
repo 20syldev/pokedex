@@ -80,7 +80,7 @@ require __DIR__ . '/../partials/header.php';
           </li>
         <?php endforeach; ?>
       </ul>
-      <form class="saved-team-delete" method="post" action="delete-team.php" data-team="<?= htmlspecialchars($team['name']) ?>">
+      <form class="saved-team-delete" method="post" action="<?= accountsEnabled() ? 'dex-api/site/delete-team.php' : 'delete-team.php' ?>" data-team="<?= htmlspecialchars($team['name']) ?>">
         <input type="hidden" name="id" value="<?= (int) $teamId ?>">
 <?php if ($account !== null): ?>
         <?= csrfField() ?>

@@ -6,6 +6,10 @@ require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/team.php';
 require __DIR__ . '/../src/account.php';
 
+formAddress('teams');
+// The tests of the course post to this file and expect my-teams.php: only the form of dex-api/site/ goes to /teams
+$teams = defined('FORM_ENDPOINT') ? 'teams' : 'my-teams.php';
+
 // With accounts, only an existing session can hold a valid CSRF token: none is created here.
 if (accountsEnabled()) {
     resumeSession();
@@ -19,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 if (accountsEnabled() && !csrfValid()) {
-    rejectForm();
+    rejectForm('teams');
 }
 
 $team = getTeam();
@@ -32,12 +36,11 @@ $name = is_string($name) && mb_check_encoding($name, 'UTF-8') ? trim($name) : ''
 $account = currentAccount();
 if (accountsEnabled() && $account === null) {
     $_SESSION['draft_name'] = mb_substr($name, 0, 40);
-    redirect('login.php');
+    redirect('login');
 }
 
 if (!validTeamName($name) || count($team) === 0) {
-    header('Location: my-teams.php?error=1');
-    exit;
+    redirect("$teams?error=1");
 }
 
 $db = getDb();
@@ -53,7 +56,7 @@ if ($account === null) {
     $statement->execute(['account_id' => $account['id']]);
     if ((int) $statement->fetchColumn() >= TEAMS_PER_ACCOUNT) {
         $db->rollBack();
-        redirect('my-teams.php?error=full');
+        redirect("$teams?error=full");
     }
     $statement = $db->prepare('INSERT INTO team (name, account_id) VALUES (:name, :account_id)');
     $statement->execute(['name' => $name, 'account_id' => $account['id']]);
@@ -69,5 +72,4 @@ if ($account !== null) {
     unset($_SESSION['draft_name']);
 }
 
-header('Location: my-teams.php?saved=' . $teamId);
-exit;
+redirect("$teams?saved=$teamId");

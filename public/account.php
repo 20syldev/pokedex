@@ -5,11 +5,12 @@ require __DIR__ . '/../src/account.php';
 require __DIR__ . '/../src/admin.php';
 
 requireAccountsEnabled();
+formAddress(isset($_GET['admin']) ? 'account?admin' : 'account');
 resumeSession();
 
 $account = currentAccount();
 if ($account === null) {
-    redirect('login.php');
+    redirect('login');
 }
 
 // For anybody else the parameter is ignored: nothing tells that an administration page exists
@@ -19,19 +20,19 @@ if ($isAdmin && isset($_GET['admin'])) {
     exit;
 }
 
-$error = null;
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrfValid()) {
-        rejectForm();
+        rejectForm('account');
     }
     if (verifyPassword(postString('password'), $account['password_hash'])) {
         deleteAccount(getDb(), (int) $account['id']);
         signOut();
-        redirect('register.php?deleted=1');
+        redirect('register?deleted=1');
     }
-    $error = 'Mot de passe incorrect : le compte n\'a pas été supprimé.';
+    keepForm('account', ['error' => 'Mot de passe incorrect : le compte n\'a pas été supprimé.']);
+    redirect('account');
 }
+$error = takeForm('account')['error'] ?? null;
 
 $pageTitle = 'Mon compte';
 require __DIR__ . '/../partials/header.php';
@@ -48,13 +49,13 @@ require __DIR__ . '/../partials/header.php';
 <?php if ($isAdmin): ?>
     <p class="team-saved-link"><a class="link-row" href="account?admin">Administration</a></p>
 <?php endif; ?>
-    <form class="account-form" method="post" action="logout.php">
+    <form class="account-form" method="post" action="dex-api/site/logout.php">
       <?= csrfField() ?>
       <button type="submit" class="button button-outline">Se déconnecter</button>
     </form>
   </div>
 
-  <form class="account-form card-box" method="post" action="account.php">
+  <form class="account-form card-box" method="post" action="dex-api/site/account.php">
     <h2 class="box-title">Supprimer mon compte</h2>
     <p id="delete-hint" class="hint">Le compte et toutes ses équipes sont effacés. Cette action est définitive.</p>
     <?= csrfField() ?>

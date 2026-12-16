@@ -9,14 +9,15 @@ if (!($isAdmin ?? false)) {
 $db = getDb();
 $posted = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($posted && !csrfValid()) {
-    rejectForm();
+    rejectForm('account?admin');
 }
 
 $accounts = listAccounts($db);
 $asked = $posted ? ($_POST['delete'] ?? '') : ($_GET['delete'] ?? null);
 $target = null;
-$error = null;
-$passwordError = null;
+$form = takeForm('admin');
+$error = $form['error'] ?? null;
+$passwordError = $form['passwordError'] ?? null;
 
 if ($asked !== null) {
     $target = $accounts[(int) filter_var($asked, FILTER_VALIDATE_INT)] ?? null;
@@ -28,19 +29,25 @@ if ($asked !== null) {
     }
 }
 
+if ($posted && $target === null) {
+    keepForm('admin', ['error' => $error]);
+    redirect('account?admin');
+}
+
 if ($posted && $target !== null) {
     // Its own counter: wrong passwords typed on the login page do not block this one, ":" is in no username
     $counter = 'admin:' . $account['username'];
     if (countLoginAttempts($counter, 1) > LOGIN_ATTEMPTS_MAX) {
-        http_response_code(429);
         $passwordError = "Trop d'essais : réessayez dans 10 minutes.";
     } elseif (!verifyPassword(postString('admin_password'), $account['password_hash'])) {
         $passwordError = "Mot de passe incorrect : le compte n'a pas été supprimé.";
     } else {
         countLoginAttempts($counter, -1);
         $removed = removeAccount($db, (int) $target['id'], (int) $account['id']);
-        redirect('account.php?admin' . ($removed ? '&deleted=1' : ''));
+        redirect('account?admin' . ($removed ? '&deleted=1' : ''));
     }
+    keepForm('admin', ['passwordError' => $passwordError]);
+    redirect('account?admin&delete=' . (int) $target['id']);
 }
 
 $pageTitle = 'Administration';
@@ -48,7 +55,7 @@ require __DIR__ . '/header.php';
 ?>
 <div class="account stack">
 <?php if ($target !== null): ?>
-  <form class="account-form card-box" method="post" action="account.php?admin">
+  <form class="account-form card-box" method="post" action="dex-api/site/account.php?admin">
     <h2 class="box-title">Supprimer le compte «&nbsp;<?= htmlspecialchars($target['username']) ?>&nbsp;» ?</h2>
     <p id="delete-hint" class="hint">Compte créé le <?= date('d/m/Y', strtotime($target['created_at'])) ?>, <?= countLabel((int) $target['team_count'], 'équipe', 'équipes') ?>. Le compte et ses équipes sont effacés, cette action est définitive.</p>
     <?= csrfField() ?>
@@ -58,7 +65,7 @@ require __DIR__ . '/header.php';
 
     <div class="form-field">
       <label for="password">Votre mot de passe, pour confirmer</label>
-      <!-- Not named "password": without the role, account.php would read it as "delete my own account". -->
+      <!-- Not named "password": without the role, public/account.php would read it as "delete my own account". -->
       <input id="password" name="admin_password" type="password" required autocomplete="current-password" aria-describedby="delete-hint<?= $passwordError !== null ? ' password-error' : '' ?>"<?= $passwordError !== null ? ' aria-invalid="true" autofocus' : '' ?>>
       <?php if ($passwordError !== null): ?>
         <p id="password-error" class="field-error" role="alert">Erreur : <?= htmlspecialchars($passwordError) ?></p>

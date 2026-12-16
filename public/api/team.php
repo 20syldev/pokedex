@@ -10,18 +10,38 @@ require __DIR__ . '/../../src/json.php';
 require __DIR__ . '/../../src/team.php';
 require __DIR__ . '/../../src/account.php';
 
-openSession();
-
-if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $data = ['team' => getTeam()];
-    // With accounts, the static page also needs to know who is there, and the token of its save form.
-    if (accountsEnabled()) {
-        $account = currentAccount();
-        $data['account'] = ['username' => $account['username'] ?? null];
-        $data['csrf'] = csrfToken();
-        $data['draftName'] = $_SESSION['draft_name'] ?? '';
+/**
+ * With accounts, what the static page needs besides the team: who is there and the token of its save form.
+ *
+ * @returns "account", "csrf" (empty without a session) and "draftName", or nothing without accounts
+ */
+function teamAccount(): array
+{
+    if (!accountsEnabled()) {
+        return [];
     }
-    sendJson($data);
+    $account = currentAccount();
+    return [
+        'account' => ['username' => $account['username'] ?? null],
+        'csrf' => session_status() === PHP_SESSION_ACTIVE ? csrfToken() : '',
+        'draftName' => $_SESSION['draft_name'] ?? '',
+    ];
+}
+
+$write = $_SERVER['REQUEST_METHOD'] !== 'GET';
+
+// With accounts, a change comes by dex-api/site/team.php, and reading creates no session
+if ($write && accountsEnabled() && !defined('FORM_ENDPOINT')) {
+    sendJson(['message' => 'La page a changé : rechargez-la, puis recommencez.'], 403);
+}
+if ($write || !accountsEnabled()) {
+    openSession();
+} else {
+    resumeSession();
+}
+
+if (!$write) {
+    sendJson(['team' => getTeam()] + teamAccount());
 }
 
 $action = $_POST['action'] ?? '';
@@ -29,12 +49,12 @@ $id = (int) filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
 
 if ($action === 'add') {
     $result = addToTeam(getDb(), $id);
-    sendJson(['ok' => $result['ok'], 'team' => getTeam(), 'message' => $result['message']], $result['ok'] ? 200 : 400);
+    sendJson(['ok' => $result['ok'], 'team' => getTeam(), 'message' => $result['message']] + teamAccount(), $result['ok'] ? 200 : 400);
 }
 
 if ($action === 'remove') {
     removeFromTeam($id);
-    sendJson(['team' => getTeam()]);
+    sendJson(['team' => getTeam()] + teamAccount());
 }
 
 sendJson(['message' => 'Action inconnue : utilisez add ou remove.'], 400);

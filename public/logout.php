@@ -4,17 +4,18 @@ require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/account.php';
 
 requireAccountsEnabled();
+formAddress('account');
 resumeSession();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('account.php');
+    redirect('account');
 }
 if (currentAccount() === null) {
-    redirect('login.php');
+    redirect('login');
 }
 if (!csrfValid()) {
-    rejectForm();
+    rejectForm('account');
 }
 
 signOut();
-redirect('login.php?bye=1');
+redirect('login?bye=1');
