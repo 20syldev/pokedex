@@ -4,10 +4,11 @@ export const SITE_URL = "https://dex.sylvain.sh/";
 // Product name shown in the header, the browser title and the social metadata
 export const SITE_NAME = "Pokédex de poche";
 
-// Author identity, shown by the signature and the legal notice, the link opens the personal site
+// Author identity of the signature and the legal notices: personal site and its contact page
 export const AUTHOR = {
     name: "Sylvain L.",
     url: "https://sylvain.sh",
+    contact: "https://sylvain.sh/contact/",
 } as const;
 
 // Author logo, a file of public/: next/image does not add the GitHub Pages base path to it
