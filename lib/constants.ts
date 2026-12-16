@@ -7,9 +7,11 @@ export const SITE_NAME = "Pokédex de poche";
 // Author identity, shown by the signature and the trainer card, the link opens the personal site
 export const AUTHOR = {
     name: "Sylvain L.",
-    site: "sylvain.sh",
     url: "https://sylvain.sh",
 } as const;
+
+// Author logo, a file of public/: next/image does not add the GitHub Pages base path to it
+export const LOGO_SRC = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.png`;
 
 // Number of Pokemon in the dataset, ids are contiguous from 1 to this value
 export const POKEMON_COUNT = 1025;
