@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useI18n } from "@/hooks/useI18n";
 import { canShareNatively, shareLink } from "@/lib/share";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +21,7 @@ interface ShareButtonProps {
 /**
  * Button that shares a link with the native share sheet, or copies it when the browser has none.
  *
- * The label says what will happen, "Partager" with the share sheet and "Copier le lien" without,
+ * The label says what will happen, "Share" with the share sheet and "Copy the link" without,
  * once the client knows. The outcome is announced through a toast (a polite live region), and a
  * failure shows the link itself so it can still be copied by hand.
  *
@@ -37,6 +38,7 @@ export function ShareButton({
     variant = "default",
     className,
 }: ShareButtonProps) {
+    const i18n = useI18n();
     const ready = useHydrated();
     const [busy, setBusy] = useState(false);
     const native = ready && canShareNatively();
@@ -53,9 +55,9 @@ export function ShareButton({
 
         setBusy(false);
 
-        if (outcome === "copied") toast.success("Lien copié dans le presse-papiers.");
+        if (outcome === "copied") toast.success(i18n.t("share.copied"));
         if (outcome === "failed") {
-            toast.error("Impossible de partager ou de copier le lien.", {
+            toast.error(i18n.t("share.failed"), {
                 description: url,
                 duration: 15000,
             });
@@ -72,7 +74,7 @@ export function ShareButton({
             className={cn("min-w-0 px-4", className)}
         >
             <Icon aria-hidden="true" />
-            {native ? "Partager" : "Copier le lien"}
+            {i18n.t(native ? "share.share" : "share.copy")}
         </Button>
     );
 }

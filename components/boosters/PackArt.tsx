@@ -2,7 +2,9 @@
 
 import type { CSSProperties } from "react";
 
+import { useI18n } from "@/hooks/useI18n";
 import { useTear } from "@/hooks/useTear";
+import { PACK_SIZE } from "@/lib/boosters";
 import { cn } from "@/lib/utils";
 
 interface PackArtProps {
@@ -59,6 +61,7 @@ const BODY_PATH = `M12 46 L${TEAR_POINTS.join(" L")} L228 46 V306 ${crimp(228, 1
  * @param className - Extra classes, the pack keeps a 12 to 17 ratio
  */
 export function PackArt({ torn, pending, onTear, className }: PackArtProps) {
+    const i18n = useI18n();
     const tear = useTear(torn, pending, onTear);
 
     return (
@@ -111,7 +114,7 @@ export function PackArt({ torn, pending, onTear, className }: PackArtProps) {
                     textAnchor="middle"
                     className="fill-white text-[11px] font-bold tracking-[0.2em]"
                 >
-                    POKÉDEX DE POCHE
+                    {i18n.t("site.name").toUpperCase()}
                 </text>
                 <text
                     x="120"
@@ -119,7 +122,7 @@ export function PackArt({ torn, pending, onTear, className }: PackArtProps) {
                     textAnchor="middle"
                     className="fill-white text-[34px] font-extrabold tracking-[0.12em]"
                 >
-                    BOOSTER
+                    {i18n.t("boosters.packBadge")}
                 </text>
                 <circle
                     cx="120"
@@ -145,7 +148,7 @@ export function PackArt({ torn, pending, onTear, className }: PackArtProps) {
                     textAnchor="middle"
                     className="fill-white text-[17px] font-bold tracking-[0.18em]"
                 >
-                    5 CARTES
+                    {i18n.t("boosters.packCards", { size: PACK_SIZE })}
                 </text>
             </svg>
             <span className="absolute inset-x-0 top-0 flex h-[14.7%]">

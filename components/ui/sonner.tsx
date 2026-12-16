@@ -10,8 +10,11 @@ import {
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
+import { useI18n } from "@/hooks/useI18n"
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
+  const i18n = useI18n()
 
   return (
     <Sonner
@@ -32,7 +35,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }
+      containerAriaLabel={i18n.t("common.notifications")}
       {...props}
+      toastOptions={{
+        closeButtonAriaLabel: i18n.t("common.close"),
+        ...props.toastOptions,
+      }}
     />
   )
 }

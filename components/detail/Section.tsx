@@ -3,7 +3,7 @@ import { type ReactNode, useId } from "react";
 import { cn } from "@/lib/utils";
 
 interface SectionProps {
-    title: string;
+    title: ReactNode;
     children: ReactNode;
     className?: string;
 }

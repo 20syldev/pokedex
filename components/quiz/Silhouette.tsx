@@ -1,4 +1,7 @@
+"use client";
+
 import { PokemonImage } from "@/components/PokemonImage";
+import { useI18n } from "@/hooks/useI18n";
 import { cn } from "@/lib/utils";
 
 interface SilhouetteProps {
@@ -23,10 +26,15 @@ interface SilhouetteProps {
  * @param className - Extra classes for the stage, for example to cap its size
  */
 export function Silhouette({ id, name, revealed, className }: SilhouetteProps) {
+    const i18n = useI18n();
     return (
         <div
             role="img"
-            aria-label={revealed ? `Illustration de ${name}` : "Silhouette d’un Pokémon mystère"}
+            aria-label={
+                revealed
+                    ? i18n.t("common.illustration", { name: i18n.name({ id, name }) })
+                    : i18n.t("quiz.mystery")
+            }
             className={cn(
                 "flex w-full items-center justify-center overflow-hidden rounded-3xl bg-secondary shadow-screen",
                 className,

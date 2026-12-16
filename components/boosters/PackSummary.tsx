@@ -1,3 +1,5 @@
+"use client";
+
 import { LibraryBig, Undo2 } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -5,8 +7,8 @@ import type { CSSProperties } from "react";
 import { BoosterCard } from "@/components/boosters/BoosterCard";
 import { Tilt } from "@/components/boosters/Tilt";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/hooks/useI18n";
 import { type OpenedCard, rarityRank, summaryText } from "@/lib/boosters";
-import { formatCount } from "@/lib/format";
 import { percent } from "@/lib/progress";
 
 interface PackSummaryProps {
@@ -29,12 +31,15 @@ interface PackSummaryProps {
  * @param animate - False when motion is reduced, the rare cards then stay still
  */
 export function PackSummary({ cards, caught, total, animate }: PackSummaryProps) {
+    const i18n = useI18n();
     const newCount = cards.filter((card) => card.isNew).length;
     const share = total > 0 ? caught / total : 0;
 
     return (
         <div className="grid gap-5">
-            <p className="text-lg font-bold">{summaryText(newCount, cards.length - newCount)}</p>
+            <p className="text-lg font-bold">
+                {summaryText(newCount, cards.length - newCount, i18n)}
+            </p>
             <ul className="enter-list grid grid-cols-2 max-[14rem]:grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {cards.map((card) => (
                     <li
@@ -55,8 +60,11 @@ export function PackSummary({ cards, caught, total, animate }: PackSummaryProps)
             </ul>
             <div className="grid gap-2 rounded-2xl border bg-card p-4">
                 <p className="font-semibold">
-                    Collection : {formatCount(caught)} sur {formatCount(total)} Pokémon capturés (
-                    {percent(caught, total)}&nbsp;%)
+                    {i18n.t("boosters.collection", {
+                        caught,
+                        total,
+                        percent: percent(caught, total),
+                    })}
                 </p>
                 <span
                     aria-hidden="true"
@@ -72,13 +80,13 @@ export function PackSummary({ cards, caught, total, animate }: PackSummaryProps)
                 <Button asChild variant="outline" className="grow scroll-mb-32 sm:grow-0">
                     <Link href="/collection/">
                         <LibraryBig aria-hidden="true" />
-                        Voir ma collection
+                        {i18n.t("boosters.viewCollection")}
                     </Link>
                 </Button>
                 <Button asChild variant="outline" className="grow scroll-mb-32 sm:grow-0">
                     <Link href="/jeux/">
                         <Undo2 aria-hidden="true" />
-                        Retour aux jeux
+                        {i18n.t("common.backToGames")}
                     </Link>
                 </Button>
             </div>

@@ -10,11 +10,11 @@ import { ProgressBar } from "@/components/collection/ProgressBar";
 import { TypeBadge } from "@/components/TypeBadge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { collectionStore, useCollection } from "@/hooks/useCollection";
+import { useI18n } from "@/hooks/useI18n";
 import { usePersistentStore } from "@/hooks/usePersistentStore";
 import { formatCount, typeName } from "@/lib/format";
 import {
     percent,
-    plural,
     progressByGeneration,
     progressByType,
     progressOf,
@@ -41,9 +41,6 @@ interface RowProps {
     row: ProgressRow;
 }
 
-// Non-breaking space between a number and the percent sign
-const NBSP = "\u00a0";
-
 /**
  * Big progress block for one quantity: icon, count, percentage and a bar.
  *
@@ -55,6 +52,9 @@ const NBSP = "\u00a0";
  * @param ready - False while the saved collection is not read, the count shows a placeholder
  */
 function Meter({ icon: Icon, title, note, value, total, ready }: MeterProps) {
+    const i18n = useI18n();
+    const share = percent(value, total);
+
     return (
         <div className="grid content-start gap-2 rounded-2xl border bg-card p-3 shadow-card sm:p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
@@ -62,19 +62,19 @@ function Meter({ icon: Icon, title, note, value, total, ready }: MeterProps) {
                 <h3>{title}</h3>
             </div>
             <p className="text-2xl leading-none font-extrabold tabular-nums sm:text-3xl">
-                {ready ? formatCount(value) : "…"}
+                {ready ? formatCount(value, i18n.lang) : "…"}
                 <span className="block pt-1 text-sm font-semibold text-muted-foreground">
-                    sur {formatCount(total)}
+                    {i18n.t("collection.of", { total })}
                 </span>
             </p>
             <ProgressBar
                 label={title}
                 value={ready ? value : 0}
                 total={total}
-                valueText={`${value} sur ${total}, soit ${percent(value, total)} pour cent`}
+                valueText={i18n.t("collection.valueText", { value, total, percent: share })}
             />
             <p className="text-sm text-muted-foreground">
-                {ready ? `${percent(value, total)}${NBSP}%` : "…"}
+                {ready ? i18n.t("collection.percent", { percent: share }) : "…"}
                 {note ? `, ${note}` : null}
             </p>
         </div>
@@ -89,14 +89,26 @@ function Meter({ icon: Icon, title, note, value, total, ready }: MeterProps) {
  * @param row - Total, seen and caught counts of the line
  */
 function Row({ label, name, row }: RowProps) {
+    const i18n = useI18n();
+    const number = formatCount(row.caught, i18n.lang);
+    const caught = i18n.t("counts.caught", { count: row.caught });
+    const seen = i18n.t("counts.seen", { count: row.seen });
+
     return (
         <li className="grid gap-1.5 rounded-xl border bg-card px-3 py-2.5">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <span className="font-semibold">{label}</span>
                 <span className="text-sm text-muted-foreground tabular-nums">
-                    <span className="font-bold text-foreground">{row.caught}</span>{" "}
-                    {plural(row.caught, "capturé")}, {row.seen} {plural(row.seen, "vu")} sur{" "}
-                    {row.total}
+                    {i18n.rich("collection.row", {
+                        caught: (
+                            <>
+                                <span className="font-bold text-foreground">{number}</span>
+                                {caught.slice(number.length)}
+                            </>
+                        ),
+                        seen,
+                        total: formatCount(row.total, i18n.lang),
+                    })}
                 </span>
             </div>
             <ProgressBar
@@ -104,7 +116,7 @@ function Row({ label, name, row }: RowProps) {
                 value={row.caught}
                 under={row.seen}
                 total={row.total}
-                valueText={`${row.caught} ${plural(row.caught, "capturé")} et ${row.seen} ${plural(row.seen, "vu")} sur ${row.total}`}
+                valueText={i18n.t("collection.rowValue", { caught, seen, total: row.total })}
                 className="h-2.5"
             />
         </li>
@@ -122,6 +134,7 @@ function Row({ label, name, row }: RowProps) {
  */
 export function Summary({ entries }: SummaryProps) {
     const collection = useCollection();
+    const i18n = useI18n();
     const titleId = useId();
 
     const state = usePersistentStore(collectionStore);
@@ -131,20 +144,20 @@ export function Summary({ entries }: SummaryProps) {
     return (
         <section aria-labelledby={titleId} className="grid gap-4">
             <h2 id={titleId} className="text-xl font-bold">
-                Progression
+                {i18n.t("collection.progress")}
             </h2>
             <div className="grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1">
                 <Meter
                     icon={CircleCheck}
-                    title="Capturés"
+                    title={i18n.t("collection.statuses.caught")}
                     value={totals.caught}
                     total={totals.total}
                     ready={ready}
                 />
                 <Meter
                     icon={Eye}
-                    title="Vus"
-                    note="capturés compris"
+                    title={i18n.t("collection.statuses.seen")}
+                    note={i18n.t("collection.includingCaught")}
                     value={totals.seen}
                     total={totals.total}
                     ready={ready}
@@ -153,18 +166,16 @@ export function Summary({ entries }: SummaryProps) {
             <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold">
                 <span className="inline-flex items-center gap-1.5">
                     <Copy aria-hidden="true" className="size-4 text-primary-text" />
-                    {ready ? formatCount(collection.counts.copies) : "…"}{" "}
-                    {plural(collection.counts.copies, "exemplaire")} au total
+                    {ready ? i18n.t("collection.total", { count: collection.counts.copies }) : "…"}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                     <Coins aria-hidden="true" className="size-4 text-primary-text" />
-                    {ready ? formatCount(collection.coins) : "…"}{" "}
-                    {plural(collection.coins, "pièce")}
+                    {ready ? i18n.t("counts.coins", { count: collection.coins }) : "…"}
                 </span>
             </p>
             <Collapsible.Root className="rounded-2xl border bg-card shadow-card">
                 <Collapsible.Trigger className="group press flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-4 text-left font-bold hover:bg-secondary active:bg-secondary-press max-[22rem]:text-sm">
-                    Détail par génération et type
+                    {i18n.t("collection.details")}
                     <ChevronDown
                         aria-hidden="true"
                         className="size-5 shrink-0 transition-[rotate] duration-300 group-data-[state=open]:rotate-180"
@@ -175,10 +186,10 @@ export function Summary({ entries }: SummaryProps) {
                         <Tabs defaultValue="generation">
                             <TabsList className="h-auto w-full flex-wrap">
                                 <TabsTrigger value="generation" className="whitespace-normal">
-                                    Par génération
+                                    {i18n.t("collection.byGeneration")}
                                 </TabsTrigger>
                                 <TabsTrigger value="type" className="whitespace-normal">
-                                    Par type
+                                    {i18n.t("collection.byType")}
                                 </TabsTrigger>
                             </TabsList>
                             <TabsContent value="generation" className="pt-2">
@@ -186,8 +197,13 @@ export function Summary({ entries }: SummaryProps) {
                                     {progressByGeneration(entries, state).map((row) => (
                                         <Row
                                             key={row.generation}
-                                            label={`Génération ${row.generation} (${row.region})`}
-                                            name={`Génération ${row.generation}`}
+                                            label={i18n.t("collection.generationRegion", {
+                                                id: row.generation,
+                                                region: i18n.t(`regions.${row.generation}`),
+                                            })}
+                                            name={i18n.t("collection.generationName", {
+                                                id: row.generation,
+                                            })}
                                             row={row}
                                         />
                                     ))}
@@ -199,7 +215,9 @@ export function Summary({ entries }: SummaryProps) {
                                         <Row
                                             key={row.type}
                                             label={<TypeBadge type={row.type} />}
-                                            name={`Type ${typeName(row.type)}`}
+                                            name={i18n.t("collection.typeName", {
+                                                type: typeName(row.type, i18n),
+                                            })}
                                             row={row}
                                         />
                                     ))}

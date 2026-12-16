@@ -14,10 +14,11 @@ import { useEffect, useId, useRef } from "react";
 
 import { PokemonImage } from "@/components/PokemonImage";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/hooks/useI18n";
 import type { QuizAnswer } from "@/hooks/useQuiz";
 import { formatNumber } from "@/lib/format";
-import { getDifficulty, QUIZ_MODES, QUIZ_ROUNDS, scoreMessage } from "@/lib/quiz";
-import type { GameQuestion, QuestionKind } from "@/lib/quizQuestions";
+import { QUIZ_ROUNDS, scoreMessage } from "@/lib/quiz";
+import type { GameQuestion } from "@/lib/quizQuestions";
 import { isEndless, type QuizRun } from "@/lib/quizRun";
 
 interface QuizSummaryProps {
@@ -30,18 +31,6 @@ interface QuizSummaryProps {
     onRestart: () => void;
     onChangeMode: () => void;
 }
-
-// Short name of each kind of question in the recap
-const KIND_LABELS: Record<QuestionKind, string> = {
-    silhouette: "Silhouette",
-    type: "Type",
-    flavor: "Description",
-    evolution: "Évolution",
-    heaviest: "Poids",
-    tallest: "Taille",
-    strongest: "Statistiques",
-    weakness: "Faiblesse",
-};
 
 // Figure of the summary: label above its value, side by side on the narrowest screens
 const FIGURE =
@@ -74,14 +63,16 @@ export function QuizSummary({
     onRestart,
     onChangeMode,
 }: QuizSummaryProps) {
+    const i18n = useI18n();
     const headingRef = useRef<HTMLHeadingElement>(null);
     const titleId = useId();
     const { mode, progress, reward } = run;
     const endless = isEndless(mode);
     const total = endless ? progress.answered : QUIZ_ROUNDS;
-    const unit = progress.correct > 1 ? "bonnes réponses" : "bonne réponse";
-    const score = endless ? `${progress.correct} ${unit}` : `${progress.correct} sur ${total}`;
-    const title = timeUp ? "Temps écoulé" : "Partie terminée";
+    const score = endless
+        ? i18n.t("quiz.goodAnswers", { count: progress.correct })
+        : i18n.t("quiz.scoreOf", { score: progress.correct, total });
+    const title = i18n.t(timeUp ? "quiz.timeUp" : "quiz.over");
     const record = run.rewarded && best > previousBest;
 
     useEffect(() => {
@@ -97,7 +88,7 @@ export function QuizSummary({
                     tabIndex={-1}
                     className="text-xl font-bold outline-none"
                 >
-                    {title} : {score}
+                    {i18n.t("quiz.summaryTitle", { title, score })}
                 </h2>
                 <p aria-hidden="true" className="pop text-5xl font-extrabold tabular-nums">
                     {progress.correct}
@@ -105,23 +96,25 @@ export function QuizSummary({
                         <span className="text-2xl text-muted-foreground"> / {total}</span>
                     )}
                 </p>
-                <p className="text-muted-foreground">{scoreMessage(progress.correct, total)}</p>
+                <p className="text-muted-foreground">
+                    {scoreMessage(progress.correct, total, i18n)}
+                </p>
                 <p className="text-sm text-muted-foreground">
-                    {QUIZ_MODES.find((item) => item.id === mode)?.label},{" "}
-                    {getDifficulty(run.difficulty).label}
+                    {i18n.t(`quiz.modes.${mode}.label`)},{" "}
+                    {i18n.t(`quiz.difficulties.${run.difficulty}.label`)}
                 </p>
             </div>
             <dl className="grid grid-cols-1 gap-3 min-[23.75rem]:grid-cols-3">
                 <div className={FIGURE}>
                     <dt className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Coins aria-hidden="true" className="size-5 shrink-0 text-warning" />
-                        Pièces gagnées
+                        {i18n.t("quiz.earned")}
                     </dt>
                     <dd className="font-bold">
                         +{reward.total}
                         {reward.bonus > 0 ? (
                             <span className="block text-sm font-semibold text-success">
-                                dont {reward.bonus} de bonus sans-faute
+                                {i18n.t("quiz.perfectBonus", { bonus: reward.bonus })}
                             </span>
                         ) : null}
                     </dd>
@@ -129,21 +122,21 @@ export function QuizSummary({
                 <div className={FIGURE}>
                     <dt className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Flame aria-hidden="true" className="size-5 shrink-0 text-primary-text" />
-                        Meilleure série
+                        {i18n.t("quiz.bestStreak")}
                     </dt>
                     <dd className="font-bold">{progress.bestStreak}</dd>
                 </div>
                 <div className={FIGURE}>
                     <dt className="flex items-center gap-2 text-sm text-muted-foreground">
                         <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-success" />
-                        Record
+                        {i18n.t("quiz.best")}
                     </dt>
                     <dd className="font-bold">
                         {best}
                         {endless ? "" : ` / ${total}`}
                         {record ? (
                             <span className="block text-sm font-semibold text-success">
-                                Nouveau record
+                                {i18n.t("quiz.newBest")}
                             </span>
                         ) : null}
                     </dd>
@@ -151,36 +144,33 @@ export function QuizSummary({
             </dl>
             {!run.rewarded ? (
                 <p className="text-center text-sm text-muted-foreground">
-                    Entraînement : le défi ne rapporte qu’une fois par jour et le score n’est pas
-                    enregistré.
+                    {i18n.t("quiz.practiceSummary")}
                 </p>
             ) : run.capped ? (
                 <p className="text-center text-sm text-muted-foreground">
-                    Le plafond du jour a limité les pièces de cette partie, il se renouvelle demain.
+                    {i18n.t("quiz.cappedSummary")}
                 </p>
             ) : null}
             <div className="grid gap-2 sm:grid-cols-2">
                 <Button size="lg" onClick={onRestart} className="sm:col-span-2">
                     <RotateCcw aria-hidden="true" />
-                    {mode === "daily" ? "Rejouer sans récompense" : "Rejouer"}
+                    {i18n.t(mode === "daily" ? "quiz.replayFree" : "quiz.replay")}
                 </Button>
                 <Button variant="outline" onClick={onChangeMode}>
                     <Settings2 aria-hidden="true" />
-                    Changer de mode
+                    {i18n.t("quiz.changeMode")}
                 </Button>
                 <Button asChild variant="outline">
                     <Link href="/boosters/">
                         <PackageOpen aria-hidden="true" />
-                        Dépenser mes pièces en boosters
+                        {i18n.t("quiz.spend")}
                     </Link>
                 </Button>
             </div>
             {questions.length > 0 ? (
                 <div className="grid gap-2">
-                    <h3 className="text-base font-bold">Les Pokémon de la partie</h3>
-                    <p className="text-sm text-muted-foreground">
-                        Ils sont tous marqués comme vus dans votre collection.
-                    </p>
+                    <h3 className="text-base font-bold">{i18n.t("quiz.played10")}</h3>
+                    <p className="text-sm text-muted-foreground">{i18n.t("quiz.allSeen")}</p>
                     <ol className="enter-list grid gap-2 sm:grid-cols-2">
                         {questions.map((question, position) => {
                             const correct = answers[position]?.outcome === "correct";
@@ -204,7 +194,8 @@ export function QuizSummary({
                                                 {subject.name}
                                             </span>
                                             <span className="block text-sm text-muted-foreground">
-                                                {formatNumber(subject.id)}, {KIND_LABELS[kind]}
+                                                {formatNumber(subject.id)},{" "}
+                                                {i18n.t(`quiz.kinds.${kind}`)}
                                             </span>
                                         </span>
                                         <span
@@ -222,7 +213,7 @@ export function QuizSummary({
                                             ) : (
                                                 <CircleX aria-hidden="true" className="size-5" />
                                             )}
-                                            {correct ? "Réussi" : "Raté"}
+                                            {i18n.t(correct ? "quiz.success" : "quiz.failed")}
                                         </span>
                                     </Link>
                                 </li>

@@ -1,8 +1,12 @@
+"use client";
+
 import { ArrowRight } from "lucide-react";
 import { Fragment } from "react";
 
+import { Phrase } from "@/components/Phrase";
 import { PokemonImage } from "@/components/PokemonImage";
 import { Silhouette } from "@/components/quiz/Silhouette";
+import { useI18n } from "@/hooks/useI18n";
 import { type GameQuestion, QUIZ_MASK } from "@/lib/quizQuestions";
 
 interface QuestionStageProps {
@@ -25,6 +29,7 @@ const STAGE = "h-[min(20dvh,10rem)] sm:h-[min(30dvh,15rem)]";
  * @returns The stage, or null for a comparison
  */
 export function QuestionStage({ question, revealed }: QuestionStageProps) {
+    const i18n = useI18n();
     const { kind, subject, choices, answerId } = question;
 
     switch (kind) {
@@ -54,7 +59,7 @@ export function QuestionStage({ question, revealed }: QuestionStageProps) {
             return (
                 <div
                     role="img"
-                    aria-label={`${subject.name} évolue en ${next}`}
+                    aria-label={i18n.t("quiz.evolvesInto", { name: subject.name, next })}
                     className={`flex w-full items-center justify-center gap-3 overflow-hidden rounded-3xl bg-secondary shadow-screen ${STAGE}`}
                 >
                     <PokemonImage
@@ -83,10 +88,10 @@ export function QuestionStage({ question, revealed }: QuestionStageProps) {
                             <Fragment key={position}>
                                 {position > 0 ? (
                                     <span className="mx-0.5 inline-block w-12 border-b-2 border-foreground">
-                                        <span className="sr-only">mot masqué</span>
+                                        <span className="sr-only">{i18n.t("quiz.hiddenWord")}</span>
                                     </span>
                                 ) : null}
-                                {part}
+                                <Phrase>{part}</Phrase>
                             </Fragment>
                         ))}
                     </p>

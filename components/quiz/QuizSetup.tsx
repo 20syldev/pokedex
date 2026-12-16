@@ -8,17 +8,16 @@ import { RadioCards } from "@/components/quiz/RadioCards";
 import { StickyBar } from "@/components/quiz/StickyBar";
 import { Button } from "@/components/ui/button";
 import { currentDay, useAccount } from "@/hooks/useAccount";
+import { useI18n } from "@/hooks/useI18n";
 import { useQuizPrefs } from "@/hooks/useQuizPrefs";
 import {
     bestFor,
-    getDifficulty,
     PERFECT_BONUS,
     QUIZ_DIFFICULTIES,
     QUIZ_MODES,
     QUIZ_ROUNDS,
     QUIZ_SECONDS,
     type QuizDifficultyId,
-    type QuizModeId,
 } from "@/lib/quiz";
 import { DAILY_DIFFICULTY } from "@/lib/quizQuestions";
 import {
@@ -36,12 +35,13 @@ interface QuizSetupProps {
     onStart: (options: QuizRunOptions) => void;
 }
 
-// Rules of each mode, coins included
-const RULES: Record<QuizModeId, string> = {
-    classic: `${QUIZ_ROUNDS} questions mêlées : silhouettes, types, évolutions, descriptions et comparaisons. Une pièce par bonne réponse, ${PERFECT_BONUS} de plus pour un sans-faute.`,
-    survival: `La partie s’arrête à la ${QUIZ_LIVES}e erreur. Une pièce par bonne réponse.`,
-    timeAttack: `${TIME_ATTACK_SECONDS} secondes pour répondre au plus de questions. Une erreur retire ${TIME_ATTACK_PENALTY} secondes, et le chrono s’arrête entre deux questions. Une réponse rapide rapporte jusqu’à 3 pièces.`,
-    daily: `${QUIZ_ROUNDS} questions, les mêmes pour tous aujourd’hui. Seule la première tentative du jour rapporte, même interrompue : une pièce par bonne réponse, ${PERFECT_BONUS} de plus pour un sans-faute.`,
+// Figures written in the rules of the modes
+const RULE_VALUES = {
+    rounds: QUIZ_ROUNDS,
+    bonus: PERFECT_BONUS,
+    lives: QUIZ_LIVES,
+    seconds: TIME_ATTACK_SECONDS,
+    penalty: TIME_ATTACK_PENALTY,
 };
 
 /**
@@ -56,6 +56,7 @@ const RULES: Record<QuizModeId, string> = {
 export function QuizSetup({ onStart }: QuizSetupProps) {
     const { prefs, ready, setMode, setDifficulty, setTimer } = useQuizPrefs();
     const id = useId();
+    const i18n = useI18n();
     const { mode } = prefs;
     const { server, resolving } = useAccount();
     const daily = mode === "daily";
@@ -69,46 +70,48 @@ export function QuizSetup({ onStart }: QuizSetupProps) {
 
         if (best === 0) return undefined;
 
-        return isEndless(mode) ? `Record ${best}` : `Record ${best}/${QUIZ_ROUNDS}`;
+        const score = isEndless(mode) ? best : `${best}/${QUIZ_ROUNDS}`;
+
+        return i18n.t("quiz.record", { score });
     };
 
     return (
         <section aria-labelledby={`${id}-title`} className="grid gap-5">
             <h2 id={`${id}-title`} className="text-xl font-bold">
-                Nouvelle partie
+                {i18n.t("quiz.new")}
             </h2>
             <RadioCards
-                legend="Mode de jeu"
+                legend={i18n.t("quiz.mode")}
                 layout="grid"
                 value={mode}
                 onChange={setMode}
                 options={QUIZ_MODES.map((item) => ({
                     value: item.id,
-                    label: item.label,
-                    description: item.description,
+                    label: i18n.t(`quiz.modes.${item.id}.label`),
+                    description: i18n.t(`quiz.modes.${item.id}.description`),
                     detail:
                         item.id === "daily" && ready
-                            ? rewarded
-                                ? "À jouer"
-                                : "Déjà joué"
+                            ? i18n.t(rewarded ? "quiz.toPlay" : "quiz.played")
                             : undefined,
                 }))}
             />
-            <p className="text-muted-foreground">{RULES[mode]}</p>
+            <p className="text-muted-foreground">{i18n.t(`quiz.rules.${mode}`, RULE_VALUES)}</p>
             {daily ? (
                 <p className="rounded-2xl border bg-card px-3.5 py-3 text-sm font-semibold">
-                    Toujours sur les {getDifficulty(DAILY_DIFFICULTY).label.toLowerCase()}.
+                    {i18n.t("quiz.alwaysOn", {
+                        difficulty: i18n.t(`quiz.difficultyNames.${DAILY_DIFFICULTY}`),
+                    })}
                     {record(DAILY_DIFFICULTY) ? ` ${record(DAILY_DIFFICULTY)}.` : ""}
                 </p>
             ) : (
                 <RadioCards
-                    legend="Difficulté"
+                    legend={i18n.t("quiz.difficulty")}
                     value={prefs.difficulty}
                     onChange={setDifficulty}
                     options={QUIZ_DIFFICULTIES.map((difficulty) => ({
                         value: difficulty.id,
-                        label: difficulty.label,
-                        description: difficulty.description,
+                        label: i18n.t(`quiz.difficulties.${difficulty.id}.label`),
+                        description: i18n.t(`quiz.difficulties.${difficulty.id}.description`),
                         detail: record(difficulty.id),
                     }))}
                 />
@@ -132,24 +135,25 @@ export function QuizSetup({ onStart }: QuizSetupProps) {
                     </Checkbox.Root>
                     <span className="min-w-0">
                         <span id={`${id}-label`} className="block leading-tight font-semibold">
-                            Chronomètre de {QUIZ_SECONDS} secondes par question
+                            {i18n.t("quiz.timer", { seconds: QUIZ_SECONDS })}
                         </span>
                         <span
                             id={`${id}-hint`}
                             className="mt-0.5 block text-sm leading-snug text-muted-foreground"
                         >
-                            Facultatif. Une bonne réponse vaut alors ×3 avec 10 s ou plus restantes,
-                            ×2 avec 5 s ou plus, sinon ×1.
+                            {i18n.t("quiz.timerHint")}
                         </span>
                     </span>
                 </label>
             )}
             {capped && ready ? (
                 <p className="text-sm text-muted-foreground">
-                    {mode === "classic" ? "Les pièces en plus du chronomètre" : "Ces pièces"}{" "}
-                    comptent dans un plafond de {ENDLESS_DAILY_COINS} par jour, partagé entre la
-                    survie, le contre-la-montre et le bonus de vitesse. Reste aujourd’hui :{" "}
-                    <span className="font-semibold">{endlessCoinsLeft(prefs, today)}</span>.
+                    {i18n.rich(mode === "classic" ? "quiz.capSpeed" : "quiz.capCoins", {
+                        cap: ENDLESS_DAILY_COINS,
+                        left: (
+                            <span className="font-semibold">{endlessCoinsLeft(prefs, today)}</span>
+                        ),
+                    })}
                 </p>
             ) : null}
             <StickyBar>
@@ -162,7 +166,7 @@ export function QuizSetup({ onStart }: QuizSetupProps) {
                     }
                 >
                     <Play aria-hidden="true" />
-                    {daily && !rewarded ? "Rejouer sans récompense" : "Commencer la partie"}
+                    {i18n.t(daily && !rewarded ? "quiz.replayFree" : "quiz.start")}
                 </Button>
             </StickyBar>
         </section>

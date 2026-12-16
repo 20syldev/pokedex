@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Text } from "@/components/Text"
 import { cn } from "@/lib/utils"
 import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
@@ -73,7 +74,9 @@ function DialogContent({
             className="press group absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-full text-foreground transition-[background-color,translate,scale] hover:bg-secondary active:bg-secondary-press disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5"
           >
             <XIcon className="transition-[rotate] group-hover:turn" />
-            <span className="sr-only">Fermer</span>
+            <span className="sr-only">
+              <Text id="common.close" />
+            </span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
@@ -111,7 +114,9 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Fermer</Button>
+          <Button variant="outline">
+            <Text id="common.close" />
+          </Button>
         </DialogPrimitive.Close>
       )}
     </div>

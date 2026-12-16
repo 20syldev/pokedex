@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { PokemonImage } from "@/components/PokemonImage";
 import { TypeBadge } from "@/components/TypeBadge";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/hooks/useI18n";
 import { TEAM_SIZE } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,8 @@ interface EmptySlotProps {
  * @param index - Zero-based slot position
  */
 function EmptySlot({ index }: EmptySlotProps) {
+    const i18n = useI18n();
+
     return (
         <li>
             <Link
@@ -50,10 +53,12 @@ function EmptySlot({ index }: EmptySlotProps) {
                 <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary-text transition-[background-color,scale,rotate] group-hover:bg-card group-hover:turn group-hover:zoom-art group-focus-visible:turn">
                     <Plus className="size-6" aria-hidden="true" />
                 </span>
-                <span className="text-sm font-semibold max-[22rem]:text-xs">Emplacement libre</span>
-                <span className="text-xs text-muted-foreground">Choisir un Pokémon</span>
+                <span className="text-sm font-semibold max-[22rem]:text-xs">
+                    {i18n.t("team.freeSlot")}
+                </span>
+                <span className="text-xs text-muted-foreground">{i18n.t("team.pickOne")}</span>
                 <span className="sr-only">
-                    , emplacement {index + 1} sur {TEAM_SIZE}
+                    {i18n.t("team.slotPosition", { position: index + 1, max: TEAM_SIZE })}
                 </span>
             </Link>
         </li>
@@ -75,6 +80,7 @@ function EmptySlot({ index }: EmptySlotProps) {
  * @param onRemove - Removes the member
  */
 function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: FilledSlotProps) {
+    const i18n = useI18n();
     const first = index === 0;
     const last = index === count - 1;
     const buttonClass =
@@ -110,7 +116,11 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
                 <span className="text-sm leading-tight font-semibold [overflow-wrap:break-word]">
                     {member.name}
                     <span className="sr-only">
-                        , numéro {member.id}, position {index + 1} sur {count}
+                        {i18n.t("team.memberPosition", {
+                            id: member.id,
+                            position: index + 1,
+                            total: count,
+                        })}
                     </span>
                 </span>
             </Link>
@@ -126,7 +136,7 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
                         type="button"
                         variant="ghost"
                         aria-disabled={first}
-                        aria-label={`Déplacer ${member.name} vers la gauche`}
+                        aria-label={i18n.t("team.moveLeft", { name: member.name })}
                         onClick={() => {
                             if (!first) onMove(index, index - 1, "left");
                         }}
@@ -142,7 +152,7 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
                         type="button"
                         variant="ghost"
                         aria-disabled={last}
-                        aria-label={`Déplacer ${member.name} vers la droite`}
+                        aria-label={i18n.t("team.moveRight", { name: member.name })}
                         onClick={() => {
                             if (!last) onMove(index, index + 1, "right");
                         }}
@@ -156,7 +166,7 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
                     <Button
                         type="button"
                         variant="ghost"
-                        aria-label={`Retirer ${member.name} de l’équipe`}
+                        aria-label={i18n.t("team.removeMember", { name: member.name })}
                         onClick={() => onRemove(member, index)}
                         className={cn(buttonClass, "text-destructive-text hover:bg-destructive/10")}
                     >
@@ -184,7 +194,10 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
  * @param onRemove - Removes a member, with its slot so the page can offer an undo
  */
 export function TeamSlots({ members, readOnly = false, onMove, onRemove }: TeamSlotsProps) {
-    const [announcement, setAnnouncement] = useState("");
+    const [moved, setMoved] = useState<{ id: number; position: number; total: number } | null>(
+        null,
+    );
+    const i18n = useI18n();
     const pendingFocus = useRef<string | null>(null);
 
     useEffect(() => {
@@ -198,13 +211,13 @@ export function TeamSlots({ members, readOnly = false, onMove, onRemove }: TeamS
         const member = members[from];
 
         pendingFocus.current = `team-move-${direction}-${member.id}`;
-        setAnnouncement(
-            `${member.name} est maintenant en position ${to + 1} sur ${members.length}.`,
-        );
+
+        setMoved({ id: member.id, position: to + 1, total: members.length });
         onMove(from, to);
     };
 
     const freeCount = readOnly ? 0 : TEAM_SIZE - members.length;
+    const subject = members.find((member) => member.id === moved?.id);
 
     return (
         <>
@@ -225,7 +238,7 @@ export function TeamSlots({ members, readOnly = false, onMove, onRemove }: TeamS
                 ))}
             </ol>
             <p role="status" className="sr-only">
-                {announcement}
+                {moved && subject ? i18n.t("team.moved", { ...moved, name: subject.name }) : ""}
             </p>
         </>
     );

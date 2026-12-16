@@ -1,7 +1,10 @@
+"use client";
+
 import { Trophy } from "lucide-react";
 
 import { SERIES } from "@/components/compare/series";
 import { SeriesMarker } from "@/components/compare/SeriesMarker";
+import { useI18n } from "@/hooks/useI18n";
 import { type CompareEntry, statRows } from "@/lib/compare";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +16,7 @@ interface StatsTableProps {
 /**
  * Stat by stat table: one column per Pokemon, six stats and the total as rows.
  *
- * The best value of each row carries a trophy icon and the hidden words "meilleure valeur", on top
+ * The best value of each row carries a trophy icon and hidden words saying so, on top
  * of a bold style, so it is told apart without color. A row where all values are level marks
  * nothing. This table also is the text alternative of the radar chart.
  *
@@ -21,17 +24,16 @@ interface StatsTableProps {
  * @param slots - Slot index (0 for A) of each entry, for the column keys
  */
 export function StatsTable({ entries, slots }: StatsTableProps) {
-    const rows = statRows(entries);
+    const i18n = useI18n();
+    const rows = statRows(entries, i18n);
 
     return (
         <table className="w-full table-fixed border-collapse text-sm">
-            <caption className="sr-only">
-                Statistiques de base comparées, la meilleure valeur de chaque ligne est signalée
-            </caption>
+            <caption className="sr-only">{i18n.t("compare.caption")}</caption>
             <thead>
                 <tr className="border-b-2 align-bottom">
                     <th scope="col" className="w-[28%] py-2 pr-1 text-left text-xs font-semibold">
-                        Statistique
+                        {i18n.t("compare.statistic")}
                     </th>
                     {entries.map((entry, index) => (
                         <th
@@ -42,7 +44,9 @@ export function StatsTable({ entries, slots }: StatsTableProps) {
                             <span className="mb-1 flex justify-center">
                                 <SeriesMarker slot={slots[index]} />
                             </span>
-                            <span className="sr-only">{SERIES[slots[index]].letter} : </span>
+                            <span className="sr-only">
+                                {i18n.t("common.prefix", { label: SERIES[slots[index]].letter })}
+                            </span>
                             {entry.name}
                         </th>
                     ))}
@@ -86,7 +90,10 @@ export function StatsTable({ entries, slots }: StatsTableProps) {
                                         ) : null}
                                         {value}
                                         {best ? (
-                                            <span className="sr-only"> (meilleure valeur)</span>
+                                            <span className="sr-only">
+                                                {" "}
+                                                {i18n.t("compare.best")}
+                                            </span>
                                         ) : null}
                                     </span>
                                 </td>

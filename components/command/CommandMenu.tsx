@@ -22,17 +22,19 @@ import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 import { PokemonImage } from "@/components/PokemonImage";
 import { TypeBadge } from "@/components/TypeBadge";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useI18n } from "@/hooks/useI18n";
 import { useIsMac } from "@/hooks/useIsMac";
 import { POKEMON_COUNT } from "@/lib/constants";
-import { formatCount, formatNumber } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
+import type { MessageKey } from "@/lib/i18n";
 import { getAll, normalize, search } from "@/lib/pokemon";
 import { cn } from "@/lib/utils";
 
 interface PageEntry {
     href: string;
-    label: string;
+    label: MessageKey;
     icon: LucideIcon;
-    keywords: string;
+    keywords: MessageKey;
 }
 
 interface CommandMenuProps {
@@ -48,19 +50,54 @@ const MAX_POKEMON = 8;
 
 // Destinations of the site, with extra words that also find them
 const PAGES: readonly PageEntry[] = [
-    { href: "/", label: "Pokédex", icon: BookOpen, keywords: "accueil liste home" },
-    { href: "/equipe", label: "Équipe", icon: Users, keywords: "team six" },
-    { href: "/comparer", label: "Comparer", icon: GitCompareArrows, keywords: "comparaison duel" },
-    { href: "/jeux", label: "Jeux", icon: Gamepad2, keywords: "jouer" },
-    { href: "/quiz", label: "Quiz", icon: CircleHelp, keywords: "jeu question" },
-    { href: "/boosters", label: "Boosters", icon: Gift, keywords: "jeu paquet cartes" },
+    {
+        href: "/",
+        label: "nav.dex",
+        icon: BookOpen,
+        keywords: "command.keywords.dex",
+    },
+    {
+        href: "/equipe",
+        label: "nav.team",
+        icon: Users,
+        keywords: "command.keywords.team",
+    },
+    {
+        href: "/comparer",
+        label: "nav.compare",
+        icon: GitCompareArrows,
+        keywords: "command.keywords.compare",
+    },
+    {
+        href: "/jeux",
+        label: "nav.games",
+        icon: Gamepad2,
+        keywords: "command.keywords.games",
+    },
+    {
+        href: "/quiz",
+        label: "command.quiz",
+        icon: CircleHelp,
+        keywords: "command.keywords.quiz",
+    },
+    {
+        href: "/boosters",
+        label: "pages.boosters.title",
+        icon: Gift,
+        keywords: "command.keywords.boosters",
+    },
     {
         href: "/herbes",
-        label: "Hautes herbes",
+        label: "pages.meadow.title",
         icon: Sprout,
-        keywords: "jeu pièces carte fougères",
+        keywords: "command.keywords.meadow",
     },
-    { href: "/collection", label: "Collection", icon: LibraryBig, keywords: "capturés vus" },
+    {
+        href: "/collection",
+        label: "nav.collection",
+        icon: LibraryBig,
+        keywords: "command.keywords.collection",
+    },
 ];
 
 /**
@@ -96,27 +133,29 @@ function keepKey(event: KeyboardEvent<HTMLButtonElement>): void {
 export function CommandMenu({ onNavigate }: CommandMenuProps) {
     const router = useRouter();
     const isMac = useIsMac();
+    const i18n = useI18n();
     const [query, setQuery] = useState("");
     const needle = normalize(query);
     const inputRef = useRef<HTMLInputElement>(null);
 
     const pokemon = useMemo(
-        () => (needle === "" ? [] : search(getAll(), query).slice(0, MAX_POKEMON)),
-        [needle, query],
+        () => (needle === "" ? [] : search(i18n.localize(getAll()), query).slice(0, MAX_POKEMON)),
+        [needle, query, i18n],
     );
     const pages = useMemo(
         () =>
             PAGES.filter(
                 (page) =>
-                    needle === "" || normalize(`${page.label} ${page.keywords}`).includes(needle),
+                    needle === "" ||
+                    normalize(`${i18n.t(page.label)} ${i18n.t(page.keywords)}`).includes(needle),
             ),
-        [needle],
+        [needle, i18n],
     );
     const showRandom =
-        needle === "" || normalize("pokémon au hasard aléatoire random").includes(needle);
+        needle === "" || normalize(i18n.t("command.randomKeywords")).includes(needle);
     const total = pokemon.length + pages.length + (showRandom ? 1 : 0);
     const status = useDebouncedValue(
-        total === 0 ? "Aucun résultat." : `${formatCount(total)} résultat${total > 1 ? "s" : ""}.`,
+        total === 0 ? i18n.t("command.none") : i18n.t("command.results", { count: total }),
         500,
     );
 
@@ -129,7 +168,7 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
         <Command
             shouldFilter={false}
             loop
-            label="Rechercher un Pokémon ou une page"
+            label={i18n.t("command.label")}
             className="flex min-h-0 flex-col"
         >
             <div className="flex items-center gap-1 border-b-2 p-3">
@@ -143,7 +182,7 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                         autoFocus
                         value={query}
                         onValueChange={setQuery}
-                        placeholder="Nom, numéro ou page"
+                        placeholder={i18n.t("command.placeholder")}
                         inputMode="search"
                         enterKeyHint="go"
                         autoComplete="off"
@@ -165,7 +204,7 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                             className="press absolute top-0 right-0 grid size-12 place-items-center rounded-full hover:bg-secondary active:bg-secondary-press"
                         >
                             <Delete aria-hidden="true" className="size-5" />
-                            <span className="sr-only">Effacer la recherche</span>
+                            <span className="sr-only">{i18n.t("common.searchClear")}</span>
                         </button>
                     ) : null}
                 </div>
@@ -176,17 +215,17 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                     className="press group grid size-12 shrink-0 place-items-center rounded-full hover:bg-secondary active:bg-secondary-press"
                 >
                     <X aria-hidden="true" className="size-5 transition-[rotate] group-hover:turn" />
-                    <span className="sr-only">Fermer</span>
+                    <span className="sr-only">{i18n.t("common.close")}</span>
                 </button>
             </div>
 
             <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-primary-text [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:font-heading">
                 <Command.Empty className="px-3 py-8 text-center text-sm font-semibold">
-                    Aucun résultat pour « {query} ».
+                    {i18n.t("command.empty", { query })}
                 </Command.Empty>
 
                 {pokemon.length > 0 ? (
-                    <Command.Group heading="Pokémon">
+                    <Command.Group heading={i18n.t("command.pokemon")}>
                         {pokemon.map((item) => (
                             <Command.Item
                                 key={item.id}
@@ -218,7 +257,7 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                 ) : null}
 
                 {pages.length > 0 || showRandom ? (
-                    <Command.Group heading="Pages">
+                    <Command.Group heading={i18n.t("command.pages")}>
                         {pages.map((page) => (
                             <Command.Item
                                 key={page.href}
@@ -226,11 +265,8 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                                 onSelect={() => go(page.href)}
                                 className={ITEM_CLASS}
                             >
-                                <page.icon
-                                    aria-hidden="true"
-                                    className="size-5 shrink-0 transition-[translate] group-data-[selected=true]:nudge-right"
-                                />
-                                <span className="font-semibold">{page.label}</span>
+                                <page.icon aria-hidden="true" className="size-5 shrink-0" />
+                                <span className="font-semibold">{i18n.t(page.label)}</span>
                             </Command.Item>
                         ))}
                         {showRandom ? (
@@ -239,11 +275,8 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                                 onSelect={() => go(`/pokemon/${randomId()}/`)}
                                 className={ITEM_CLASS}
                             >
-                                <Shuffle
-                                    aria-hidden="true"
-                                    className="size-5 shrink-0 transition-[translate] group-data-[selected=true]:nudge-right"
-                                />
-                                <span className="font-semibold">Un Pokémon au hasard</span>
+                                <Shuffle aria-hidden="true" className="size-5 shrink-0" />
+                                <span className="font-semibold">{i18n.t("command.random")}</span>
                             </Command.Item>
                         ) : null}
                     </Command.Group>
@@ -254,8 +287,7 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                 {status}
             </p>
             <p className="hidden border-t-2 px-4 py-2.5 text-xs text-muted-foreground lg:block">
-                Flèches pour choisir, Entrée pour ouvrir, Échap pour fermer. Raccourci :{" "}
-                {isMac ? "Cmd" : "Ctrl"} K.
+                {i18n.t("command.keys", { key: isMac ? "Cmd" : "Ctrl" })}
             </p>
         </Command>
     );

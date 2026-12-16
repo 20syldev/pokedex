@@ -6,8 +6,17 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/hooks/useAccount";
 import { useCollection } from "@/hooks/useCollection";
+import { useI18n } from "@/hooks/useI18n";
 import { BOOSTER_PRICE, DAILY_COINS } from "@/lib/constants";
+import { errorKey } from "@/lib/errors";
 import { formatCount } from "@/lib/format";
+import type { MessageKey } from "@/lib/i18n";
+
+interface Claim {
+    owner: string;
+    granted: number;
+    error: MessageKey | null;
+}
 
 /**
  * Coin balance and the daily bonus claim of the games hub.
@@ -22,7 +31,8 @@ import { formatCount } from "@/lib/format";
 export function CoinsPanel() {
     const collection = useCollection();
     const { username, resolving } = useAccount();
-    const [outcome, setOutcome] = useState({ owner: "", granted: 0, error: "" });
+    const [outcome, setOutcome] = useState<Claim>({ owner: "", granted: 0, error: null });
+    const i18n = useI18n();
     const [claiming, setClaiming] = useState(false);
 
     const claim = async () => {
@@ -36,12 +46,12 @@ export function CoinsPanel() {
         setOutcome({
             owner: username,
             granted: answer.ok ? answer.granted : 0,
-            error: answer.ok ? "" : answer.message,
+            error: answer.ok ? null : errorKey(answer.code, "daily"),
         });
     };
 
     const granted = outcome.owner === username ? outcome.granted : 0;
-    const error = outcome.owner === username ? outcome.error : "";
+    const error = outcome.owner === username ? outcome.error : null;
 
     const ready = collection.ready;
     const available = collection.dailyAvailable;
@@ -50,25 +60,27 @@ export function CoinsPanel() {
     return (
         <section
             aria-labelledby="coins-title"
-            className="grid gap-4 rounded-3xl border bg-card p-4 shadow-card sm:grid-cols-[1fr_auto] sm:items-center sm:p-5"
+            className="grid gap-4 rounded-3xl border bg-card p-4 shadow-card max-[18rem]:p-[12px] sm:grid-cols-[1fr_auto] sm:items-center sm:p-5"
         >
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 max-[18rem]:gap-[10px]">
                 <span
                     aria-hidden="true"
-                    className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-accent-foreground"
+                    className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent text-accent-foreground max-[18rem]:size-[44px]"
                 >
-                    <Coins className="size-7" />
+                    <Coins className="size-7 max-[18rem]:size-[24px]" />
                 </span>
                 <div>
                     <h2 id="coins-title" className="text-sm font-semibold text-muted-foreground">
-                        Votre solde
+                        {i18n.t("coins.balance")}
                     </h2>
                     <p
                         key={ready ? collection.coins : "loading"}
                         className="pop origin-left text-3xl leading-tight font-extrabold tabular-nums"
                     >
-                        {ready ? formatCount(collection.coins) : "…"}{" "}
-                        <span className="text-base font-semibold">pièces</span>
+                        {ready ? formatCount(collection.coins, i18n.lang) : "…"}{" "}
+                        <span className="text-base font-semibold">
+                            {i18n.t("counts.coinWord", { count: collection.coins })}
+                        </span>
                     </p>
                 </div>
             </div>
@@ -87,8 +99,8 @@ export function CoinsPanel() {
                             <CircleCheck aria-hidden="true" className="text-success" />
                         )}
                         {available
-                            ? `Récupérer ${formatCount(DAILY_COINS)} pièces`
-                            : "Bonus du jour récupéré"}
+                            ? i18n.t("coins.claim", { coins: DAILY_COINS })
+                            : i18n.t("coins.claimed")}
                     </Button>
                 ) : (
                     <span
@@ -97,23 +109,18 @@ export function CoinsPanel() {
                     />
                 )}
                 <p role="status" className="text-sm font-semibold text-success sm:text-right">
-                    {granted > 0
-                        ? `${formatCount(granted)} pièces ajoutées, de quoi ouvrir ${packs} boosters.`
-                        : ""}
+                    {granted > 0 ? i18n.t("coins.added", { coins: granted, packs }) : ""}
                 </p>
                 <p
                     role="alert"
                     className="text-sm font-semibold text-destructive-text sm:text-right"
                 >
-                    {error}
+                    {error ? i18n.t(error) : ""}
                 </p>
             </div>
             <p className="text-sm text-muted-foreground sm:col-span-2">
-                Le bonus du jour vaut {formatCount(DAILY_COINS)} pièces, soit {packs} boosters à{" "}
-                {BOOSTER_PRICE} pièces. Il se renouvelle chaque jour à minuit,{" "}
-                {username || resolving
-                    ? "heure de Paris. Vos pièces sont gardées sur votre compte."
-                    : "heure de votre appareil. Vos pièces sont gardées dans ce navigateur."}
+                {i18n.t("coins.rules", { coins: DAILY_COINS, packs, price: BOOSTER_PRICE })}
+                {i18n.t(username || resolving ? "coins.account" : "coins.device")}
             </p>
         </section>
     );

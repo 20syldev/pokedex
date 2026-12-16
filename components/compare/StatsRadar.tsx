@@ -11,6 +11,7 @@ import {
 
 import { SERIES } from "@/components/compare/series";
 import { SeriesMarker } from "@/components/compare/SeriesMarker";
+import { useI18n } from "@/hooks/useI18n";
 import type { CompareEntry } from "@/lib/compare";
 import { STAT_KEYS, statLabel } from "@/lib/format";
 
@@ -33,8 +34,9 @@ const RADAR_MAX = 160;
  * @param slots - Slot index (0 for A) of each entry, to pick its color and dash
  */
 export function StatsRadar({ entries, slots }: StatsRadarProps) {
+    const i18n = useI18n();
     const data = STAT_KEYS.map((key) => {
-        const point: Record<string, string | number> = { label: statLabel(key) };
+        const point: Record<string, string | number> = { label: statLabel(key, "short", i18n) };
 
         entries.forEach((entry, index) => {
             point[`v${index}`] = entry.stats[key];
@@ -87,7 +89,8 @@ export function StatsRadar({ entries, slots }: StatsRadarProps) {
                 {entries.map((entry, index) => (
                     <li key={entry.id} className="inline-flex items-center gap-2">
                         <SeriesMarker slot={slots[index]} />
-                        {SERIES[slots[index]].letter} : {entry.name}
+                        {i18n.t("common.prefix", { label: SERIES[slots[index]].letter })}
+                        {entry.name}
                     </li>
                 ))}
             </ul>

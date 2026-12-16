@@ -14,6 +14,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { account, useAccount } from "@/hooks/useAccount";
+import { useI18n } from "@/hooks/useI18n";
 import { ACCOUNT_EVENT } from "@/lib/account";
 
 type Mode = "login" | "register";
@@ -27,6 +28,7 @@ type Mode = "login" | "register";
  * be reached it says so and offers to try again, the site staying usable as a guest.
  */
 export function AccountDialog() {
+    const i18n = useI18n();
     const { status } = useAccount();
     const [mode, setMode] = useState<Mode | null>(null);
     const [retrying, setRetrying] = useState(false);
@@ -70,25 +72,19 @@ export function AccountDialog() {
             >
                 <DialogHeader className="text-left">
                     <DialogTitle className="pr-10 leading-tight max-[18rem]:text-base">
-                        {register ? "Créer un compte" : "Se connecter"}
+                        {i18n.t(register ? "account.register" : "account.login")}
                     </DialogTitle>
-                    <DialogDescription>
-                        Le même compte que sur le Pokédex en PHP, pour garder votre collection et
-                        vos équipes.
-                    </DialogDescription>
+                    <DialogDescription>{i18n.t("account.intro")}</DialogDescription>
                 </DialogHeader>
                 {unreachable ? (
                     <div className="grid gap-3">
-                        <p className="text-sm font-semibold">
-                            Les comptes sont indisponibles pour le moment. Le site reste utilisable
-                            sans compte, avec la partie de ce navigateur.
-                        </p>
+                        <p className="text-sm font-semibold">{i18n.t("account.unreachable")}</p>
                         <Button size="lg" aria-disabled={retrying} onClick={retry}>
                             <RotateCw
                                 aria-hidden="true"
                                 className={retrying ? "motion-safe:animate-spin" : undefined}
                             />
-                            Réessayer
+                            {i18n.t("common.retry")}
                         </Button>
                     </div>
                 ) : (
@@ -100,7 +96,7 @@ export function AccountDialog() {
                             className="max-[18rem]:px-1"
                             onClick={() => setMode(register ? "login" : "register")}
                         >
-                            {register ? "J’ai un compte" : "Créer un compte"}
+                            {i18n.t(register ? "account.haveOne" : "account.register")}
                         </Button>
                         <PrivacyNote />
                     </>

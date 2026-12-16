@@ -15,8 +15,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { account, useAccount } from "@/hooks/useAccount";
 import { useGuestGame } from "@/hooks/useGuestGame";
+import { useI18n } from "@/hooks/useI18n";
 import { IMPORT_EVENT, openAccountDialog } from "@/lib/account";
 import { API_URL } from "@/lib/api";
+import { errorKey } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
 interface AccountButtonProps {
@@ -39,14 +41,19 @@ const ITEM = "max-[18rem]:px-1 max-[18rem]:text-sm max-[18rem]:[&>svg]:hidden";
 export function AccountButton({ className }: AccountButtonProps) {
     const { status, username } = useAccount();
     const game = useGuestGame();
+    const i18n = useI18n();
 
     if (!API_URL) return null;
 
     const signOut = async () => {
         const answer = await account.logout();
 
-        if (answer.ok) toast.success("Vous êtes déconnecté.");
-        else toast.error("La déconnexion a échoué.", { description: answer.message });
+        if (answer.ok) toast.success(i18n.t("account.loggedOut"));
+        else {
+            const description = i18n.t(errorKey(answer.code));
+
+            toast.error(i18n.t("account.logoutFailed"), { description });
+        }
     };
 
     if (status !== "member") {
@@ -55,7 +62,7 @@ export function AccountButton({ className }: AccountButtonProps) {
                 type="button"
                 variant="outline"
                 size="icon-lg"
-                aria-label="Compte : se connecter ou créer un compte"
+                aria-label={i18n.t("account.open")}
                 aria-haspopup="dialog"
                 data-account=""
                 onClick={() => openAccountDialog()}
@@ -76,7 +83,7 @@ export function AccountButton({ className }: AccountButtonProps) {
                     type="button"
                     variant="outline"
                     size="icon-lg"
-                    aria-label={`Compte de ${username}`}
+                    aria-label={i18n.t("account.of", { name: username })}
                     data-account=""
                     className="group shrink-0 border-white bg-white text-ink hover:border-white hover:bg-white/90 active:border-white active:bg-white/80 active:text-ink aria-expanded:bg-white/80"
                 >
@@ -88,19 +95,19 @@ export function AccountButton({ className }: AccountButtonProps) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="max-w-[calc(100vw-1rem)]">
                 <DropdownMenuLabel className="[overflow-wrap:anywhere]">
-                    Connecté : {username}
+                    {i18n.t("account.connected", { name: username })}
                 </DropdownMenuLabel>
                 <DropdownMenuItem asChild className={ITEM}>
                     <Link href="/equipe/#equipes">
                         <Users aria-hidden="true" />
-                        Mes équipes
+                        {i18n.t("account.teams")}
                     </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild className={ITEM}>
                     <a href={`${API_URL}/account.php`} target="_blank" rel="noopener">
                         <ExternalLink aria-hidden="true" />
-                        Mon compte
-                        <span className="sr-only">(site PHP, nouvel onglet)</span>
+                        {i18n.t("account.mine")}
+                        <span className="sr-only">{i18n.t("account.minePhp")}</span>
                     </a>
                 </DropdownMenuItem>
                 {game ? (
@@ -109,13 +116,13 @@ export function AccountButton({ className }: AccountButtonProps) {
                         onSelect={() => window.dispatchEvent(new Event(IMPORT_EVENT))}
                     >
                         <Upload aria-hidden="true" />
-                        Importer ma partie
+                        {i18n.t("account.import")}
                     </DropdownMenuItem>
                 ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className={ITEM} onSelect={() => void signOut()}>
                     <LogOut aria-hidden="true" />
-                    Se déconnecter
+                    {i18n.t("account.logout")}
                 </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

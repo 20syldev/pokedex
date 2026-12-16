@@ -1,7 +1,10 @@
+"use client";
+
 import { CircleCheck, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 
 import { PokemonImage } from "@/components/PokemonImage";
+import { useI18n } from "@/hooks/useI18n";
 import { formatNumber } from "@/lib/format";
 import type { TrackEntry, TrackStatus } from "@/lib/progress";
 import { cn } from "@/lib/utils";
@@ -12,21 +15,30 @@ interface CellProps {
     copies: number;
 }
 
+// What a screen reader adds to the name for each state
+const SPOKEN = {
+    caught: "card.isCaught",
+    seen: "card.isSeen",
+    unseen: "card.isUnseen",
+} as const;
+
 /**
  * Card of one Pokemon in the collection grid, a single link to its detail page.
  *
  * The state is a chip with an icon and a word (not seen, seen, caught with the number of copies),
  * so color is never the only signal, and an unseen Pokemon is also drawn as a faded silhouette. The
- * link name is read as "Bulbizarre, numero 1, capture, 3 exemplaires". Only caught Pokemon get the
+ * link name is read as "Bulbasaur, number 1, caught, 3 copies". Only caught Pokemon get the
  * type tint.
  *
- * @param entry - Id, French name, types and generation of the Pokemon
+ * @param entry - Id, name, types and generation of the Pokemon
  * @param status - "unseen", "seen" (never caught) or "caught"
  * @param copies - Number of caught copies, 0 unless caught
  */
 export function Cell({ entry, status, copies }: CellProps) {
-    const { id, name, types } = entry;
-    const label = status === "caught" ? "Capturé" : status === "seen" ? "Vu" : "Non vu";
+    const i18n = useI18n();
+    const { id, types } = entry;
+    const name = i18n.name(entry);
+    const label = i18n.t(`card.${status}`);
     const Icon = status === "caught" ? CircleCheck : status === "seen" ? Eye : EyeOff;
 
     return (
@@ -66,9 +78,9 @@ export function Cell({ entry, status, copies }: CellProps) {
             <span className="max-w-full min-w-0 text-sm leading-tight font-semibold [overflow-wrap:anywhere]">
                 {name}
                 <span className="sr-only">
-                    , numéro {id},{" "}
-                    {status === "caught" ? "capturé" : status === "seen" ? "vu" : "non vu"}
-                    {copies > 1 ? `, ${copies} exemplaires` : null}
+                    , {i18n.t("common.number", { id })}
+                    {i18n.t(SPOKEN[status])}
+                    {copies > 1 ? i18n.t("card.copies", { count: copies }) : null}
                 </span>
             </span>
             <span

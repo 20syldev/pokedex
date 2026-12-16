@@ -4,17 +4,18 @@ import { useId } from "react";
 import { ChipRadios, ChoiceChip } from "@/components/list/ChoiceChip";
 import { SelectField } from "@/components/SelectField";
 import { Button } from "@/components/ui/button";
-import { formatCount, typeName } from "@/lib/format";
+import { useI18n } from "@/hooks/useI18n";
+import { typeName } from "@/lib/format";
 import {
     clearFilters,
     countFilters,
     GENERATIONS,
     type ListState,
-    SORT_OPTIONS,
-    STATUS_OPTIONS,
+    SORT_KEYS,
+    STATUS_FILTERS,
 } from "@/lib/listQuery";
 import { POKEMON_TYPES } from "@/lib/typechart";
-import type { Generation, PokemonType } from "@/types/pokemon";
+import type { PokemonType } from "@/types/pokemon";
 
 interface FilterPanelProps {
     state: ListState;
@@ -51,6 +52,7 @@ function toggle<T>(list: readonly T[], value: T, on: boolean): T[] {
 export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPanelProps) {
     const matchId = useId();
     const statusId = useId();
+    const i18n = useI18n();
     const nameAscending = state.sort === "name";
     const customized = countFilters(state) > 0 || state.sort !== "id" || state.direction !== "asc";
 
@@ -58,7 +60,7 @@ export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPane
         <div className="flex min-h-0 flex-1 flex-col max-[18rem]:overflow-y-auto">
             <div className="grid gap-6 overflow-y-auto overscroll-contain px-5 py-4 max-[18rem]:shrink-0 max-[18rem]:overflow-visible max-[18rem]:px-3">
                 <fieldset className="grid gap-3">
-                    <legend className="mb-3 text-base font-bold">Type</legend>
+                    <legend className="mb-3 text-base font-bold">{i18n.t("filters.type")}</legend>
                     <div className="flex flex-wrap gap-2">
                         {POKEMON_TYPES.map((type: PokemonType) => (
                             <ChoiceChip
@@ -75,14 +77,14 @@ export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPane
                                     }))
                                 }
                             >
-                                {typeName(type)}
+                                {typeName(type, i18n)}
                             </ChoiceChip>
                         ))}
                     </div>
                     {state.types.length > 1 ? (
                         <div className="mt-1 grid gap-2">
                             <p id={matchId} className="text-sm font-semibold text-muted-foreground">
-                                Avec plusieurs types choisis
+                                {i18n.t("filters.match")}
                             </p>
                             <ChipRadios
                                 labelledBy={matchId}
@@ -92,10 +94,10 @@ export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPane
                                 }
                             >
                                 <ChoiceChip kind="radio" value="any">
-                                    Au moins un des types
+                                    {i18n.t("filters.matchAny")}
                                 </ChoiceChip>
                                 <ChoiceChip kind="radio" value="all">
-                                    Tous les types
+                                    {i18n.t("filters.matchAll")}
                                 </ChoiceChip>
                             </ChipRadios>
                         </div>
@@ -103,9 +105,11 @@ export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPane
                 </fieldset>
 
                 <fieldset className="grid gap-3">
-                    <legend className="mb-3 text-base font-bold">Génération</legend>
+                    <legend className="mb-3 text-base font-bold">
+                        {i18n.t("filters.generation")}
+                    </legend>
                     <div className="flex flex-wrap gap-2">
-                        {GENERATIONS.map(({ id, region }) => (
+                        {GENERATIONS.map((id) => (
                             <ChoiceChip
                                 key={id}
                                 kind="checkbox"
@@ -113,21 +117,21 @@ export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPane
                                 onChange={(on) =>
                                     onChange((current) => ({
                                         ...current,
-                                        generations: GENERATIONS.map((g) => g.id).filter(
-                                            (g: Generation) =>
-                                                toggle(current.generations, id, on).includes(g),
+                                        generations: GENERATIONS.filter((g) =>
+                                            toggle(current.generations, id, on).includes(g),
                                         ),
                                     }))
                                 }
                             >
-                                Gén. {id} <span className="font-normal">{region}</span>
+                                {i18n.t("filters.generationShort", { id })}{" "}
+                                <span className="font-normal">{i18n.t(`regions.${id}`)}</span>
                             </ChoiceChip>
                         ))}
                     </div>
                 </fieldset>
 
                 <fieldset className="grid gap-3">
-                    <legend className="mb-3 text-base font-bold">Rareté</legend>
+                    <legend className="mb-3 text-base font-bold">{i18n.t("filters.rarity")}</legend>
                     <div className="flex flex-wrap gap-2">
                         <ChoiceChip
                             kind="checkbox"
@@ -136,46 +140,49 @@ export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPane
                                 onChange((current) => ({ ...current, legendary: on }))
                             }
                         >
-                            Légendaires et fabuleux
+                            {i18n.t("filters.legendary")}
                         </ChoiceChip>
                     </div>
                 </fieldset>
 
                 <div className="grid gap-3">
                     <p id={statusId} className="font-heading text-base font-bold">
-                        Ma collection
+                        {i18n.t("filters.collection")}
                     </p>
                     <ChipRadios
                         labelledBy={statusId}
                         value={state.status}
                         onChange={(status) => onChange((current) => ({ ...current, status }))}
                     >
-                        {STATUS_OPTIONS.map((option) => (
-                            <ChoiceChip key={option.value} kind="radio" value={option.value}>
-                                {option.label}
+                        {STATUS_FILTERS.map((value) => (
+                            <ChoiceChip key={value} kind="radio" value={value}>
+                                {i18n.t(`filters.status.${value}`)}
                             </ChoiceChip>
                         ))}
                     </ChipRadios>
                 </div>
 
                 <fieldset className="grid gap-3">
-                    <legend className="mb-3 text-base font-bold">Tri</legend>
+                    <legend className="mb-3 text-base font-bold">{i18n.t("filters.sort")}</legend>
                     <SelectField
-                        label="Trier par"
+                        label={i18n.t("filters.sortBy")}
                         value={state.sort}
-                        options={SORT_OPTIONS.map(({ key, label }) => ({ value: key, label }))}
+                        options={SORT_KEYS.map((key) => ({
+                            value: key,
+                            label: i18n.t(`filters.sortKeys.${key}`),
+                        }))}
                         onChange={(sort) => onChange((current) => ({ ...current, sort }))}
                     />
                     <ChipRadios
-                        label="Ordre du tri"
+                        label={i18n.t("filters.order")}
                         value={state.direction}
                         onChange={(direction) => onChange((current) => ({ ...current, direction }))}
                     >
                         <ChoiceChip kind="radio" value="asc">
-                            {nameAscending ? "De A à Z" : "Croissant"}
+                            {i18n.t(nameAscending ? "filters.az" : "filters.ascending")}
                         </ChoiceChip>
                         <ChoiceChip kind="radio" value="desc">
-                            {nameAscending ? "De Z à A" : "Décroissant"}
+                            {i18n.t(nameAscending ? "filters.za" : "filters.descending")}
                         </ChoiceChip>
                     </ChipRadios>
                 </fieldset>
@@ -190,7 +197,7 @@ export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPane
                     onClick={() => onChange(clearFilters)}
                 >
                     <RotateCcw aria-hidden="true" />
-                    Réinitialiser
+                    {i18n.t("filters.reset")}
                 </Button>
                 <Button
                     type="button"
@@ -198,11 +205,11 @@ export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPane
                     className="min-w-0 min-[400px]:flex-1"
                     onClick={onDone}
                 >
-                    Afficher {formatCount(resultCount)} Pokémon
+                    {i18n.t("filters.apply", { count: resultCount })}
                 </Button>
             </div>
             <p role="status" className="sr-only">
-                {formatCount(resultCount)} Pokémon correspondent aux filtres.
+                {i18n.t("filters.matching", { count: resultCount })}
             </p>
         </div>
     );

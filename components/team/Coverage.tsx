@@ -1,6 +1,9 @@
+"use client";
+
 import { Ban, CircleCheck } from "lucide-react";
 
 import { TypeBadge } from "@/components/TypeBadge";
+import { useI18n } from "@/hooks/useI18n";
 import type { PokemonType } from "@/types/pokemon";
 
 interface CoverageProps {
@@ -22,6 +25,7 @@ interface TypeListProps {
  * @param kind - "covered" shows a check icon, "missing" a barred icon
  */
 function TypeList({ heading, types, kind }: TypeListProps) {
+    const i18n = useI18n();
     const Icon = kind === "covered" ? CircleCheck : Ban;
 
     return (
@@ -44,7 +48,7 @@ function TypeList({ heading, types, kind }: TypeListProps) {
                     ))}
                 </ul>
             ) : (
-                <p className="text-sm text-muted-foreground">Aucun.</p>
+                <p className="text-sm text-muted-foreground">{i18n.t("team.nothing")}</p>
             )}
         </div>
     );
@@ -60,15 +64,17 @@ function TypeList({ heading, types, kind }: TypeListProps) {
  * @param missing - Types the team cannot hit super effectively
  */
 export function Coverage({ covered, missing }: CoverageProps) {
+    const i18n = useI18n();
+
     return (
         <div className="grid gap-4">
             <TypeList
-                heading={`Touchés par un coup super efficace : ${covered.length} sur 18`}
+                heading={i18n.t("team.covered", { number: covered.length })}
                 types={covered}
                 kind="covered"
             />
             <TypeList
-                heading={`Sans coup super efficace : ${missing.length} sur 18`}
+                heading={i18n.t("team.uncovered", { number: missing.length })}
                 types={missing}
                 kind="missing"
             />

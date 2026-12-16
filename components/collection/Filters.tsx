@@ -4,6 +4,7 @@ import { CircleDot, Eye, EyeOff, List } from "lucide-react";
 
 import { RadioCards } from "@/components/quiz/RadioCards";
 import { SelectField } from "@/components/SelectField";
+import { useI18n } from "@/hooks/useI18n";
 import { formatCount } from "@/lib/format";
 import {
     type GenerationFilter,
@@ -20,6 +21,14 @@ interface FiltersProps {
     onStatusChange: (status: StatusFilter) => void;
     onGenerationChange: (generation: GenerationFilter) => void;
 }
+
+// State choices in order, each with its icon
+const STATUSES = [
+    { value: "all", icon: List },
+    { value: "unseen", icon: EyeOff },
+    { value: "seen", icon: Eye },
+    { value: "caught", icon: CircleDot },
+] as const;
 
 /**
  * Filter controls of the collection grid: state as large radio chips and generation as a listbox.
@@ -41,40 +50,34 @@ export function Filters({
     onStatusChange,
     onGenerationChange,
 }: FiltersProps) {
+    const i18n = useI18n();
     return (
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
             <RadioCards
-                legend="État"
+                legend={i18n.t("collection.state")}
                 layout="wrap"
                 value={status}
                 onChange={onStatusChange}
-                options={[
-                    { value: "all", label: "Tous", icon: List, detail: formatCount(counts.all) },
-                    {
-                        value: "unseen",
-                        label: "Non vus",
-                        icon: EyeOff,
-                        detail: formatCount(counts.unseen),
-                    },
-                    { value: "seen", label: "Vus", icon: Eye, detail: formatCount(counts.seen) },
-                    {
-                        value: "caught",
-                        label: "Capturés",
-                        icon: CircleDot,
-                        detail: formatCount(counts.caught),
-                    },
-                ]}
+                options={STATUSES.map(({ value, icon }) => ({
+                    value,
+                    icon,
+                    label: i18n.t(`collection.statuses.${value}`),
+                    detail: formatCount(counts[value], i18n.lang),
+                }))}
             />
             <SelectField
-                label="Génération"
+                label={i18n.t("collection.generation")}
                 labelClassName="font-heading font-bold"
                 className="sm:w-64"
                 value={String(generation)}
                 options={[
-                    { value: "all", label: "Toutes les générations" },
-                    ...GENERATIONS.map((item) => ({
-                        value: String(item.generation),
-                        label: `Génération ${item.generation} (${item.region})`,
+                    { value: "all", label: i18n.t("collection.allGenerations") },
+                    ...GENERATIONS.map((id) => ({
+                        value: String(id),
+                        label: i18n.t("collection.generationRegion", {
+                            id,
+                            region: i18n.t(`regions.${id}`),
+                        }),
                     })),
                 ]}
                 onChange={(next) =>

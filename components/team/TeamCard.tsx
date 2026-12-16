@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import type { Ref } from "react";
 
 import { TypeBadge } from "@/components/TypeBadge";
+import { useI18n } from "@/hooks/useI18n";
 import { artworkUrl, AUTHOR, TEAM_SIZE } from "@/lib/constants";
 import type { TeamMember } from "@/lib/coverage";
 import { formatNumber } from "@/lib/format";
@@ -12,7 +15,7 @@ interface TeamCardProps {
 }
 
 /**
- * Fixed-width Pokedex card of a team, the picture that "Telecharger l'image" captures.
+ * Fixed-width Pokedex card of a team, the picture that the image download captures.
  *
  * Red shell, cream screen, the six slots with artwork, number, name and types, and the trainer
  * line. Its width does not depend on the viewport so the PNG is always the same. Images load
@@ -22,6 +25,7 @@ interface TeamCardProps {
  * @param ref - Receives the card element, the node handed to the image renderer
  */
 export function TeamCard({ members, ref }: TeamCardProps) {
+    const i18n = useI18n();
     const slots = Array.from({ length: TEAM_SIZE }, (_, index) => members[index]);
 
     return (
@@ -32,11 +36,13 @@ export function TeamCard({ members, ref }: TeamCardProps) {
             <div className="flex items-center justify-between px-2 pb-3">
                 <span className="lens size-10" />
                 <p className="font-heading text-xl font-extrabold tracking-tight">
-                    Pokédex de poche
+                    {i18n.t("site.name")}
                 </p>
             </div>
             <div className="rounded-3xl bg-background p-4 text-foreground">
-                <h2 className="px-1 pb-3 text-2xl font-extrabold tracking-tight">Mon équipe</h2>
+                <h2 className="px-1 pb-3 text-2xl font-extrabold tracking-tight">
+                    {i18n.t("pages.team.title")}
+                </h2>
                 <ol className="grid grid-cols-3 gap-3">
                     {slots.map((member, index) =>
                         member ? (
@@ -69,15 +75,17 @@ export function TeamCard({ members, ref }: TeamCardProps) {
                                 key={`free-${index}`}
                                 className="grid min-h-52 place-items-center rounded-2xl border-2 border-dashed text-sm font-semibold text-muted-foreground"
                             >
-                                Emplacement libre
+                                {i18n.t("team.freeSlot")}
                             </li>
                         ),
                     )}
                 </ol>
                 <div className="flex items-end justify-between gap-4 px-1 pt-4">
-                    <p className="text-base font-bold">Dresseur : {AUTHOR.name}</p>
+                    <p className="text-base font-bold">
+                        {i18n.t("team.trainer", { name: AUTHOR.name })}
+                    </p>
                     <p className="text-right text-xs text-muted-foreground">
-                        Illustrations et données : PokeAPI
+                        {i18n.t("team.imageSource")}
                     </p>
                 </div>
             </div>

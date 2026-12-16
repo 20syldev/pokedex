@@ -5,6 +5,7 @@ import type { RefObject } from "react";
 import { FilterPanel } from "@/components/list/FilterPanel";
 import { Button } from "@/components/ui/button";
 import { DialogDescription, DialogOverlay, DialogTitle } from "@/components/ui/dialog";
+import { useI18n } from "@/hooks/useI18n";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { countFilters, type ListState } from "@/lib/listQuery";
 
@@ -41,6 +42,7 @@ export function FilterSheet({
     onOpenChange,
     triggerRef,
 }: FilterSheetProps) {
+    const i18n = useI18n();
     const desktop = useMediaQuery("(min-width: 64rem)");
     const active = countFilters(state);
     const close = () => onOpenChange(false);
@@ -54,7 +56,9 @@ export function FilterSheet({
             className="relative shrink-0 border-[1.5px] border-input bg-card min-[420px]:w-auto min-[420px]:px-5"
         >
             <SlidersHorizontal aria-hidden="true" className="size-5" />
-            <span className="sr-only text-base min-[420px]:not-sr-only">Filtres</span>
+            <span className="sr-only text-base min-[420px]:not-sr-only">
+                {i18n.t("filters.button")}
+            </span>
             {active > 0 ? (
                 <>
                     <span
@@ -64,9 +68,7 @@ export function FilterSheet({
                     >
                         {active}
                     </span>
-                    <span className="sr-only">
-                        , {active} {active > 1 ? "actifs" : "actif"}
-                    </span>
+                    <span className="sr-only">{i18n.t("filters.active", { count: active })}</span>
                 </>
             ) : null}
         </Button>
@@ -74,10 +76,10 @@ export function FilterSheet({
 
     const header = (
         <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-1">
-            <h2 className="text-xl font-extrabold">Filtres et tri</h2>
+            <h2 className="text-xl font-extrabold">{i18n.t("filters.title")}</h2>
             <Button type="button" variant="ghost" size="icon" onClick={close}>
                 <X aria-hidden="true" className="size-5" />
-                <span className="sr-only">Fermer</span>
+                <span className="sr-only">{i18n.t("common.close")}</span>
             </Button>
         </div>
     );
@@ -91,7 +93,7 @@ export function FilterSheet({
                         align="end"
                         sideOffset={10}
                         collisionPadding={16}
-                        aria-label="Filtres et tri"
+                        aria-label={i18n.t("filters.title")}
                         className="z-50 flex max-h-(--radix-popover-content-available-height) w-[min(36rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border-2 bg-popover text-popover-foreground shadow-lift data-[state=closed]:motion-safe:animate-out data-[state=closed]:motion-safe:fade-out-0 data-[state=closed]:motion-safe:zoom-out-95 data-[state=open]:motion-safe:animate-in data-[state=open]:motion-safe:fade-in-0 data-[state=open]:motion-safe:zoom-in-95 data-[state=open]:motion-safe:slide-in-from-top-2"
                     >
                         {header}
@@ -119,18 +121,17 @@ export function FilterSheet({
                     />
                     <div className="flex items-center justify-between gap-3 px-5 pt-3 pb-1">
                         <DialogTitle className="text-xl leading-tight font-extrabold">
-                            Filtres et tri
+                            {i18n.t("filters.title")}
                         </DialogTitle>
                         <Dialog.Close asChild>
                             <Button type="button" variant="ghost" size="icon">
                                 <X aria-hidden="true" className="size-5" />
-                                <span className="sr-only">Fermer</span>
+                                <span className="sr-only">{i18n.t("common.close")}</span>
                             </Button>
                         </Dialog.Close>
                     </div>
                     <DialogDescription className="sr-only">
-                        Choisissez des types, des générations, un état de collection et un tri. La
-                        liste se met à jour au fur et à mesure.
+                        {i18n.t("filters.help")}
                     </DialogDescription>
                     <FilterPanel
                         state={state}

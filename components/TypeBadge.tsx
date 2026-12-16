@@ -1,4 +1,7 @@
+"use client";
+
 import { TypeIcon } from "@/components/TypeIcon";
+import { useI18n } from "@/hooks/useI18n";
 import { typeName } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { PokemonType } from "@/types/pokemon";
@@ -10,7 +13,7 @@ interface TypeBadgeProps {
 }
 
 /**
- * Pill showing a Pokemon type: its icon and its French name on the type color.
+ * Pill showing a Pokemon type: its icon and its name in the language on screen on the type color.
  *
  * The name is real text, so the type is never conveyed by color or by the icon alone. Text and fill
  * come from the paired type tokens, checked at 4.5:1 in both themes.
@@ -20,6 +23,7 @@ interface TypeBadgeProps {
  * @param className - Extra classes
  */
 export function TypeBadge({ type, size = "md", className }: TypeBadgeProps) {
+    const i18n = useI18n();
     return (
         <span
             data-type={type}
@@ -30,7 +34,7 @@ export function TypeBadge({ type, size = "md", className }: TypeBadgeProps) {
             )}
         >
             <TypeIcon type={type} className={size === "lg" ? "size-6 [&>svg]:size-4" : undefined} />
-            {typeName(type)}
+            {typeName(type, i18n)}
         </span>
     );
 }

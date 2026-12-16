@@ -1,7 +1,10 @@
+"use client";
+
 import { CircleCheck, Eye, Users } from "lucide-react";
 import Link from "next/link";
 
 import { PokemonImage } from "@/components/PokemonImage";
+import { useI18n } from "@/hooks/useI18n";
 import { formatNumber } from "@/lib/format";
 import type { PokemonSummary } from "@/lib/pokemon";
 import { cn } from "@/lib/utils";
@@ -20,7 +23,7 @@ interface PokemonCardProps {
 /**
  * Grid card of a Pokemon: the whole card is one link to its detail page, 44 px tall at the very least.
  *
- * The accessible name comes from the visible name plus hidden text, "Bulbizarre, numero 1",
+ * The accessible name comes from the visible name plus hidden text, "Bulbasaur, number 1",
  * followed by "in the team", "caught" or "seen" when relevant, so it always contains the visible
  * name and every visual state has a text equivalent. Collection state is a chip with an icon
  * (check for caught, eye for seen) that shows its word once the card is wide enough. Team
@@ -44,7 +47,10 @@ export function PokemonCard({
     href,
     className,
 }: PokemonCardProps) {
-    const { id, name, types } = pokemon;
+    const { id, types } = pokemon;
+    const i18n = useI18n();
+    const name = i18n.name(pokemon);
+
     return (
         <Link
             href={href ?? `/pokemon/${id}/`}
@@ -72,7 +78,7 @@ export function PokemonCard({
                                 <Eye className="size-4 text-muted-foreground" />
                             )}
                             <span className="hidden @min-[10rem]:inline">
-                                {status === "caught" ? "Capturé" : "Vu"}
+                                {i18n.t(status === "caught" ? "card.caught" : "card.seen")}
                             </span>
                         </span>
                     ) : null}
@@ -102,10 +108,10 @@ export function PokemonCard({
                 <span className="min-w-0 [overflow-wrap:break-word]">
                     {name}
                     <span className="sr-only">
-                        , numéro {id}
-                        {inTeam ? ", dans l’équipe" : null}
-                        {status === "caught" ? ", capturé" : null}
-                        {status === "seen" ? ", vu" : null}
+                        , {i18n.t("common.number", { id })}
+                        {inTeam ? i18n.t("card.inTeam") : null}
+                        {status === "caught" ? i18n.t("card.isCaught") : null}
+                        {status === "seen" ? i18n.t("card.isSeen") : null}
                     </span>
                 </span>
             </span>

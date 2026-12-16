@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { account } from "@/hooks/useAccount";
+import { useI18n } from "@/hooks/useI18n";
 import { checkCredentials, PASSWORD_MAX, PASSWORD_MIN } from "@/lib/account";
+import { errorKey } from "@/lib/errors";
+import type { Message, MessageKey } from "@/lib/i18n";
 
 interface AccountFormProps {
     mode: "login" | "register";
@@ -32,6 +35,7 @@ interface FieldProps {
  */
 function Field({ name, label, autoComplete, hint, error }: FieldProps) {
     const id = useId();
+    const i18n = useI18n();
     const described = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].join(" ").trim();
 
     return (
@@ -56,7 +60,7 @@ function Field({ name, label, autoComplete, hint, error }: FieldProps) {
             ) : null}
             {error ? (
                 <p id={`${id}-error`} className="text-sm font-semibold text-destructive-text">
-                    Erreur : {error}
+                    {i18n.t("account.error", { message: error })}
                 </p>
             ) : null}
         </div>
@@ -74,7 +78,8 @@ function Field({ name, label, autoComplete, hint, error }: FieldProps) {
 export function AccountForm({ mode }: AccountFormProps) {
     const formRef = useRef<HTMLFormElement>(null);
     const [errors, setErrors] = useState<ReturnType<typeof checkCredentials>>({});
-    const [message, setMessage] = useState("");
+    const [message, setMessage] = useState<MessageKey | null>(null);
+    const i18n = useI18n();
     const [sending, setSending] = useState(false);
     const register = mode === "register";
 
@@ -93,7 +98,7 @@ export function AccountForm({ mode }: AccountFormProps) {
         const first = Object.keys(wrong)[0];
 
         setErrors(wrong);
-        setMessage("");
+        setMessage(null);
 
         if (first) {
             formRef.current?.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
@@ -107,37 +112,36 @@ export function AccountForm({ mode }: AccountFormProps) {
 
         setSending(false);
 
-        if (!answer.ok) setMessage(answer.message);
+        if (!answer.ok) setMessage(errorKey(answer.code, mode));
     };
 
     const Icon = sending ? LoaderCircle : register ? UserPlus : LogIn;
+    const idle = register ? "account.createMine" : "account.login";
+    const limits = { min: PASSWORD_MIN, max: PASSWORD_MAX };
+    const written = (error?: Message) => error && i18n.t(error.key, error.values);
 
     return (
         <form ref={formRef} noValidate onSubmit={submit} className="grid gap-4">
             <Field
                 name="username"
-                label="Nom d’utilisateur"
+                label={i18n.t("account.username")}
                 autoComplete="username"
-                hint={
-                    register
-                        ? "De 3 à 20 caractères : lettres sans accent, chiffres, « _ » et « - »."
-                        : undefined
-                }
-                error={errors.username}
+                hint={register ? i18n.t("account.usernameRule") : undefined}
+                error={written(errors.username)}
             />
             <Field
                 name="password"
-                label="Mot de passe"
+                label={i18n.t("account.password")}
                 autoComplete={register ? "new-password" : "current-password"}
-                hint={register ? `De ${PASSWORD_MIN} à ${PASSWORD_MAX} caractères.` : undefined}
-                error={errors.password}
+                hint={register ? i18n.t("account.passwordRule", limits) : undefined}
+                error={written(errors.password)}
             />
             {register ? (
                 <Field
                     name="confirmation"
-                    label="Confirmer le mot de passe"
+                    label={i18n.t("account.confirmation")}
                     autoComplete="new-password"
-                    error={errors.confirmation}
+                    error={written(errors.confirmation)}
                 />
             ) : null}
             <p
@@ -147,7 +151,7 @@ export function AccountForm({ mode }: AccountFormProps) {
                 {message ? (
                     <>
                         <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-                        <span>{message}</span>
+                        <span>{i18n.t(message)}</span>
                     </>
                 ) : null}
             </p>
@@ -161,7 +165,7 @@ export function AccountForm({ mode }: AccountFormProps) {
                     aria-hidden="true"
                     className={sending ? "motion-safe:animate-spin" : undefined}
                 />
-                {sending ? "Envoi en cours" : register ? "Créer mon compte" : "Se connecter"}
+                {i18n.t(sending ? "account.sending" : idle)}
             </Button>
         </form>
     );

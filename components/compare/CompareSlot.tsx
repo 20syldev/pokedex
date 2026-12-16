@@ -1,3 +1,5 @@
+"use client";
+
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
@@ -6,6 +8,7 @@ import { SeriesMarker } from "@/components/compare/SeriesMarker";
 import { PokemonImage } from "@/components/PokemonImage";
 import { TypeBadge } from "@/components/TypeBadge";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/hooks/useI18n";
 import { formatHeight, formatMultiplier, formatNumber, formatWeight } from "@/lib/format";
 import { weaknesses } from "@/lib/typechart";
 import type { Pokemon } from "@/types/pokemon";
@@ -22,7 +25,7 @@ interface CompareSlotProps {
  * One of the three comparison slots: a card with the Pokemon and its summary, or an invitation to pick one.
  *
  * A filled card shows the artwork, name (a link to the detail page), types, height, weight and the
- * types it is weak to with their multiplier as text ("Eau x2"). Change and Remove are 44 px
+ * types it is weak to with their multiplier as text ("Water x2"). Change and Remove are 44 px
  * buttons whose accessible names contain the visible word and the slot. An empty slot is one big
  * button, so the whole area is a target.
  *
@@ -39,6 +42,7 @@ export function CompareSlot({
     onPick,
     onClear,
 }: CompareSlotProps) {
+    const i18n = useI18n();
     const letter = SERIES[slot].letter;
 
     if (!pokemon) {
@@ -53,9 +57,13 @@ export function CompareSlot({
                     <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary-text transition-[background-color,scale,rotate] group-hover:bg-card group-hover:turn group-hover:zoom-art group-focus-visible:turn">
                         <Plus className="size-6" aria-hidden="true" />
                     </span>
-                    <span className="text-base font-semibold">Choisir le Pokémon {letter}</span>
+                    <span className="text-base font-semibold">
+                        {i18n.t("compare.pick", { letter })}
+                    </span>
                     {optional ? (
-                        <span className="text-sm text-muted-foreground">Facultatif</span>
+                        <span className="text-sm text-muted-foreground">
+                            {i18n.t("compare.optional")}
+                        </span>
                     ) : null}
                 </button>
             </li>
@@ -76,7 +84,7 @@ export function CompareSlot({
         >
             <div className="flex items-center gap-2 text-sm font-bold">
                 <SeriesMarker slot={slot} />
-                Pokémon {letter}
+                {i18n.t("compare.slot", { letter })}
             </div>
             <div className="flex flex-wrap items-center gap-3">
                 <PokemonImage
@@ -92,7 +100,9 @@ export function CompareSlot({
                             className="inline-flex min-h-11 items-center active:opacity-70"
                         >
                             <span className="link-fill">{pokemon.name}</span>
-                            <span className="sr-only">, numéro {pokemon.id}</span>
+                            <span className="sr-only">
+                                , {i18n.t("common.number", { id: pokemon.id })}
+                            </span>
                         </Link>
                     </h3>
                     <p className="text-xs font-semibold text-muted-foreground tabular-nums">
@@ -107,27 +117,35 @@ export function CompareSlot({
             </div>
             <dl className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                    <dt className="text-xs font-semibold text-muted-foreground">Taille</dt>
-                    <dd className="font-bold">{formatHeight(pokemon.height)}</dd>
+                    <dt className="text-xs font-semibold text-muted-foreground">
+                        {i18n.t("detail.height")}
+                    </dt>
+                    <dd className="font-bold">{formatHeight(pokemon.height, i18n.lang)}</dd>
                 </div>
                 <div>
-                    <dt className="text-xs font-semibold text-muted-foreground">Poids</dt>
-                    <dd className="font-bold">{formatWeight(pokemon.weight)}</dd>
+                    <dt className="text-xs font-semibold text-muted-foreground">
+                        {i18n.t("detail.weight")}
+                    </dt>
+                    <dd className="font-bold">{formatWeight(pokemon.weight, i18n.lang)}</dd>
                 </div>
             </dl>
             <div className="grid gap-1.5">
-                <p className="text-xs font-semibold text-muted-foreground">Faiblesses</p>
+                <p className="text-xs font-semibold text-muted-foreground">
+                    {i18n.t("compare.weaknesses")}
+                </p>
                 {weak.length > 0 ? (
                     <ul className="flex flex-wrap gap-x-3 gap-y-1.5">
                         {weak.map(({ type, value }) => (
                             <li key={type} className="inline-flex items-center gap-1">
                                 <TypeBadge type={type} />
-                                <span className="text-sm font-bold">{formatMultiplier(value)}</span>
+                                <span className="text-sm font-bold">
+                                    {formatMultiplier(value, i18n.lang)}
+                                </span>
                             </li>
                         ))}
                     </ul>
                 ) : (
-                    <p className="text-sm font-semibold">Aucune faiblesse</p>
+                    <p className="text-sm font-semibold">{i18n.t("compare.noWeakness")}</p>
                 )}
             </div>
             <div className="grid grid-cols-2 gap-2 max-[18rem]:grid-cols-1">
@@ -136,18 +154,18 @@ export function CompareSlot({
                     type="button"
                     variant="outline"
                     onClick={onPick}
-                    aria-label={`Changer le Pokémon ${letter}, actuellement ${pokemon.name}`}
+                    aria-label={i18n.t("compare.changeLabel", { letter, name: pokemon.name })}
                 >
-                    Changer
+                    {i18n.t("compare.change")}
                 </Button>
                 <Button
                     type="button"
                     variant="ghost"
                     onClick={onClear}
-                    aria-label={`Retirer le Pokémon ${letter}, ${pokemon.name}`}
+                    aria-label={i18n.t("compare.removeLabel", { letter, name: pokemon.name })}
                     className="border-2 border-input bg-card"
                 >
-                    Retirer
+                    {i18n.t("compare.remove")}
                 </Button>
             </div>
         </li>

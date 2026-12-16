@@ -12,9 +12,9 @@ interface ActionBarProps {
  * Primary actions of a page, docked in the thumb zone above the tab bar on phones and tablets.
  *
  * Below 1024 px it is fixed above the tab bar and clears the home indicator, from 1024 px it falls
- * back into the flow of the page. The footer grows below 1024 px while a fixed bar is on the page
- * (data-bar="fixed", see pb-dock-bar), and the global scroll padding keeps focused elements clear
- * of it (WCAG 2.4.11).
+ * back into the flow of the page. The shell gets more room below 1024 px while a fixed bar is
+ * shown (data-bar="fixed", see pb-dock-bar), and the global scroll padding keeps focused elements
+ * clear of it (WCAG 2.4.11).
  *
  * @param label - Accessible name of the region, for example "Actions de l'equipe"
  * @param children - Buttons, usually one primary action and one secondary

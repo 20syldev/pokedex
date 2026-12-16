@@ -1,5 +1,8 @@
+"use client";
+
 import { ExternalLink } from "lucide-react";
 
+import { useI18n } from "@/hooks/useI18n";
 import { AUTHOR } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +18,7 @@ interface SignatureProps {
  * @param className - Extra classes, for example to restyle the link on the red shell
  */
 export function Signature({ className }: SignatureProps) {
+    const i18n = useI18n();
     return (
         <a
             href={AUTHOR.url}
@@ -26,16 +30,13 @@ export function Signature({ className }: SignatureProps) {
             )}
         >
             <span className="link-fill min-w-0">
-                Conçu par{" "}
+                {i18n.t("author.signature")}{" "}
                 <strong className="font-bold underline underline-offset-4 group-hover:no-underline group-focus-visible:no-underline">
                     {AUTHOR.name}
                 </strong>
             </span>
-            <span className="sr-only">(nouvel onglet)</span>
-            <ExternalLink
-                className="size-3.5 transition-[translate] group-hover:nudge-away"
-                aria-hidden="true"
-            />
+            <span className="sr-only">{i18n.t("common.newTab")}</span>
+            <ExternalLink className="size-3.5" aria-hidden="true" />
         </a>
     );
 }

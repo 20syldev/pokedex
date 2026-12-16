@@ -1,7 +1,11 @@
+"use client";
+
 import { CircleCheck, CircleX } from "lucide-react";
 
+import { Phrase } from "@/components/Phrase";
 import { PokemonImage } from "@/components/PokemonImage";
 import { TypeIcon } from "@/components/TypeIcon";
+import { useI18n } from "@/hooks/useI18n";
 import type { GameQuestion } from "@/lib/quizQuestions";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +40,7 @@ export function QuizChoices({
     labelledBy,
     onPick,
 }: QuizChoicesProps) {
+    const i18n = useI18n();
     const { kind, choices, answerId } = question;
     const cards = kind === "heaviest" || kind === "tallest" || kind === "strongest";
 
@@ -58,7 +63,7 @@ export function QuizChoices({
                                 aria-hidden="true"
                                 className="size-6 shrink-0 text-success"
                             />
-                            <span className="sr-only">Bonne réponse</span>
+                            <span className="sr-only">{i18n.t("quiz.right")}</span>
                         </>
                     ) : revealed && isPicked ? (
                         <>
@@ -66,7 +71,7 @@ export function QuizChoices({
                                 aria-hidden="true"
                                 className="size-6 shrink-0 text-destructive-text"
                             />
-                            <span className="sr-only">Votre réponse</span>
+                            <span className="sr-only">{i18n.t("quiz.yours")}</span>
                         </>
                     ) : null;
 
@@ -111,7 +116,7 @@ export function QuizChoices({
                         ) : null}
                         {choice.type ? <TypeIcon type={choice.type} className="size-6" /> : null}
                         <span className={cn("min-w-0 wrap-break-word", !cards && "grow")}>
-                            {choice.label}
+                            <Phrase>{choice.label}</Phrase>
                         </span>
                         {choice.detail ? (
                             <span

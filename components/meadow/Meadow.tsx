@@ -9,10 +9,12 @@ import { Minimap } from "@/components/meadow/Minimap";
 import { Spot } from "@/components/meadow/Spot";
 import { Button } from "@/components/ui/button";
 import { useCamera } from "@/hooks/useCamera";
+import { useI18n } from "@/hooks/useI18n";
 import { useMeadow } from "@/hooks/useMeadow";
 import { useSettings } from "@/hooks/useSettings";
 import { isInView, isUnder, nearestTo, type View } from "@/lib/camera";
 import { formatCount } from "@/lib/format";
+import type { Sentence, Translator } from "@/lib/i18n";
 import {
     CHAIN_BONUS,
     CHAIN_LENGTH,
@@ -25,7 +27,7 @@ import {
     MEADOW_DAY_LIMIT,
     type MeadowSpot,
 } from "@/lib/meadow";
-import { HOME_SPOTS, OPENING, SPOTS, WORLD } from "@/lib/meadowMap";
+import { HOME_SPOTS, OPENING, PLACES, SPOTS, WORLD } from "@/lib/meadowMap";
 
 interface MeadowProps {
     dwellers: Dwellers;
@@ -44,6 +46,9 @@ const ARROWS: Record<string, readonly [number, number]> = {
 
 // A spot this far from the edges of the view is fully visible with its focus ring
 const MARGIN = 44;
+
+// A spot farther than this out of the view stops rustling, unseen
+const NEAR = 240;
 
 // Half the side of a spot button
 const SPOT_HALF = 36;
@@ -67,23 +72,24 @@ function middleOf(view: View) {
  * Pointer and touch drag the map and press the spots. With the keyboard the arrows move the view,
  * N or the button goes to the next rustle and Enter searches the focused spot, after which focus
  * passes to another spot in view or back to the map. A held key does not repeat. Every find is
- * announced with the coins and the total of the day. The grass can be frozen, and stays still when
- * motion is reduced.
+ * announced with the coins and the total of the day. A plate names the part of the map in view. The
+ * whole map can be frozen, and stays still when motion is reduced.
  *
  * @param dwellers - Pokemon that can peek out, by habitat, built on the server
  */
 export function Meadow({ dwellers }: MeadowProps) {
     const meadow = useMeadow(SPOTS.length, HOME_SPOTS);
     const { prefersReducedMotion } = useSettings();
+    const i18n = useI18n();
     const camera = useCamera(WORLD, OPENING, prefersReducedMotion);
     const [pops, setPops] = useState<Pop[]>([]);
-    const [announcement, setAnnouncement] = useState("");
+    const [announcement, setAnnouncement] = useState<Sentence | null>(null);
     const [chain, setChain] = useState(0);
     const [still, setStill] = useState(false);
     const popKey = useRef(0);
     const timers = useRef(new Set<number>());
 
-    const { view, showAt, panBy, size, viewportRef } = camera;
+    const { view, showAt, panBy, viewportRef, markRef } = camera;
     const capped = meadow.ready && meadow.earned >= MEADOW_DAY_LIMIT;
 
     const rustling = useMemo(
@@ -133,7 +139,7 @@ export function Meadow({ dwellers }: MeadowProps) {
         const target = nearestTo(outside, middleOf(view)) ?? nearestTo(others, middleOf(view));
 
         if (!target) {
-            setAnnouncement("Rien ne bruisse pour l’instant, patientez un instant.");
+            setAnnouncement(() => (current: Translator) => current.t("meadow.quiet"));
 
             return;
         }
@@ -167,7 +173,9 @@ export function Meadow({ dwellers }: MeadowProps) {
 
         const key = ++popKey.current;
 
-        setAnnouncement(findAnnouncement(find, spot.dweller));
+        setAnnouncement(
+            () => (current: Translator) => findAnnouncement(find, spot.dweller, current),
+        );
         setChain(find.chain.count);
         setPops((current) => [
             ...current,
@@ -227,19 +235,22 @@ export function Meadow({ dwellers }: MeadowProps) {
     }, []);
 
     const step = chain % CHAIN_LENGTH;
+    const place = view ? nearestTo(PLACES, middleOf(view)) : undefined;
 
     return (
         <div className="game-surface grid gap-3">
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-                {announcement}
+                {announcement?.(i18n)}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
                 <div className="grid min-w-0 grow basis-40 gap-1 sm:max-w-72">
                     <p className="text-sm font-semibold">
-                        Récolte du jour :{" "}
+                        {i18n.t("meadow.harvest")}{" "}
                         <span className="tabular-nums">
-                            {meadow.ready ? formatCount(meadow.earned) : "-"} sur{" "}
-                            {formatCount(MEADOW_DAY_LIMIT)}
+                            {i18n.t("meadow.harvestValue", {
+                                earned: meadow.ready ? formatCount(meadow.earned, i18n.lang) : "-",
+                                limit: MEADOW_DAY_LIMIT,
+                            })}
                         </span>
                     </p>
                     <span
@@ -265,7 +276,7 @@ export function Meadow({ dwellers }: MeadowProps) {
                             data-panel
                             className="pointer-events-none absolute top-2 left-2 flex max-w-[calc(100%-7.5rem)] max-[18rem]:max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border-2 bg-card px-3 py-1 text-sm font-semibold tabular-nums shadow-card"
                         >
-                            Série : {chain}
+                            {i18n.t("meadow.chain", { chain })}
                             <span aria-hidden="true" className="flex gap-1">
                                 {Array.from({ length: CHAIN_LENGTH }, (_, index) => (
                                     <span
@@ -280,7 +291,22 @@ export function Meadow({ dwellers }: MeadowProps) {
                                 ))}
                             </span>
                         </p>
-                        {view ? <Minimap spots={rustling} view={size()} onJump={showAt} /> : null}
+                        {view ? (
+                            <>
+                                <Minimap
+                                    spots={rustling}
+                                    view={view}
+                                    markRef={markRef}
+                                    onJump={showAt}
+                                />
+                                <p
+                                    data-panel
+                                    className="pointer-events-none absolute bottom-2 left-2 max-w-[calc(100%-1rem)] max-[18rem]:hidden rounded-xl border-2 bg-card px-3 py-0.5 font-heading text-sm font-bold shadow-card"
+                                >
+                                    {place ? i18n.t(`meadow.places.${place.id}`) : null}
+                                </p>
+                            </>
+                        ) : null}
                     </>
                 }
             >
@@ -291,6 +317,7 @@ export function Meadow({ dwellers }: MeadowProps) {
                         kind={spot.kind}
                         dweller={spot.dweller}
                         reachable={view !== null && isInView(spot, view, MARGIN)}
+                        resting={view !== null && !isInView(spot, view, -NEAR)}
                         onSearch={search}
                         onShow={show}
                     />
@@ -304,7 +331,7 @@ export function Meadow({ dwellers }: MeadowProps) {
                     className="grow sm:grow-0"
                 >
                     <Compass aria-hidden="true" />
-                    Bruissement suivant
+                    {i18n.t("meadow.next")}
                 </Button>
                 {prefersReducedMotion ? null : (
                     <Button
@@ -315,7 +342,7 @@ export function Meadow({ dwellers }: MeadowProps) {
                     >
                         {still ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
                         <span className="max-sm:sr-only">
-                            {still ? "Animer les herbes" : "Figer les herbes"}
+                            {i18n.t(still ? "meadow.animate" : "meadow.freeze")}
                         </span>
                     </Button>
                 )}
@@ -326,16 +353,17 @@ export function Meadow({ dwellers }: MeadowProps) {
                         aria-hidden="true"
                         className="mt-0.5 size-5 shrink-0 text-success"
                     />
-                    <span>
-                        Vous avez ramassé les {formatCount(MEADOW_DAY_LIMIT)} pièces du jour. Les
-                        herbes bruissent toujours, sans pièces, jusqu’à demain.
-                    </span>
+                    <span>{i18n.t("meadow.capped", { limit: MEADOW_DAY_LIMIT })}</span>
                 </p>
             ) : null}
             <p className="mx-auto max-w-prose px-1 text-center text-sm text-muted-foreground">
-                Glissez la carte et touchez ce qui bruisse. Herbe : {LOOT_COINS.plain} pièce,
-                Pokémon caché : {LOOT_COINS.peek}, reflets dorés : {LOOT_COINS.rare}. Toutes les{" "}
-                {CHAIN_LENGTH} fouilles rapprochées : {CHAIN_BONUS} de plus.
+                {i18n.t("meadow.rules", {
+                    plain: LOOT_COINS.plain,
+                    peek: LOOT_COINS.peek,
+                    rare: LOOT_COINS.rare,
+                    length: CHAIN_LENGTH,
+                    bonus: CHAIN_BONUS,
+                })}
             </p>
         </div>
     );

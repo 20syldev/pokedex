@@ -11,6 +11,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useI18n } from "@/hooks/useI18n";
 import { cn } from "@/lib/utils";
 
 interface ThemeToggleProps {
@@ -26,6 +27,7 @@ interface ThemeToggleProps {
  * @param className - Extra classes for the trigger, used to restyle it on the red shell
  */
 export function ThemeToggle({ className }: ThemeToggleProps) {
+    const i18n = useI18n();
     const { theme, setTheme } = useTheme();
 
     return (
@@ -34,7 +36,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
                 <Button
                     variant="outline"
                     size="icon-lg"
-                    aria-label="Choisir le thème"
+                    aria-label={i18n.t("theme.choose")}
                     className={cn("group shrink-0", className)}
                 >
                     <Sun
@@ -51,15 +53,15 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
                 <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
                     <DropdownMenuRadioItem value="light">
                         <Sun aria-hidden="true" />
-                        Clair
+                        {i18n.t("theme.light")}
                     </DropdownMenuRadioItem>
                     <DropdownMenuRadioItem value="dark">
                         <Moon aria-hidden="true" />
-                        Sombre
+                        {i18n.t("theme.dark")}
                     </DropdownMenuRadioItem>
                     <DropdownMenuRadioItem value="system">
                         <Monitor aria-hidden="true" />
-                        Système
+                        {i18n.t("theme.system")}
                     </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
             </DropdownMenuContent>

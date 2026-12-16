@@ -12,7 +12,8 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { formatCount, formatNumber, typeName } from "@/lib/format";
+import { useI18n } from "@/hooks/useI18n";
+import { formatNumber, typeName } from "@/lib/format";
 import { getAll, search } from "@/lib/pokemon";
 
 interface PokemonPickerProps {
@@ -35,7 +36,7 @@ const MAX_RESULTS = 30;
  * a real list of real buttons that screen readers and keyboards handle natively. The number of
  * results is announced politely, and Enter takes a single one. Pokemon already compared are left
  * out. The search runs on the
- * French name or the number, ignoring accents and case.
+ * name in the language on screen or the number, ignoring accents and case.
  *
  * @param open - Whether the dialog is shown
  * @param title - Dialog title, for example "Choisir le Pokemon A"
@@ -53,11 +54,15 @@ export function PokemonPicker({
     onCloseFocus,
 }: PokemonPickerProps) {
     const [query, setQuery] = useState("");
+    const i18n = useI18n();
     const searchId = useId();
 
     const matches = useMemo(
-        () => search(getAll(), query).filter((pokemon) => !excluded.includes(pokemon.id)),
-        [query, excluded],
+        () =>
+            search(i18n.localize(getAll()), query).filter(
+                (pokemon) => !excluded.includes(pokemon.id),
+            ),
+        [query, excluded, i18n],
     );
     const shown = matches.slice(0, MAX_RESULTS);
 
@@ -73,12 +78,15 @@ export function PokemonPicker({
         onOpenChange(false);
     };
 
-    const summary =
-        matches.length === 0
-            ? "Aucun Pokémon trouvé."
-            : `${formatCount(matches.length)} résultat${matches.length > 1 ? "s" : ""}${
-                  matches.length > shown.length ? `, ${shown.length} affichés` : ""
-              }.`;
+    let summary = i18n.t("compare.pickerNone");
+
+    if (matches.length > shown.length) {
+        const values = { count: matches.length, shown: shown.length };
+
+        summary = i18n.t("compare.foundShown", values);
+    } else if (matches.length > 0) {
+        summary = i18n.t("compare.found", { count: matches.length });
+    }
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -91,9 +99,7 @@ export function PokemonPicker({
             >
                 <DialogHeader>
                     <DialogTitle className="text-xl">{title}</DialogTitle>
-                    <DialogDescription>
-                        Recherchez par nom ou par numéro du Pokédex.
-                    </DialogDescription>
+                    <DialogDescription>{i18n.t("compare.pickerHelp")}</DialogDescription>
                 </DialogHeader>
                 <form
                     className="grid gap-1.5"
@@ -104,13 +110,13 @@ export function PokemonPicker({
                     }}
                 >
                     <label htmlFor={searchId} className="text-sm font-semibold">
-                        Nom ou numéro
+                        {i18n.t("common.name")}
                     </label>
                     <SearchField
                         id={searchId}
                         value={query}
                         onChange={setQuery}
-                        placeholder="Pikachu, 25…"
+                        placeholder={i18n.t("compare.pickerPlaceholder")}
                     />
                 </form>
                 <p role="status" className="text-sm text-muted-foreground">
@@ -137,10 +143,12 @@ export function PokemonPicker({
                                         <span>{formatNumber(pokemon.id)},</span>
                                         {pokemon.types.map((type, index) => (
                                             <Fragment key={type}>
-                                                {index > 0 ? <span>et</span> : null}
+                                                {index > 0 ? (
+                                                    <span>{i18n.t("compare.typeAnd")}</span>
+                                                ) : null}
                                                 <span className="inline-flex items-center gap-1">
                                                     <TypeIcon type={type} />
-                                                    {typeName(type)}
+                                                    {typeName(type, i18n)}
                                                 </span>
                                             </Fragment>
                                         ))}

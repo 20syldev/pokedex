@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { downloadDataUrl, renderCardImage } from "@/components/team/image";
 import { TeamCard } from "@/components/team/TeamCard";
+import { useI18n } from "@/hooks/useI18n";
 import type { TeamMember } from "@/lib/coverage";
 
 interface TeamImageExportProps {
@@ -25,6 +26,7 @@ interface TeamImageExportProps {
  */
 export function TeamImageExport({ members, onDone, onError }: TeamImageExportProps) {
     const cardRef = useRef<HTMLDivElement>(null);
+    const i18n = useI18n();
 
     useEffect(() => {
         let cancelled = false;
@@ -37,7 +39,7 @@ export function TeamImageExport({ members, onDone, onError }: TeamImageExportPro
 
                 if (cancelled) return;
 
-                downloadDataUrl(dataUrl, "equipe-pokedex.png");
+                downloadDataUrl(dataUrl, i18n.t("team.imageFile"));
                 onDone();
             } catch {
                 if (!cancelled) onError();
@@ -49,7 +51,7 @@ export function TeamImageExport({ members, onDone, onError }: TeamImageExportPro
         return () => {
             cancelled = true;
         };
-    }, [onDone, onError]);
+    }, [onDone, onError, i18n]);
 
     return (
         <div aria-hidden="true" inert className="pointer-events-none fixed top-0 -left-[300vw]">

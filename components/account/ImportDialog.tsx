@@ -15,9 +15,10 @@ import {
 } from "@/components/ui/dialog";
 import { account, useAccount } from "@/hooks/useAccount";
 import { useGuestGame } from "@/hooks/useGuestGame";
+import { useI18n } from "@/hooks/useI18n";
 import { IMPORT_EVENT } from "@/lib/account";
-import { formatCount } from "@/lib/format";
-import { plural } from "@/lib/progress";
+import { errorKey } from "@/lib/errors";
+import type { MessageKey } from "@/lib/i18n";
 
 /**
  * Offers to copy the game of this browser to a new account.
@@ -32,14 +33,15 @@ export function ImportDialog() {
     const game = useGuestGame();
     const [asked, setAsked] = useState(false);
     const [sending, setSending] = useState(false);
-    const [error, setError] = useState("");
+    const [error, setError] = useState<MessageKey | null>(null);
+    const i18n = useI18n();
 
     const fresh = outbox.queued.quiz + outbox.queued.explore === 0 && outbox.challenge === null;
     const open = game !== null && fresh && (asked || !local.declinedImport);
 
     const later = () => {
         setAsked(false);
-        setError("");
+        setError(null);
         account.keep({ declinedImport: true });
     };
 
@@ -47,7 +49,7 @@ export function ImportDialog() {
         if (!game || sending) return;
 
         setSending(true);
-        setError("");
+        setError(null);
 
         const answer = await account.importGame(game.fields);
 
@@ -55,9 +57,9 @@ export function ImportDialog() {
 
         if (answer.ok) {
             setAsked(false);
-            toast.success("La partie de ce navigateur a été copiée sur votre compte.");
+            toast.success(i18n.t("import.done"));
         } else {
-            setError(answer.message);
+            setError(errorKey(answer.code));
         }
     };
 
@@ -80,20 +82,19 @@ export function ImportDialog() {
             >
                 <DialogHeader className="text-left">
                     <DialogTitle className="pr-10 leading-tight max-[18rem]:text-base">
-                        Importer votre partie ?
+                        {i18n.t("import.title")}
                     </DialogTitle>
                     <DialogDescription>
-                        Ce navigateur garde une partie jouée sans compte :{" "}
-                        {formatCount(game?.caught ?? 0)} {plural(game?.caught ?? 0, "capturé")},{" "}
-                        {formatCount(game?.seen ?? 0)} {plural(game?.seen ?? 0, "vu")} et{" "}
-                        {formatCount(game?.coins ?? 0)} {plural(game?.coins ?? 0, "pièce")}. Vous
-                        pouvez la copier sur le compte {username}.
+                        {i18n.t("import.text", {
+                            caught: i18n.t("counts.caught", { count: game?.caught ?? 0 }),
+                            seen: i18n.t("counts.seen", { count: game?.seen ?? 0 }),
+                            coins: i18n.t("counts.coins", { count: game?.coins ?? 0 }),
+                            name: username,
+                        })}
                     </DialogDescription>
                 </DialogHeader>
                 <p className="text-sm text-muted-foreground">
-                    L’import n’est possible qu’une fois, tant que ce compte n’a pas encore de
-                    partie. Les pièces sont limitées à {formatCount(1000)}. La partie de ce
-                    navigateur reste telle quelle.
+                    {i18n.t("import.rules", { max: 1000 })}
                 </p>
                 <p
                     role="alert"
@@ -102,13 +103,13 @@ export function ImportDialog() {
                     {error ? (
                         <span className="flex items-start gap-2">
                             <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-                            {error}
+                            {i18n.t(error)}
                         </span>
                     ) : null}
                 </p>
                 <DialogFooter>
                     <Button variant="outline" className="max-[18rem]:px-1" onClick={later}>
-                        Plus tard
+                        {i18n.t("import.later")}
                     </Button>
                     <Button
                         aria-disabled={sending}
@@ -120,7 +121,7 @@ export function ImportDialog() {
                         ) : (
                             <Upload aria-hidden="true" />
                         )}
-                        Importer
+                        {i18n.t("import.confirm")}
                     </Button>
                 </DialogFooter>
             </DialogContent>

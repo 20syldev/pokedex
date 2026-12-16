@@ -9,9 +9,11 @@ import { PokemonPicker } from "@/components/compare/PokemonPicker";
 import { SERIES, SLOT_KEYS } from "@/components/compare/series";
 import { StatsRadar } from "@/components/compare/StatsRadar";
 import { StatsTable } from "@/components/compare/StatsTable";
+import { DocumentTitle } from "@/components/DocumentTitle";
 import { PageShell } from "@/components/PageShell";
 import { ActionBar } from "@/components/team/ActionBar";
 import { ShareButton } from "@/components/team/ShareButton";
+import { useI18n } from "@/hooks/useI18n";
 import { compareVerdict } from "@/lib/compare";
 import { getById } from "@/lib/pokemon";
 import { buildShareUrl, parseId } from "@/lib/share";
@@ -29,6 +31,7 @@ export function CompareView() {
     const searchParams = useSearchParams();
     const pathname = usePathname();
     const router = useRouter();
+    const i18n = useI18n();
     const [pickerSlot, setPickerSlot] = useState<number | null>(null);
     const pendingFocus = useRef<string | null>(null);
     const rawA = searchParams.get("a");
@@ -37,8 +40,13 @@ export function CompareView() {
 
     const chosen = useMemo(() => [rawA, rawB, rawC].map((raw) => parseId(raw)), [rawA, rawB, rawC]);
     const pokemon = useMemo(
-        () => chosen.map((id) => (id === undefined ? undefined : getById(id))),
-        [chosen],
+        () =>
+            chosen.map((id) => {
+                const found = id === undefined ? undefined : getById(id);
+
+                return found ? i18n.pokemon(found) : undefined;
+            }),
+        [chosen, i18n],
     );
     const entries = useMemo(
         () => pokemon.filter((item): item is Pokemon => item !== undefined),
@@ -86,13 +94,14 @@ export function CompareView() {
 
     return (
         <PageShell
-            title="Comparer"
-            subtitle="Jusqu’à trois Pokémon côte à côte"
+            title={i18n.t("pages.compare.title")}
+            subtitle={i18n.t("compare.subtitle")}
             className={ready ? "max-lg:pb-28 max-lg:**:scroll-mb-24" : undefined}
         >
+            <DocumentTitle id="pages.compare.title" />
             <section aria-labelledby="compare-slots-title" className="grid gap-3">
                 <h2 id="compare-slots-title" className="px-1 text-xl font-bold">
-                    Pokémon à comparer
+                    {i18n.t("compare.slots")}
                 </h2>
                 <ul className="grid gap-3 lg:grid-cols-3">
                     {SERIES.map((series, slot) => (
@@ -112,7 +121,7 @@ export function CompareView() {
             </section>
             <PokemonPicker
                 open={pickerSlot !== null}
-                title={`Choisir le Pokémon ${SERIES[pickerSlot ?? 0].letter}`}
+                title={i18n.t("compare.pick", { letter: SERIES[pickerSlot ?? 0].letter })}
                 excluded={taken}
                 onOpenChange={(open) => {
                     if (!open) setPickerSlot(null);
@@ -136,10 +145,10 @@ export function CompareView() {
             />
             {ready ? (
                 <>
-                    <ActionBar label="Actions de la comparaison">
+                    <ActionBar label={i18n.t("compare.actions")}>
                         <ShareButton
-                            title="Comparaison de Pokémon"
-                            text={compareVerdict(entries)}
+                            title={i18n.t("compare.shareTitle")}
+                            text={compareVerdict(entries, i18n)}
                             getUrl={getUrl}
                         />
                     </ActionBar>
@@ -148,16 +157,16 @@ export function CompareView() {
                         className="grid gap-2 rounded-2xl border bg-card p-4 shadow-card"
                     >
                         <h2 id="compare-verdict-title" className="text-xl font-bold">
-                            Verdict
+                            {i18n.t("compare.verdict")}
                         </h2>
-                        <p className="text-base font-medium">{compareVerdict(entries)}</p>
+                        <p className="text-base font-medium">{compareVerdict(entries, i18n)}</p>
                     </section>
                     <section
                         aria-labelledby="compare-stats-title"
                         className="grid gap-4 rounded-2xl border bg-card p-4 shadow-card lg:grid-cols-2 lg:items-start"
                     >
                         <h2 id="compare-stats-title" className="text-xl font-bold lg:col-span-2">
-                            Statistiques
+                            {i18n.t("compare.stats")}
                         </h2>
                         <StatsRadar entries={entries} slots={slots} />
                         <StatsTable entries={entries} slots={slots} />
@@ -177,11 +186,10 @@ export function CompareView() {
                             id="compare-hint-title"
                             className="text-lg font-bold max-[14rem]:text-sm"
                         >
-                            Choisissez deux Pokémon
+                            {i18n.t("compare.hintTitle")}
                         </h2>
                         <p className="text-sm text-muted-foreground">
-                            Le radar, le tableau des statistiques et le verdict apparaissent dès que
-                            deux Pokémon sont choisis. Le lien de la page garde votre comparaison.
+                            {i18n.t("compare.hintText")}
                         </p>
                     </div>
                 </section>

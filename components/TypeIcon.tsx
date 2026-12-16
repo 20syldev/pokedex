@@ -6,6 +6,7 @@ import {
     Eye,
     Feather,
     Flame,
+    Flower,
     Gem,
     Ghost,
     HandFist,
@@ -16,7 +17,6 @@ import {
     Shield,
     Skull,
     Snowflake,
-    Sparkles,
     Zap,
 } from "lucide-react";
 
@@ -53,7 +53,7 @@ const TYPE_ICONS: Record<PokemonType, LucideIcon> = {
     dragon: DragonHead,
     dark: Moon,
     steel: Shield,
-    fairy: Sparkles,
+    fairy: Flower,
 };
 
 // Light discs, their symbol is drawn dark

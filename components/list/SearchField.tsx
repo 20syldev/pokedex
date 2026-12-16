@@ -1,6 +1,7 @@
 import { Search, X } from "lucide-react";
 import { useRef } from "react";
 
+import { useI18n } from "@/hooks/useI18n";
 import { cn } from "@/lib/utils";
 
 interface SearchFieldProps {
@@ -23,13 +24,9 @@ interface SearchFieldProps {
  * @param placeholder - Hint shown while the field is empty
  * @returns The field
  */
-export function SearchField({
-    id,
-    value,
-    onChange,
-    placeholder = "Nom ou numéro",
-}: SearchFieldProps) {
+export function SearchField({ id, value, onChange, placeholder }: SearchFieldProps) {
     const inputRef = useRef<HTMLInputElement>(null);
+    const i18n = useI18n();
 
     return (
         <div className="relative min-w-0 flex-1">
@@ -47,7 +44,7 @@ export function SearchField({
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                placeholder={placeholder}
+                placeholder={placeholder ?? i18n.t("common.name")}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 className={cn(
@@ -65,7 +62,7 @@ export function SearchField({
                     className="press absolute top-0 right-0 grid size-12 animate-in place-items-center rounded-full text-foreground zoom-in-75 fade-in-0 hover:bg-secondary active:bg-secondary-press"
                 >
                     <X aria-hidden="true" className="size-5" />
-                    <span className="sr-only">Effacer la recherche</span>
+                    <span className="sr-only">{i18n.t("common.searchClear")}</span>
                 </button>
             ) : null}
         </div>

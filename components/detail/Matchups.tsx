@@ -1,6 +1,10 @@
+"use client";
+
 import { Section } from "@/components/detail/Section";
 import { TypeBadge } from "@/components/TypeBadge";
+import { useI18n } from "@/hooks/useI18n";
 import { formatMultiplier } from "@/lib/format";
+import type { MessageKey, Translator } from "@/lib/i18n";
 import { type Multiplier, MULTIPLIER_ORDER, weaknesses } from "@/lib/typechart";
 import type { PokemonType } from "@/types/pokemon";
 
@@ -9,25 +13,28 @@ interface MatchupsProps {
 }
 
 // Plain-language name of each damage multiplier, shown before the number
-const MATCHUP_LABELS: Record<Multiplier, string> = {
-    4: "Très faible",
-    2: "Faible",
-    1: "Dégâts normaux",
-    0.5: "Résiste",
-    0.25: "Résiste fortement",
-    0: "Immunisé",
+const MATCHUP_LABELS: Record<Multiplier, MessageKey> = {
+    4: "matchups.quadruple",
+    2: "matchups.double",
+    1: "matchups.normal",
+    0.5: "matchups.half",
+    0.25: "matchups.quarter",
+    0: "matchups.immune",
 };
 
 /**
  * Describes one damage multiplier in a heading, words first and the number as text.
  *
  * @param value - Multiplier of the group
- * @returns For example "Faible, degats x2" or "Immunise, aucun degat"
+ * @param i18n - Translator of the language on screen
+ * @returns For example "Weak, damage x2" or "Immune, no damage"
  */
-function matchupHeading(value: Multiplier): string {
+function matchupHeading(value: Multiplier, i18n: Translator): string {
+    const label = i18n.t(MATCHUP_LABELS[value]);
+
     return value === 0
-        ? `${MATCHUP_LABELS[value]}, aucun dégât`
-        : `${MATCHUP_LABELS[value]}, dégâts ${formatMultiplier(value)}`;
+        ? i18n.t("matchups.headingNone", { label })
+        : i18n.t("matchups.heading", { label, multiplier: formatMultiplier(value, i18n.lang) });
 }
 
 /**
@@ -40,14 +47,13 @@ function matchupHeading(value: Multiplier): string {
  * @param types - One or two defending types of the Pokemon
  */
 export function Matchups({ types }: MatchupsProps) {
+    const i18n = useI18n();
     const groups = weaknesses(types);
     const shown = MULTIPLIER_ORDER.filter((value) => value !== 1 && groups[value].length > 0);
 
     return (
-        <Section title="Faiblesses et résistances">
-            <p className="px-1 text-sm text-muted-foreground">
-                Multiplicateur des dégâts reçus, selon le type de l’attaque.
-            </p>
+        <Section title={i18n.t("matchups.title")}>
+            <p className="px-1 text-sm text-muted-foreground">{i18n.t("matchups.intro")}</p>
             <dl className="grid gap-2.5">
                 {shown.map((value) => (
                     <div
@@ -55,7 +61,7 @@ export function Matchups({ types }: MatchupsProps) {
                         data-multiplier={value}
                         className="grid gap-2 rounded-2xl border-2 bg-card p-3"
                     >
-                        <dt className="text-sm font-bold">{matchupHeading(value)}</dt>
+                        <dt className="text-sm font-bold">{matchupHeading(value, i18n)}</dt>
                         <dd>
                             <ul className="flex flex-wrap gap-2">
                                 {groups[value].map((type) => (
@@ -69,7 +75,7 @@ export function Matchups({ types }: MatchupsProps) {
                 ))}
             </dl>
             <p className="px-1 text-sm text-muted-foreground">
-                Les {groups[1].length} autres types infligent des dégâts normaux (×1).
+                {i18n.t("matchups.rest", { count: groups[1].length })}
             </p>
         </Section>
     );

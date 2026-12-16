@@ -5,8 +5,8 @@ import { useEffect, useRef } from "react";
 import { Cell } from "@/components/collection/Cell";
 import { Button } from "@/components/ui/button";
 import { collectionStore } from "@/hooks/useCollection";
+import { useI18n } from "@/hooks/useI18n";
 import { usePersistentStore } from "@/hooks/usePersistentStore";
-import { formatCount } from "@/lib/format";
 import { createStatusLookup, type TrackEntry } from "@/lib/progress";
 
 interface GridProps {
@@ -30,6 +30,7 @@ interface GridProps {
  * @param onShowMore - Called when the visitor asks for more
  */
 export function Grid({ entries, visible, pageSize, onShowMore }: GridProps) {
+    const i18n = useI18n();
     const state = usePersistentStore(collectionStore);
     const listRef = useRef<HTMLUListElement>(null);
     const previous = useRef(visible);
@@ -67,7 +68,7 @@ export function Grid({ entries, visible, pageSize, onShowMore }: GridProps) {
                     onClick={onShowMore}
                     className="w-full sm:mx-auto sm:w-auto"
                 >
-                    Afficher {formatCount(Math.min(pageSize, remaining))} Pokémon de plus
+                    {i18n.t("collection.more", { count: Math.min(pageSize, remaining) })}
                 </Button>
             ) : null}
         </div>

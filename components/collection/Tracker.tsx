@@ -10,8 +10,8 @@ import { Summary } from "@/components/collection/Summary";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { collectionStore, useCollection } from "@/hooks/useCollection";
+import { useI18n } from "@/hooks/useI18n";
 import { usePersistentStore } from "@/hooks/usePersistentStore";
-import { formatCount } from "@/lib/format";
 import {
     filterEntries,
     type GenerationFilter,
@@ -40,12 +40,14 @@ const PAGE_SIZE = 60;
 export function Tracker({ entries }: TrackerProps) {
     const state = usePersistentStore(collectionStore);
     const { ready } = useCollection();
+    const i18n = useI18n();
     const [status, setStatus] = useState<StatusFilter>("all");
     const [generation, setGeneration] = useState<GenerationFilter>("all");
     const [page, setPage] = useState({ key: "all|all", count: PAGE_SIZE });
 
     const key = `${status}|${generation}`;
-    const matches = filterEntries(entries, state, { status, generation });
+    const named = i18n.localize(entries);
+    const matches = filterEntries(named, state, { status, generation });
     const visible = Math.min(matches.length, page.key === key ? page.count : PAGE_SIZE);
 
     const resetFilters = () => {
@@ -58,7 +60,7 @@ export function Tracker({ entries }: TrackerProps) {
             <Summary entries={entries} />
             <section aria-labelledby="collection-list-title" className="grid gap-4">
                 <h2 id="collection-list-title" className="text-xl font-bold">
-                    Tous les Pokémon
+                    {i18n.t("collection.all")}
                 </h2>
                 <Filters
                     status={status}
@@ -69,8 +71,8 @@ export function Tracker({ entries }: TrackerProps) {
                 />
                 <p role="status" className="text-sm font-semibold text-muted-foreground">
                     {ready
-                        ? `${formatCount(matches.length)} Pokémon correspondent, ${formatCount(visible)} affichés.`
-                        : "Chargement de votre collection…"}
+                        ? i18n.t("collection.matching", { matching: matches.length, visible })
+                        : i18n.t("collection.loading")}
                 </p>
                 {!ready ? (
                     <div
@@ -80,11 +82,11 @@ export function Tracker({ entries }: TrackerProps) {
                 ) : matches.length === 0 ? (
                     <EmptyState
                         icon={SearchX}
-                        title="Aucun Pokémon ne correspond"
-                        description="Essayez un autre état ou une autre génération."
+                        title={i18n.t("collection.emptyTitle")}
+                        description={i18n.t("collection.emptyText")}
                         action={
                             <Button size="lg" onClick={resetFilters}>
-                                Réinitialiser les filtres
+                                {i18n.t("collection.resetFilters")}
                             </Button>
                         }
                     />

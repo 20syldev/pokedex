@@ -1,7 +1,9 @@
-import { Sparkles } from "lucide-react";
+"use client";
 
 import { RARITY_STYLES } from "@/components/boosters/rarity";
-import { type Rarity, RARITY_LABELS } from "@/lib/boosters";
+import { HoloMark, RarityMark } from "@/components/boosters/RarityMark";
+import { useI18n } from "@/hooks/useI18n";
+import { type Rarity } from "@/lib/boosters";
 import { cn } from "@/lib/utils";
 
 interface RarityBadgeProps {
@@ -11,28 +13,30 @@ interface RarityBadgeProps {
 }
 
 /**
- * Pill naming the rarity of a card, with an icon and the word, and a second "Holo" part for the holographic variant.
+ * Pill naming the rarity of a card, with a gauge and the word, and a second part for the holographic variant.
  *
- * The icon repeats the word, so the rarity never relies on color. The pill sits on the card
+ * The gauge and the word both tell the rarity, which never relies on color. The pill sits on the card
  * surface with the regular foreground color, which keeps the text at 4.5:1 in both themes.
  *
  * @param rarity - Rarity tier of the card
  * @param holo - Adds the holographic mention
  * @param className - Extra classes
+ * @returns The pill, or the two pills of a holographic card
  */
 export function RarityBadge({ rarity, holo = false, className }: RarityBadgeProps) {
-    const { icon: Icon, iconClass } = RARITY_STYLES[rarity];
+    const i18n = useI18n();
+    const { rank, iconClass } = RARITY_STYLES[rarity];
 
     return (
         <span className={cn("inline-flex flex-wrap items-center gap-1.5", className)}>
             <span className="inline-flex min-h-6 items-center gap-1 rounded-full border bg-card px-2 text-xs font-bold whitespace-nowrap text-foreground max-[14rem]:whitespace-normal">
-                <Icon className={cn("size-3.5", iconClass)} aria-hidden="true" />
-                {RARITY_LABELS[rarity]}
+                <RarityMark rank={rank} className={iconClass} />
+                {i18n.t(`rarity.${rarity}`)}
             </span>
             {holo ? (
                 <span className="inline-flex min-h-6 items-center gap-1 rounded-full border bg-card px-2 text-xs font-bold whitespace-nowrap text-foreground">
-                    <Sparkles className="size-3.5 text-primary-text" aria-hidden="true" />
-                    Holo
+                    <HoloMark className="text-primary-text" />
+                    {i18n.t("rarity.holo")}
                 </span>
             ) : null}
         </span>

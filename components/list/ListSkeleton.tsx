@@ -1,3 +1,7 @@
+"use client";
+
+import { useI18n } from "@/hooks/useI18n";
+
 /**
  * Placeholder shown while the list loads: a search bar shape and a grid of pulsing cards.
  *
@@ -6,9 +10,10 @@
  * rule of globals.css switches off.
  */
 export function ListSkeleton() {
+    const i18n = useI18n();
     return (
         <div className="grid gap-3" role="status">
-            <span className="sr-only">Chargement du Pokédex…</span>
+            <span className="sr-only">{i18n.t("list.loadingDex")}</span>
             <div aria-hidden="true" className="grid gap-3">
                 <div className="flex gap-2">
                     <div className="h-12 flex-1 rounded-full border bg-card" />

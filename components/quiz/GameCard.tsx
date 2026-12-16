@@ -5,10 +5,10 @@ import type { ReactNode } from "react";
 
 interface GameCardProps {
     href: string;
-    title: string;
-    description: string;
+    title: ReactNode;
+    description: ReactNode;
     icon: LucideIcon;
-    cta: string;
+    cta: ReactNode;
     children?: ReactNode;
 }
 
@@ -51,7 +51,7 @@ export function GameCard({ href, title, description, icon: Icon, cta, children }
                 className="mt-1 inline-flex items-center gap-1 font-bold text-primary-text"
             >
                 {cta}
-                <ChevronRight className="size-5 transition-[translate] group-hover:nudge-right group-has-focus-visible:nudge-right" />
+                <ChevronRight className="size-5" />
             </span>
         </li>
     );

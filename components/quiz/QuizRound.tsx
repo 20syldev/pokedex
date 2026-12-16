@@ -4,6 +4,7 @@ import { CircleCheck, CircleX, Coins, ExternalLink, Flame, Trophy } from "lucide
 import Link from "next/link";
 import { type KeyboardEvent, useEffect, useId, useRef } from "react";
 
+import { Phrase } from "@/components/Phrase";
 import { QuestionStage } from "@/components/quiz/QuestionStage";
 import { CHOICE_KEYS, QuizChoices } from "@/components/quiz/QuizChoices";
 import { QuizStatus } from "@/components/quiz/QuizStatus";
@@ -11,6 +12,7 @@ import { StickyBar } from "@/components/quiz/StickyBar";
 import { TypeBadge } from "@/components/TypeBadge";
 import { Button } from "@/components/ui/button";
 import { useCountdown } from "@/hooks/useCountdown";
+import { useI18n } from "@/hooks/useI18n";
 import type { QuizAnswer } from "@/hooks/useQuiz";
 import { feedbackMessage, QUIZ_ROUNDS, QUIZ_SECONDS } from "@/lib/quiz";
 import type { GameQuestion } from "@/lib/quizQuestions";
@@ -29,16 +31,6 @@ interface QuizRoundProps {
     onAnswer: (pickedId: number | null, secondsLeft: number) => void;
     onNext: () => void;
     onStop: () => void;
-}
-
-/**
- * Writes a number of coins with the right plural.
- *
- * @param coins - Coins earned
- * @returns The signed count followed by its French noun
- */
-function coinText(coins: number): string {
-    return `+${coins} ${coins > 1 ? "pièces" : "pièce"}`;
 }
 
 /**
@@ -77,6 +69,7 @@ export function QuizRound({
     onNext,
     onStop,
 }: QuizRoundProps) {
+    const i18n = useI18n();
     const headingRef = useRef<HTMLHeadingElement>(null);
     const nextRef = useRef<HTMLButtonElement>(null);
     const feedbackRef = useRef<HTMLDivElement>(null);
@@ -87,17 +80,17 @@ export function QuizRound({
     });
     const { kind, subject, choices, answerId } = question;
     const label = choices.find((choice) => choice.id === answerId)?.label ?? "";
-    const message = result ? feedbackMessage(result.outcome, label) : "";
+    const message = result ? feedbackMessage(result.outcome, label, i18n) : "";
     const failed = result !== null && result.outcome !== "correct";
     const penalty = failed && run.mode === "timeAttack" ? `-${TIME_ATTACK_PENALTY} s` : "";
-    const extra = result && result.coins > 0 ? coinText(result.coins) : penalty;
+    const extra =
+        result && result.coins > 0 ? i18n.t("quiz.gain", { count: result.coins }) : penalty;
     const lives = livesLeft(run);
     const livesNote =
-        failed && run.mode === "survival" ? ` Vies restantes : ${lives}.` : ("" as const);
-    const longest = [
-        `${feedbackMessage(run.timer ? "timeout" : "wrong", label)} -0 s`,
-        `${feedbackMessage("correct", label)} +0 pièces`,
-    ];
+        failed && run.mode === "survival" ? i18n.t("quiz.livesLeft", { lives }) : ("" as const);
+    const missed = feedbackMessage(run.timer ? "timeout" : "wrong", label, i18n);
+    const gain = i18n.t("quiz.gain", { count: 2 });
+    const longest = [`${missed} -0 s`, `${feedbackMessage("correct", label, i18n)} ${gain}`];
     const pokemonId = kind === "evolution" ? answerId : subject.id;
     const pokemonName = kind === "evolution" ? label : subject.name;
 
@@ -157,21 +150,22 @@ export function QuizRound({
                     aria-describedby={`${id}-prompt`}
                     className="text-lg font-bold outline-none"
                 >
-                    Question {index + 1}
-                    {isEndless(run.mode) ? "" : ` sur ${QUIZ_ROUNDS}`}
+                    {isEndless(run.mode)
+                        ? i18n.t("quiz.question", { number: index + 1 })
+                        : i18n.t("quiz.questionOf", { number: index + 1, total: QUIZ_ROUNDS })}
                 </h2>
                 <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold tabular-nums">
                     <span className="inline-flex items-center gap-1.5">
                         <Trophy aria-hidden="true" className="size-4 text-primary-text" />
-                        Score : {run.progress.correct}
+                        {i18n.t("quiz.score", { score: run.progress.correct })}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                         <Flame aria-hidden="true" className="size-4 text-primary-text" />
-                        Série : {run.progress.streak}
+                        {i18n.t("quiz.streak", { streak: run.progress.streak })}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                         <Coins aria-hidden="true" className="size-4 text-warning" />
-                        Gains : {run.reward.total}
+                        {i18n.t("quiz.winnings", { coins: run.reward.total })}
                     </span>
                 </p>
             </div>
@@ -182,8 +176,11 @@ export function QuizRound({
                 value={valueAt(left)}
                 revealed={revealed}
             />
-            <p id={`${id}-prompt`} className="text-center text-lg leading-snug font-bold">
-                {question.prompt}
+            <p
+                id={`${id}-prompt`}
+                className="text-center text-lg leading-snug font-bold text-balance"
+            >
+                <Phrase>{question.prompt}</Phrase>
             </p>
             <QuestionStage question={question} revealed={revealed} />
             <div
@@ -197,7 +194,9 @@ export function QuizRound({
                         className="invisible col-start-1 row-start-1 flex items-center gap-2 text-lg font-bold"
                     >
                         <span className="size-6 shrink-0" />
-                        <span>{line}</span>
+                        <span>
+                            <Phrase>{line}</Phrase>
+                        </span>
                     </p>
                 ))}
                 <p
@@ -216,7 +215,7 @@ export function QuizRound({
                         )
                     ) : null}
                     <span key={result?.outcome ?? "open"} className="enter">
-                        {message}
+                        <Phrase>{message}</Phrase>
                         {extra ? ` ${extra}` : ""}
                         <span className="sr-only">{livesNote}</span>
                     </span>
@@ -232,7 +231,10 @@ export function QuizRound({
             {revealed ? (
                 <div className="enter flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
                     {kind === "evolution" ? null : (
-                        <ul aria-label={`Types de ${subject.name}`} className="flex gap-2">
+                        <ul
+                            aria-label={i18n.t("quiz.typesOf", { name: subject.name })}
+                            className="flex gap-2"
+                        >
                             {subject.types.map((type) => (
                                 <li key={type}>
                                     <TypeBadge type={type} />
@@ -242,11 +244,9 @@ export function QuizRound({
                     )}
                     <Button asChild variant="ghost" size="sm" className="text-primary-text">
                         <Link href={`/pokemon/${pokemonId}/`} target="_blank" rel="noopener">
-                            Voir {pokemonName}
+                            {i18n.t("quiz.see", { name: pokemonName })}
                             <ExternalLink aria-hidden="true" />
-                            <span className="sr-only">
-                                dans le Pokédex (s’ouvre dans un nouvel onglet)
-                            </span>
+                            <span className="sr-only">{i18n.t("quiz.inDex")}</span>
                         </Link>
                     </Button>
                 </div>
@@ -254,17 +254,17 @@ export function QuizRound({
             {revealed ? (
                 <StickyBar>
                     <Button ref={nextRef} size="lg" onClick={onNext}>
-                        {over ? "Voir le résultat" : "Question suivante"}
+                        {i18n.t(over ? "quiz.result" : "quiz.next")}
                     </Button>
                 </StickyBar>
             ) : (
                 <p className="hidden text-center text-sm text-muted-foreground pointer-fine:block">
-                    Astuce : les touches 1 à 4 répondent aussi.
+                    {i18n.t("quiz.keysHint")}
                 </p>
             )}
             {over ? null : (
                 <Button variant="ghost" size="sm" onClick={onStop} className="justify-self-center">
-                    Arrêter la partie
+                    {i18n.t("quiz.stop")}
                 </Button>
             )}
         </section>

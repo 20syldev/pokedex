@@ -1,9 +1,11 @@
 import Image from "next/image";
 import { type KeyboardEvent, type ReactNode, useId } from "react";
 
+import { Ambient } from "@/components/meadow/Ambient";
 import { Scenery } from "@/components/meadow/Scenery";
 import { Sparks } from "@/components/Sparks";
 import type { useCamera } from "@/hooks/useCamera";
+import { useI18n } from "@/hooks/useI18n";
 import { spriteUrl } from "@/lib/constants";
 import type { Dweller, LootKind } from "@/lib/meadow";
 import { WORLD } from "@/lib/meadowMap";
@@ -42,21 +44,21 @@ interface FieldProps {
  * @param children - The rustling spots
  */
 export function Field({ camera, pops, still, onKeyDown, overlay, children }: FieldProps) {
+    const i18n = useI18n();
     const hintId = useId();
-    const { rootRef, viewportRef, handlers } = camera;
+    const { rootRef, viewportRef, worldRef, handlers } = camera;
     const ready = camera.view !== null;
 
     return (
         <div ref={rootRef} data-still={still ? "" : undefined} className="meadow relative">
             <p id={hintId} className="sr-only">
-                Les flèches déplacent la vue. La touche N mène au prochain bruissement, la
-                tabulation parcourt les herbes visibles et Entrée les fouille.
+                {i18n.t("meadow.keys")}
             </p>
             <div
                 ref={viewportRef}
                 role="group"
                 tabIndex={0}
-                aria-label="Carte des hautes herbes"
+                aria-label={i18n.t("meadow.map")}
                 aria-describedby={hintId}
                 onKeyDown={onKeyDown}
                 onDragStart={(event) => event.preventDefault()}
@@ -64,10 +66,12 @@ export function Field({ camera, pops, still, onKeyDown, overlay, children }: Fie
                 className="meadow-view relative h-[clamp(14rem,calc(100dvh-27rem),38rem)] cursor-grab touch-pinch-zoom overflow-clip rounded-3xl bg-(--meadow-ground) shadow-screen active:cursor-grabbing lg:h-[clamp(14rem,calc(100dvh-23.5rem),38rem)]"
             >
                 <div
+                    ref={worldRef}
                     style={{ width: WORLD.width, height: WORLD.height }}
                     className={cn("meadow-world absolute top-0 left-0", !ready && "opacity-0")}
                 >
                     <Scenery />
+                    <Ambient view={camera.view} />
                     {children}
                     {pops.map((pop) => (
                         <span

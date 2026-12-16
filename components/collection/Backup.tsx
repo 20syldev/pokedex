@@ -14,11 +14,11 @@ import {
 } from "@/components/ui/dialog";
 import { useAccount } from "@/hooks/useAccount";
 import { collectionStore } from "@/hooks/useCollection";
+import { useI18n } from "@/hooks/useI18n";
 import { backupFilename, MAX_BACKUP_BYTES, parseBackup, serializeBackup } from "@/lib/backup";
 import { collectionCounts, type CollectionState } from "@/lib/collection";
 import { downloadText } from "@/lib/download";
-import { formatCount } from "@/lib/format";
-import { plural } from "@/lib/progress";
+import type { MessageKey, Sentence, Translator } from "@/lib/i18n";
 
 interface Pending {
     state: CollectionState;
@@ -29,15 +29,20 @@ interface Pending {
 const NARROW = "max-[14rem]:px-1 max-[14rem]:has-[>svg]:px-1 max-[14rem]:[&>svg]:hidden";
 
 /**
- * Describes a collection in one French sentence fragment.
+ * Describes a collection in one sentence fragment.
  *
  * @param state - Collection to describe
- * @returns For example "12 captures, 40 vus, 300 pieces"
+ * @param i18n - Translator of the language on screen
+ * @returns For example "12 caught, 40 seen, 300 coins"
  */
-function describe(state: CollectionState): string {
+function describe(state: CollectionState, i18n: Translator): string {
     const counts = collectionCounts(state);
 
-    return `${formatCount(counts.caught)} ${plural(counts.caught, "capturé")}, ${formatCount(counts.seen)} ${plural(counts.seen, "vu")}, ${formatCount(state.coins)} ${plural(state.coins, "pièce")}`;
+    return i18n.t("backup.summary", {
+        caught: i18n.t("counts.caught", { count: counts.caught }),
+        seen: i18n.t("counts.seen", { count: counts.seen }),
+        coins: i18n.t("counts.coins", { count: state.coins }),
+    });
 }
 
 /**
@@ -55,7 +60,7 @@ function returnFocus(event: Event, target: RefObject<HTMLButtonElement | null>):
  * Backup section: export to a JSON file, import with validation and a confirmation, and reset.
  *
  * The collection only lives in this browser (localStorage), and the text says so. Import checks the
- * file (size, JSON, app marker, version) and shows a French error in an alert region, then asks
+ * file (size, JSON, app marker, version) and shows the reason of a refusal in an alert region, then asks
  * for confirmation with a comparison of the saved and the current collection before replacing
  * anything. Reset also asks for confirmation in a dialog and advises to export first. Results are
  * announced through a status region that is always in the page. The collection of a member lives on
@@ -66,8 +71,9 @@ export function Backup() {
     const importRef = useRef<HTMLButtonElement>(null);
     const resetRef = useRef<HTMLButtonElement>(null);
     const titleId = useId();
-    const [error, setError] = useState("");
-    const [message, setMessage] = useState("");
+    const i18n = useI18n();
+    const [error, setError] = useState<MessageKey | null>(null);
+    const [message, setMessage] = useState<Sentence | null>(null);
     const [pending, setPending] = useState<Pending | null>(null);
     const [resetOpen, setResetOpen] = useState(false);
     const { username, resolving } = useAccount();
@@ -78,8 +84,8 @@ export function Backup() {
 
         downloadText(name, serializeBackup(collectionStore.getSnapshot()));
 
-        setError("");
-        setMessage(`Sauvegarde exportée dans le fichier ${name}.`);
+        setError(null);
+        setMessage(() => (current: Translator) => current.t("backup.exported", { file: name }));
     };
 
     const chooseFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -90,10 +96,10 @@ export function Backup() {
 
         if (!file) return;
 
-        setMessage("");
+        setMessage(null);
 
         if (file.size > MAX_BACKUP_BYTES) {
-            setError("Ce fichier est trop volumineux pour être une sauvegarde.");
+            setError("backup.tooBig");
 
             return;
         }
@@ -106,7 +112,7 @@ export function Backup() {
             return;
         }
 
-        setError("");
+        setError(null);
         setPending({ state: result.state, fileName: file.name });
     };
 
@@ -114,14 +120,19 @@ export function Backup() {
         if (!pending) return;
 
         collectionStore.set(pending.state);
-        setMessage(`Collection restaurée : ${describe(pending.state)}.`);
+        const restored = pending.state;
+
+        setMessage(
+            () => (current: Translator) =>
+                current.t("backup.restored", { summary: describe(restored, current) }),
+        );
         setPending(null);
     };
 
     const confirmReset = () => {
         collectionStore.reset();
-        setError("");
-        setMessage("Collection réinitialisée, tout est à zéro.");
+        setError(null);
+        setMessage(() => (current: Translator) => current.t("backup.cleared"));
         setResetOpen(false);
     };
 
@@ -131,12 +142,10 @@ export function Backup() {
             className="grid gap-3 rounded-3xl border bg-card p-4 shadow-card max-[14rem]:px-2"
         >
             <h2 id={titleId} className="text-xl font-bold max-[14rem]:text-base">
-                Sauvegarde
+                {i18n.t("backup.title")}
             </h2>
             <p className="text-muted-foreground">
-                {member
-                    ? `Votre collection est enregistrée sur votre compte ${username} : vous la retrouvez sur tous vos appareils. Vous pouvez en exporter une copie, l’import et la réinitialisation restent réservés au jeu sans compte.`
-                    : "Votre collection est enregistrée uniquement dans ce navigateur, sur cet appareil (stockage local). Elle n’est envoyée nulle part et disparaît si vous videz les données du site. Exportez un fichier pour la garder ou la transférer sur un autre appareil."}
+                {member ? i18n.t("backup.member", { name: username }) : i18n.t("backup.guest")}
             </p>
             <div className={member ? "grid gap-2" : "grid gap-2 sm:grid-cols-3"}>
                 <Button
@@ -146,7 +155,7 @@ export function Backup() {
                     className={NARROW}
                 >
                     <Download aria-hidden="true" />
-                    Exporter la sauvegarde
+                    {i18n.t("backup.export")}
                 </Button>
                 {member ? null : (
                     <>
@@ -157,7 +166,7 @@ export function Backup() {
                             className={NARROW}
                         >
                             <Upload aria-hidden="true" />
-                            Importer une sauvegarde
+                            {i18n.t("backup.import")}
                         </Button>
                         <Button
                             ref={resetRef}
@@ -166,7 +175,7 @@ export function Backup() {
                             className={NARROW}
                         >
                             <RotateCcw aria-hidden="true" />
-                            Réinitialiser
+                            {i18n.t("backup.reset")}
                         </Button>
                     </>
                 )}
@@ -179,7 +188,7 @@ export function Backup() {
                 hidden
             />
             <p role="status" className="text-sm font-semibold text-success">
-                {message}
+                {message ? message(i18n) : null}
             </p>
             <p
                 role="alert"
@@ -188,44 +197,44 @@ export function Backup() {
                 {error ? (
                     <>
                         <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-                        <span>{error}</span>
+                        <span>{i18n.t(error)}</span>
                     </>
                 ) : null}
             </p>
             <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
                 <DialogContent onCloseAutoFocus={(event) => returnFocus(event, importRef)}>
                     <DialogHeader>
-                        <DialogTitle>Remplacer votre collection ?</DialogTitle>
+                        <DialogTitle>{i18n.t("backup.replaceTitle")}</DialogTitle>
                         <DialogDescription>
-                            Le fichier {pending?.fileName} contient{" "}
-                            {pending ? describe(pending.state) : ""}. Votre collection actuelle (
-                            {describe(collectionStore.getSnapshot())}) sera remplacée.
+                            {pending
+                                ? i18n.t("backup.replaceText", {
+                                      file: pending.fileName,
+                                      summary: describe(pending.state, i18n),
+                                      current: describe(collectionStore.getSnapshot(), i18n),
+                                  })
+                                : null}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setPending(null)}>
-                            Annuler
+                            {i18n.t("common.cancel")}
                         </Button>
-                        <Button onClick={confirmImport}>Remplacer ma collection</Button>
+                        <Button onClick={confirmImport}>{i18n.t("backup.replace")}</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
             <Dialog open={resetOpen} onOpenChange={setResetOpen}>
                 <DialogContent onCloseAutoFocus={(event) => returnFocus(event, resetRef)}>
                     <DialogHeader>
-                        <DialogTitle>Réinitialiser la collection ?</DialogTitle>
-                        <DialogDescription>
-                            Tous vos Pokémon vus et capturés ainsi que vos pièces seront effacés de
-                            cet appareil. Cette action est définitive : pensez à exporter une
-                            sauvegarde avant.
-                        </DialogDescription>
+                        <DialogTitle>{i18n.t("backup.resetTitle")}</DialogTitle>
+                        <DialogDescription>{i18n.t("backup.resetText")}</DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setResetOpen(false)}>
-                            Annuler
+                            {i18n.t("common.cancel")}
                         </Button>
                         <Button variant="destructive" onClick={confirmReset}>
-                            Tout effacer
+                            {i18n.t("backup.erase")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

@@ -13,16 +13,16 @@ interface SparksProps {
 }
 
 /**
- * One burst of shards of light flying out from the center of its parent, purely decorative.
+ * One burst of confetti flying out from the center of its parent, purely decorative.
  *
- * Each shard is a layer as large as the burst box, so its travel is a percentage of that box and
+ * Each slip is a layer as large as the burst box, so its travel is a percentage of that box and
  * only transform and opacity animate. The layout is derived from the seed, not from Math.random.
  *
- * @param count - Number of shards, nothing is rendered for 0
+ * @param count - Number of slips, nothing is rendered for 0
  * @param seed - Changes the layout
  * @param delay - Milliseconds before the burst
- * @param color - CSS color of the shards
- * @param rainbow - Gives each shard its own hue, for holographic cards
+ * @param color - CSS color of the slips
+ * @param rainbow - Gives each slip its own hue, for holographic cards
  * @param className - Size and position of the burst box
  */
 export function Sparks({
@@ -53,7 +53,7 @@ export function Sparks({
                     }
                 >
                     <span
-                        className="spark-shape absolute top-1/2 left-1/2 block h-5 w-1.5 -translate-1/2"
+                        className="spark-shape absolute top-1/2 left-1/2 block h-3 w-1.5 -translate-1/2"
                         style={{
                             background: rainbow ? `hsl(${spark.turn} 95% 68%)` : color,
                             rotate: `${Math.atan2(spark.x, -spark.y).toFixed(3)}rad`,

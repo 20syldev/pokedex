@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 import { Pokeball } from "@/components/Pokeball";
+import { useI18n } from "@/hooks/useI18n";
 import { artworkUrl, spriteUrl } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -44,14 +45,20 @@ export function PokemonImage({
     const [failedId, setFailedId] = useState<number | null>(null);
     const failed = failedId === id;
     const size = variant === "artwork" ? 475 : 96;
-    const alt = decorative ? "" : `Illustration de ${name}`;
+    const i18n = useI18n();
+    const label = i18n.name({ id, name });
+    const alt = decorative ? "" : i18n.t("common.illustration", { name: label });
 
     return (
         <span className={cn("relative inline-block aspect-square shrink-0", className)}>
             {failed ? (
                 <span
                     role={decorative ? undefined : "img"}
-                    aria-label={decorative ? undefined : `${alt} indisponible`}
+                    aria-label={
+                        decorative
+                            ? undefined
+                            : i18n.t("common.illustrationMissing", { name: label })
+                    }
                     aria-hidden={decorative ? true : undefined}
                     className="grid size-full place-items-center text-muted-foreground"
                 >

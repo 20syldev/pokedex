@@ -25,8 +25,8 @@ interface CardDeckProps {
  * The deck of an opened pack: cards dealt face down, then turned one at a time on top of the pile.
  *
  * The turn waits for the artwork, then for the suspense of the rarity: rarer cards shake and glow
- * longer, and burst into more light. The previous card flies off to the side, and a sideways swipe
- * asks for the next one, the main button doing the same. With motion reduced only the current card
+ * longer, send rings and a graduated dial around them, and throw more confetti. The previous card
+ * flies off to the side, and a sideways swipe asks for the next one, the main button doing the same. With motion reduced only the current card
  * is drawn, face up, with nothing moving.
  *
  * @param cards - The opened cards in reveal order
@@ -98,8 +98,12 @@ export function CardDeck({ cards, index, dealing, animate, onSwipe }: CardDeckPr
                     <span
                         key={`rays-${index}`}
                         aria-hidden="true"
-                        className="card-rays pointer-events-none absolute -inset-x-[70%] -inset-y-[30%]"
-                    />
+                        className="card-halo pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[190%] -translate-1/2"
+                    >
+                        <span className="card-dial absolute inset-0" />
+                        <span className="card-pulse absolute inset-[18%]" />
+                        <span className="card-pulse absolute inset-[18%] [--late:260ms]" />
+                    </span>
                 ) : null}
                 {behind
                     .map((under, position) => (

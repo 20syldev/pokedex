@@ -1,3 +1,5 @@
+"use client";
+
 import { Info } from "lucide-react";
 
 import { RarityBadge } from "@/components/boosters/RarityBadge";
@@ -10,6 +12,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import { useI18n } from "@/hooks/useI18n";
 import {
     type BoosterPool,
     type BoosterState,
@@ -30,7 +33,7 @@ interface DropRatesProps {
 }
 
 /**
- * "Taux de drop" button and its dialog: every probability of the booster, written out plainly.
+ * Drop rates button and its dialog: every probability of the booster, written out plainly.
  *
  * The figures come from the same constants and the same exact formula the drawing code is tested
  * against, so the table cannot drift from the real odds. It also says what the guarantees are, that
@@ -42,38 +45,44 @@ interface DropRatesProps {
  * @param total - Number of Pokemon in the pool
  */
 export function DropRates({ pool, state, total }: DropRatesProps) {
+    const i18n = useI18n();
     const shares = rarityShares(pool);
+    const limit = PITY_LIMIT - 1;
+    const percentOf = (share: number) => formatPercent(share, 1, i18n.lang);
+    const counter = i18n.t("boosters.counter", {
+        count: Math.min(state.sinceRare, limit),
+        limit,
+    });
 
     return (
         <Dialog>
             <DialogTrigger asChild>
                 <Button variant="outline" className="scroll-mb-32">
                     <Info aria-hidden="true" />
-                    Taux de drop
+                    {i18n.t("boosters.rates")}
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-[calc(100%-1.5rem)] gap-5 p-5 sm:max-w-xl">
                 <DialogHeader className="pr-10">
-                    <DialogTitle className="text-xl leading-tight">Taux de drop</DialogTitle>
-                    <DialogDescription>
-                        Toutes les probabilités d’un booster, sans rien de caché. Les pièces sont
-                        virtuelles : il n’y a aucun achat avec de l’argent réel.
-                    </DialogDescription>
+                    <DialogTitle className="text-xl leading-tight">
+                        {i18n.t("boosters.rates")}
+                    </DialogTitle>
+                    <DialogDescription>{i18n.t("boosters.ratesIntro")}</DialogDescription>
                 </DialogHeader>
                 <table className="w-full border-collapse text-sm">
                     <caption className="pb-2 text-left font-semibold">
-                        Chance de chaque carte d’un booster
+                        {i18n.t("boosters.ratesCaption")}
                     </caption>
                     <thead>
                         <tr className="border-b-2 text-left text-xs text-muted-foreground">
                             <th scope="col" className="py-2 pr-2 font-semibold">
-                                Rareté
+                                {i18n.t("boosters.rarity")}
                             </th>
                             <th scope="col" className="px-2 py-2 text-right font-semibold">
-                                Chance
+                                {i18n.t("boosters.chance")}
                             </th>
                             <th scope="col" className="py-2 pl-2 text-right font-semibold">
-                                Pokémon
+                                {i18n.t("boosters.pokemon")}
                             </th>
                         </tr>
                     </thead>
@@ -87,47 +96,34 @@ export function DropRates({ pool, state, total }: DropRatesProps) {
                                     <RarityBadge rarity={share.rarity} />
                                 </th>
                                 <td className="px-2 py-2 text-right font-bold tabular-nums">
-                                    {formatPercent(share.chance)}
+                                    {percentOf(share.chance)}
                                 </td>
                                 <td className="py-2 pl-2 text-right tabular-nums">
-                                    {formatCount(share.count)}
+                                    {formatCount(share.count, i18n.lang)}
                                 </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
                 <ul className="grid list-disc gap-2 pl-5 text-sm marker:text-muted-foreground">
+                    <li>{i18n.t("boosters.ruleContents", { size: PACK_SIZE, total })}</li>
+                    <li>{i18n.t("boosters.ruleUncommon")}</li>
                     <li>
-                        Un booster contient {PACK_SIZE} Pokémon différents, tirés parmi les{" "}
-                        {formatCount(total)}. La rareté d’un Pokémon vient de ses statistiques, de
-                        son statut de légendaire ou de fabuleux et de son stade d’évolution.
-                    </li>
-                    <li>Chaque booster contient au moins une carte peu commune ou mieux.</li>
-                    <li>
-                        Chance d’obtenir au moins une carte rare ou mieux dans un booster :{" "}
-                        <strong>{formatPercent(chanceOfAtLeast("rare"))}</strong>. Au moins une
-                        carte ultra rare :{" "}
-                        <strong>{formatPercent(chanceOfAtLeast("ultra"))}</strong>.
+                        {i18n.rich("boosters.ruleOdds", {
+                            rare: <strong>{percentOf(chanceOfAtLeast("rare"))}</strong>,
+                            ultra: <strong>{percentOf(chanceOfAtLeast("ultra"))}</strong>,
+                        })}
                     </li>
                     <li>
-                        Garantie de chance : après {PITY_LIMIT - 1} boosters de suite sans carte
-                        rare, le suivant en contient une. Votre compteur :{" "}
-                        <strong>
-                            {Math.min(state.sinceRare, PITY_LIMIT - 1)} sur {PITY_LIMIT - 1}
-                        </strong>
-                        .
+                        {i18n.rich("boosters.rulePity", {
+                            limit,
+                            counter: <strong>{counter}</strong>,
+                        })}
                     </li>
+                    <li>{i18n.t("boosters.ruleHolo", { odds: HOLO_ODDS })}</li>
+                    <li>{i18n.t("boosters.ruleCollection")}</li>
                     <li>
-                        Version holographique : 1 carte sur {HOLO_ODDS}, quelle que soit sa rareté.
-                        C’est un effet de brillance, sans autre avantage.
-                    </li>
-                    <li>
-                        Les cartes sont ajoutées à votre collection dès l’ouverture. Un doublon
-                        augmente le nombre d’exemplaires.
-                    </li>
-                    <li>
-                        Un booster coûte {formatCount(BOOSTER_PRICE)} pièces, la récompense du jour
-                        en offre {formatCount(DAILY_COINS)}.
+                        {i18n.t("boosters.rulePrice", { price: BOOSTER_PRICE, daily: DAILY_COINS })}
                     </li>
                 </ul>
             </DialogContent>

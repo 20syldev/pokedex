@@ -1,7 +1,10 @@
+"use client";
+
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 import { PokemonImage } from "@/components/PokemonImage";
+import { useI18n } from "@/hooks/useI18n";
 import { formatNumber } from "@/lib/format";
 import type { PokemonSummary } from "@/lib/pokemon";
 import { cn } from "@/lib/utils";
@@ -29,6 +32,8 @@ interface NeighbourProps {
  * @param direction - "previous" puts the chevron first, "next" last
  */
 function Neighbour({ pokemon, direction }: NeighbourProps) {
+    const i18n = useI18n();
+
     if (!pokemon) return <span aria-hidden="true" />;
 
     const isPrevious = direction === "previous";
@@ -38,26 +43,22 @@ function Neighbour({ pokemon, direction }: NeighbourProps) {
             href={`/pokemon/${pokemon.id}/`}
             rel={isPrevious ? "prev" : "next"}
             className={cn(
-                "press group flex min-h-14 min-w-0 items-center gap-1.5 rounded-full border-2 border-on-type/70 bg-on-type/15 py-1.5 hover:border-on-type hover:bg-on-type/25 active:bg-on-type/35",
+                "press flex min-h-14 min-w-0 items-center gap-1.5 rounded-full border-2 border-on-type/70 bg-on-type/15 py-1.5 hover:border-on-type hover:bg-on-type/25 active:bg-on-type/35",
                 isPrevious ? "justify-start pr-3 pl-2" : "flex-row-reverse justify-start pr-2 pl-3",
             )}
         >
             {isPrevious ? (
-                <ChevronLeft
-                    aria-hidden="true"
-                    className="size-6 shrink-0 transition-[translate] group-hover:nudge-left group-focus-visible:nudge-left"
-                />
+                <ChevronLeft aria-hidden="true" className="size-6 shrink-0" />
             ) : (
-                <ChevronRight
-                    aria-hidden="true"
-                    className="size-6 shrink-0 transition-[translate] group-hover:nudge-right group-focus-visible:nudge-right"
-                />
+                <ChevronRight aria-hidden="true" className="size-6 shrink-0" />
             )}
             <span className={cn("grid min-w-0 leading-tight", !isPrevious && "text-right")}>
-                <span className="sr-only">{isPrevious ? "Précédent : " : "Suivant : "}</span>
+                <span className="sr-only">
+                    {i18n.t(isPrevious ? "detail.previous" : "detail.next")}
+                </span>
                 <span className="text-sm font-extrabold">{formatNumber(pokemon.id)}</span>
                 <span className="text-xs font-semibold [overflow-wrap:anywhere]">
-                    {pokemon.name}
+                    {i18n.name(pokemon)}
                 </span>
             </span>
         </Link>
@@ -76,7 +77,10 @@ function Neighbour({ pokemon, direction }: NeighbourProps) {
  * @param next - Summary of the next Pokemon in dex order, if any
  * @param className - Extra classes for the hero, used to make it sticky beside the details on large screens
  */
-export function Hero({ pokemon, previous, next, className }: HeroProps) {
+export function Hero({ pokemon: record, previous, next, className }: HeroProps) {
+    const i18n = useI18n();
+    const pokemon = i18n.pokemon(record);
+
     return (
         <div
             data-type={pokemon.types[0]}
@@ -103,7 +107,7 @@ export function Hero({ pokemon, previous, next, className }: HeroProps) {
                         aria-hidden="true"
                         className="size-7 transition-[scale] group-hover:zoom-art group-focus-visible:zoom-art"
                     />
-                    <span className="sr-only">Retour au Pokédex</span>
+                    <span className="sr-only">{i18n.t("common.backToDex")}</span>
                 </Link>
                 <p className="inline-flex min-h-8 items-center rounded-full border-2 border-on-type/70 bg-on-type/15 px-3 text-base font-extrabold tabular-nums">
                     {formatNumber(pokemon.id)}
@@ -132,7 +136,7 @@ export function Hero({ pokemon, previous, next, className }: HeroProps) {
             </div>
 
             <nav
-                aria-label="Pokémon précédent et suivant"
+                aria-label={i18n.t("detail.neighbours")}
                 className="relative grid grid-cols-2 gap-3 max-[22rem]:grid-cols-1"
             >
                 <Neighbour pokemon={previous} direction="previous" />

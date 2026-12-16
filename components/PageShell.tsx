@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface PageShellProps {
-    title: string;
-    subtitle?: string;
+    title: ReactNode;
+    subtitle?: ReactNode;
     actions?: ReactNode;
     hideTitle?: boolean;
     children: ReactNode;
@@ -16,7 +16,7 @@ interface PageShellProps {
  *
  * Every page renders exactly one PageShell, so there is one main landmark with the id targeted by
  * the skip link, and one h1. Use h2 for the sections inside. The main element can take focus from
- * the skip link. Padding for the fixed bottom bar is handled by the footer, and scroll-padding in
+ * the skip link. Padding for the fixed bottom bar is handled by DexShell, and scroll-padding in
  * globals.css keeps focused fields clear of the bars.
  *
  * @param title - Page title, rendered as the h1
@@ -39,7 +39,7 @@ export function PageShell({
             id="main"
             tabIndex={-1}
             className={cn(
-                "dex-screen grid gap-5 p-3 pt-5 pb-6 outline-none max-[18rem]:px-1.5 lg:px-7 lg:pt-7",
+                "dex-screen grid grow content-start gap-5 p-3 pt-5 pb-6 outline-none max-[18rem]:px-1.5 lg:px-7 lg:pt-7",
                 className,
             )}
         >

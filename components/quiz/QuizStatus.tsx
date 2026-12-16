@@ -1,6 +1,9 @@
+"use client";
+
 import { Coins, Heart, Timer } from "lucide-react";
 import type { CSSProperties } from "react";
 
+import { useI18n } from "@/hooks/useI18n";
 import { QUIZ_SECONDS } from "@/lib/quiz";
 import { livesLeft, QUIZ_LIVES, type QuizRun, TIME_ATTACK_SECONDS } from "@/lib/quizRun";
 import { cn } from "@/lib/utils";
@@ -29,6 +32,7 @@ interface QuizStatusProps {
  * @returns The status block, or null when there is nothing to tell
  */
 export function QuizStatus({ run, timeLeft, questionLeft, value, revealed }: QuizStatusProps) {
+    const i18n = useI18n();
     const lives = run.mode === "survival" ? livesLeft(run) : null;
     const clock = timeLeft !== null ? Math.ceil(timeLeft) : run.timer ? questionLeft : null;
     const duration = timeLeft !== null ? TIME_ATTACK_SECONDS : QUIZ_SECONDS;
@@ -47,7 +51,7 @@ export function QuizStatus({ run, timeLeft, questionLeft, value, revealed }: Qui
                     {lives !== null ? (
                         <p
                             role="img"
-                            aria-label={`${lives} ${lives > 1 ? "vies" : "vie"} sur ${QUIZ_LIVES}`}
+                            aria-label={i18n.t("quiz.lives", { count: lives, total: QUIZ_LIVES })}
                             className="flex items-center gap-1 text-primary-text"
                         >
                             {Array.from({ length: QUIZ_LIVES }, (_, position) => (
@@ -68,7 +72,7 @@ export function QuizStatus({ run, timeLeft, questionLeft, value, revealed }: Qui
                             )}
                         >
                             <Timer aria-hidden="true" className="size-4" />
-                            Temps restant : {clock} s
+                            {i18n.t("quiz.timeLeft", { seconds: clock })}
                         </p>
                     ) : null}
                     {multiplier ? (
@@ -79,7 +83,7 @@ export function QuizStatus({ run, timeLeft, questionLeft, value, revealed }: Qui
                             )}
                         >
                             <Coins aria-hidden="true" className="size-4 text-warning" />
-                            Pièces
+                            {i18n.t("quiz.multiplier")}
                             <span key={value} className="pop inline-block text-lg">
                                 ×{value}
                             </span>
@@ -99,17 +103,11 @@ export function QuizStatus({ run, timeLeft, questionLeft, value, revealed }: Qui
                 </span>
             ) : null}
             {!run.rewarded ? (
-                <p className="text-sm text-muted-foreground">
-                    Entraînement : le défi d’aujourd’hui ne rapporte plus de pièces.
-                </p>
+                <p className="text-sm text-muted-foreground">{i18n.t("quiz.practice")}</p>
             ) : null}
-            {spent ? (
-                <p className="text-sm text-muted-foreground">
-                    Plafond du jour atteint : cette partie ne rapporte plus de pièces.
-                </p>
-            ) : null}
+            {spent ? <p className="text-sm text-muted-foreground">{i18n.t("quiz.spent")}</p> : null}
             <p role="status" className="sr-only">
-                {warned ? `Plus que ${clock} secondes.` : ""}
+                {warned ? i18n.t("quiz.secondsLeft", { count: clock ?? 0 }) : ""}
             </p>
         </div>
     );

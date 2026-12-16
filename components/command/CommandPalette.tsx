@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useEffect, useState } from "react";
 
+import { Text } from "@/components/Text";
 import {
     Dialog,
     DialogDescription,
@@ -20,7 +21,11 @@ const CommandMenu = dynamic(
     () => import("@/components/command/CommandMenu").then((module) => module.CommandMenu),
     {
         ssr: false,
-        loading: () => <p className="p-6 text-center text-sm font-semibold">Chargement…</p>,
+        loading: () => (
+            <p className="p-6 text-center text-sm font-semibold">
+                <Text id="common.loading" />
+            </p>
+        ),
     },
 );
 
@@ -59,10 +64,11 @@ export function CommandPalette() {
             <DialogPortal>
                 <DialogOverlay />
                 <DialogPrimitive.Content className="fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 mx-auto flex max-h-[calc(100dvh-1.5rem)] w-auto max-w-xl flex-col overflow-hidden rounded-3xl border-2 bg-popover text-popover-foreground shadow-lift data-[state=closed]:motion-safe:animate-out data-[state=closed]:motion-safe:fade-out-0 data-[state=closed]:motion-safe:zoom-out-95 data-[state=open]:motion-safe:animate-in data-[state=open]:motion-safe:fade-in-0 data-[state=open]:motion-safe:zoom-in-95 data-[state=open]:motion-safe:slide-in-from-top-4 sm:top-[12dvh]">
-                    <DialogTitle className="sr-only">Recherche rapide</DialogTitle>
+                    <DialogTitle className="sr-only">
+                        <Text id="command.title" />
+                    </DialogTitle>
                     <DialogDescription className="sr-only">
-                        Tapez le nom ou le numéro d’un Pokémon, ou le nom d’une page, puis validez
-                        avec Entrée.
+                        <Text id="command.help" />
                     </DialogDescription>
                     <CommandMenu onNavigate={() => setOpen(false)} />
                 </DialogPrimitive.Content>

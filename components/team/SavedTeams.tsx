@@ -17,9 +17,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { account, useAccount } from "@/hooks/useAccount";
+import { useI18n } from "@/hooks/useI18n";
 import { useTeam } from "@/hooks/useTeam";
 import { openAccountDialog, type SavedTeam, TEAM_NAME_MAX } from "@/lib/account";
 import { API_URL } from "@/lib/api";
+import { errorKey } from "@/lib/errors";
+import type { MessageKey } from "@/lib/i18n";
 import { getMany } from "@/lib/pokemon";
 import type { Outcome } from "@/lib/session";
 
@@ -43,7 +46,8 @@ function MemberTeams({ owner }: MemberTeamsProps) {
     const { ids, replace, ready } = useTeam();
     const [teams, setTeams] = useState<SavedTeam[] | null>(null);
     const [name, setName] = useState("");
-    const [error, setError] = useState("");
+    const [error, setError] = useState<MessageKey | null>(null);
+    const i18n = useI18n();
     const [busy, setBusy] = useState(false);
     const [doomed, setDoomed] = useState<SavedTeam | null>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
@@ -53,7 +57,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
     const receive = (answer: Outcome<{ teams: SavedTeam[] }>) => {
         if (answer.ok) setTeams(answer.teams);
 
-        setError(answer.ok ? "" : answer.message);
+        setError(answer.ok ? null : errorKey(answer.code, "team"));
 
         return answer.ok;
     };
@@ -66,11 +70,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
         const title = name.trim();
 
         if (!title || ids.length === 0) {
-            setError(
-                title
-                    ? "Ajoutez au moins un Pokémon à votre équipe avant de l’enregistrer."
-                    : "Donnez un nom à l’équipe.",
-            );
+            setError(title ? "saved.needMember" : "saved.needName");
             nameRef.current?.focus();
 
             return;
@@ -80,7 +80,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
 
         if (receive(await account.saveTeam(title, ids))) {
             setName("");
-            toast.success(`Équipe « ${title} » enregistrée.`);
+            toast.success(i18n.t("saved.saved", { name: title }));
         }
 
         setBusy(false);
@@ -90,9 +90,9 @@ function MemberTeams({ owner }: MemberTeamsProps) {
         const previous = ids;
 
         replace(team.ids);
-        toast.success(`Équipe « ${team.name} » chargée.`, {
+        toast.success(i18n.t("saved.loaded", { name: team.name }), {
             duration: 10000,
-            action: { label: "Annuler", onClick: () => replace(previous) },
+            action: { label: i18n.t("common.undo"), onClick: () => replace(previous) },
         });
     };
 
@@ -104,7 +104,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
         setBusy(true);
 
         if (receive(await account.deleteTeam(team.id))) {
-            toast.success(`Équipe « ${team.name} » supprimée.`);
+            toast.success(i18n.t("saved.deleted", { name: team.name }));
         }
 
         setBusy(false);
@@ -118,7 +118,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
             if (!current) return;
 
             if (answer.ok) setTeams(answer.teams);
-            else setError(answer.message);
+            else setError(errorKey(answer.code, "team"));
         });
 
         return () => {
@@ -134,13 +134,11 @@ function MemberTeams({ owner }: MemberTeamsProps) {
                 tabIndex={-1}
                 className="text-xl font-bold outline-none max-[18rem]:text-base"
             >
-                Mes équipes enregistrées
+                {i18n.t("saved.title")}
             </h2>
-            <p className="text-sm text-muted-foreground">
-                Enregistrées sur le compte {owner}, vous les retrouvez aussi sur le Pokédex en PHP.
-            </p>
+            <p className="text-sm text-muted-foreground">{i18n.t("saved.note", { name: owner })}</p>
             <form noValidate onSubmit={save} className="grid gap-1.5">
-                <Label htmlFor={`${id}-name`}>Nom de l’équipe actuelle</Label>
+                <Label htmlFor={`${id}-name`}>{i18n.t("saved.currentName")}</Label>
                 <div className="flex flex-wrap gap-2">
                     <Input
                         ref={nameRef}
@@ -157,7 +155,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
                         className="min-h-12 grow sm:grow-0 max-[18rem]:px-1 max-[18rem]:has-[>svg]:px-1 max-[18rem]:[&>svg]:hidden"
                     >
                         <Save aria-hidden="true" />
-                        Enregistrer
+                        {i18n.t("saved.save")}
                     </Button>
                 </div>
             </form>
@@ -168,18 +166,18 @@ function MemberTeams({ owner }: MemberTeamsProps) {
                 {error ? (
                     <>
                         <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-                        <span>{error}</span>
+                        <span>{i18n.t(error)}</span>
                     </>
                 ) : null}
             </p>
             {teams === null ? (
                 error ? null : (
                     <p role="status" className="text-sm text-muted-foreground">
-                        Chargement de vos équipes…
+                        {i18n.t("saved.loading")}
                     </p>
                 )
             ) : teams.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Aucune équipe enregistrée.</p>
+                <p className="text-sm text-muted-foreground">{i18n.t("saved.none")}</p>
             ) : (
                 <ul className="grid gap-2 md:grid-cols-2">
                     {teams.map((team) => (
@@ -205,19 +203,19 @@ function MemberTeams({ owner }: MemberTeamsProps) {
                                     variant="outline"
                                     className="max-[18rem]:px-1 max-[18rem]:has-[>svg]:px-1 max-[18rem]:[&>svg]:hidden"
                                     onClick={() => load(team)}
-                                    aria-label={`Charger l’équipe ${team.name}`}
+                                    aria-label={i18n.t("saved.loadName", { name: team.name })}
                                 >
                                     <FolderOpen aria-hidden="true" />
-                                    Charger
+                                    {i18n.t("saved.load")}
                                 </Button>
                                 <Button
                                     variant="ghost"
                                     className="max-[18rem]:px-1 max-[18rem]:has-[>svg]:px-1 max-[18rem]:[&>svg]:hidden"
                                     onClick={() => setDoomed(team)}
-                                    aria-label={`Supprimer l’équipe ${team.name}`}
+                                    aria-label={i18n.t("saved.deleteName", { name: team.name })}
                                 >
                                     <Trash2 aria-hidden="true" />
-                                    Supprimer
+                                    {i18n.t("saved.delete")}
                                 </Button>
                             </div>
                         </li>
@@ -234,11 +232,10 @@ function MemberTeams({ owner }: MemberTeamsProps) {
                 >
                     <DialogHeader className="text-left">
                         <DialogTitle className="pr-10 leading-tight max-[18rem]:text-base">
-                            Supprimer cette équipe ?
+                            {i18n.t("saved.confirmTitle")}
                         </DialogTitle>
                         <DialogDescription>
-                            « {doomed?.name} » sera supprimée de votre compte, ici et sur le Pokédex
-                            en PHP. Cette action est définitive.
+                            {i18n.t("saved.confirmText", { name: doomed?.name ?? "" })}
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
@@ -247,7 +244,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
                             className="max-[18rem]:px-1"
                             onClick={() => setDoomed(null)}
                         >
-                            Annuler
+                            {i18n.t("common.cancel")}
                         </Button>
                         <Button
                             variant="destructive"
@@ -255,7 +252,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
                             aria-disabled={busy}
                             onClick={remove}
                         >
-                            Supprimer
+                            {i18n.t("saved.delete")}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -272,6 +269,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
  */
 export function SavedTeams() {
     const { status, username } = useAccount();
+    const i18n = useI18n();
 
     if (!API_URL || status === "unreachable" || status === "off") return null;
 
@@ -280,18 +278,16 @@ export function SavedTeams() {
     return (
         <section id="equipes" aria-labelledby="saved-teams-title" className={CARD}>
             <h2 id="saved-teams-title" className="text-xl font-bold max-[18rem]:text-base">
-                Mes équipes enregistrées
+                {i18n.t("saved.title")}
             </h2>
-            <p className="text-sm text-muted-foreground">
-                Avec un compte, gardez jusqu’à 20 équipes et retrouvez-les sur le Pokédex en PHP.
-            </p>
+            <p className="text-sm text-muted-foreground">{i18n.t("saved.invite")}</p>
             <Button
                 variant="outline"
                 onClick={() => openAccountDialog()}
                 className="justify-self-start max-[18rem]:px-1 max-[18rem]:has-[>svg]:px-1 max-[18rem]:[&>svg]:hidden"
             >
                 <LogIn aria-hidden="true" />
-                Se connecter
+                {i18n.t("account.login")}
             </Button>
         </section>
     );

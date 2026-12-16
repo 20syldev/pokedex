@@ -5,6 +5,8 @@ import { toast } from "sonner";
 
 import { account, accountStore } from "@/hooks/useAccount";
 import { openAccountDialog } from "@/lib/account";
+import { FRENCH, type MessageKey } from "@/lib/i18n";
+import { loadTranslator, readLanguage } from "@/lib/language";
 import type { AccountNotice } from "@/lib/session";
 
 // Pace at which the waiting gains are looked at, they leave at most every ten seconds
@@ -14,28 +16,31 @@ const TICK_MS = 1000;
 const UNSENT_MS = 20_000;
 
 // What the visitor is told when the account changes on its own
-const NOTICES: Record<AccountNotice, string> = {
-    expired: "Votre session a expiré, vous voyez la partie de ce navigateur.",
-    unsent: "Votre session a expiré. Reconnectez-vous sans recharger la page pour envoyer vos gains en attente.",
-    unreachable:
-        "Le serveur des comptes est injoignable, vous voyez la partie de ce navigateur en attendant.",
-    offline: "Le serveur des comptes ne répond pas, vos gains seront envoyés dès que possible.",
-    capped: "Le plafond de pièces du jour de votre compte est atteint, il se renouvelle demain.",
+const NOTICES: Record<AccountNotice, MessageKey> = {
+    expired: "account.notices.expired",
+    unsent: "account.notices.unsent",
+    unreachable: "account.notices.unreachable",
+    offline: "account.notices.offline",
+    capped: "account.notices.capped",
 };
 
 /**
  * Shows the toast of an account notice, an expired session offers to sign in again. With gains
  * still waiting the offer stays longer.
  *
+ * A notice can arrive before the page is drawn in English, so the toast waits for the language.
+ *
  * @param notice - What happened
  */
-function announce(notice: AccountNotice): void {
-    toast(NOTICES[notice], {
+async function announce(notice: AccountNotice): Promise<void> {
+    const i18n = await loadTranslator(readLanguage()).catch(() => FRENCH);
+
+    toast(i18n.t(NOTICES[notice]), {
         id: `account-${notice}`,
         duration: notice === "unsent" ? UNSENT_MS : undefined,
         action:
             notice === "expired" || notice === "unsent"
-                ? { label: "Se reconnecter", onClick: () => openAccountDialog() }
+                ? { label: i18n.t("account.reconnect"), onClick: () => openAccountDialog() }
                 : undefined,
     });
 }
@@ -49,7 +54,7 @@ function announce(notice: AccountNotice): void {
  */
 export function AccountSync() {
     useEffect(() => {
-        const stopNotices = account.onNotice(announce);
+        const stopNotices = account.onNotice((notice) => void announce(notice));
         const stopFollowing = accountStore.subscribe(() => void account.follow());
         const timer = window.setInterval(() => void account.tick(), TICK_MS);
 
