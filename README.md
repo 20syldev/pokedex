@@ -1,7 +1,7 @@
 # Pokédex de poche, vitrine web
 
 Vitrine statique du Pokédex de poche, déployée sur GitHub Pages : <https://dex.sylvain.sh/>.
-Direction visuelle « Dex signé » : coque rouge de Pokédex, papier crème, Poppins, carte de dresseur
+Direction visuelle « Dex signé » : coque rouge de Pokédex, papier crème, Poppins, carte d'auteur
 signée par l’auteur. Pensée d’abord pour le pouce (mobile), vérifiée WCAG 2.2 AA.
 
 ## Stack
