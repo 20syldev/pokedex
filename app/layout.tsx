@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
+import { AccountHost } from "@/components/account/AccountHost";
 import { CommandPalette } from "@/components/command/CommandPalette";
 import { DexShell } from "@/components/DexShell";
 import { MotionSync } from "@/components/MotionSync";
@@ -17,10 +18,19 @@ import { formatCount } from "@/lib/format";
 
 import "./globals.css";
 
-const poppins = Poppins({
-    variable: "--font-poppins",
-    subsets: ["latin"],
-    weight: ["400", "500", "600", "700", "800"],
+// Text face, a self-hosted variable font (SIL Open Font License, see fonts/outfit.OFL.txt)
+const outfit = localFont({
+    src: "./fonts/outfit.woff2",
+    variable: "--font-outfit",
+    weight: "100 900",
+    display: "swap",
+});
+
+// Face of the titles and headings, same license (see fonts/bricolage.OFL.txt)
+const bricolage = localFont({
+    src: "./fonts/bricolage.woff2",
+    variable: "--font-bricolage",
+    weight: "200 800",
     display: "swap",
 });
 
@@ -56,7 +66,7 @@ export const viewport: Viewport = {
 };
 
 /**
- * Root layout: French document, Poppins, theme provider, skip link, command palette, Dex shell with header, footer, bottom tab bar and toast region.
+ * Root layout: French document, the two fonts, theme provider, skip link, command palette, Dex shell with header, footer, bottom tab bar and toast region.
  *
  * Zoom is never disabled and the viewport covers the notch so the safe-area utilities apply.
  * suppressHydrationWarning is required on html because next-themes sets the theme class before
@@ -66,7 +76,11 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
     return (
-        <html lang="fr" className={poppins.variable} suppressHydrationWarning>
+        <html
+            lang="fr"
+            className={`${outfit.variable} ${bricolage.variable}`}
+            suppressHydrationWarning
+        >
             <body className="flex min-h-dvh flex-col font-sans antialiased">
                 <ThemeProvider
                     attribute="class"
@@ -77,6 +91,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
                     <TooltipProvider>
                         <SkipLink />
                         <MotionSync />
+                        <AccountHost />
                         <CommandPalette />
                         <DexShell header={<SiteHeader />}>{children}</DexShell>
                         <SiteFooter />

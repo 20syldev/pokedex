@@ -3,29 +3,24 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/PageShell";
 import { Quiz } from "@/components/quiz/Quiz";
 import { getAll } from "@/lib/pokemon";
-import type { QuizEntry } from "@/lib/quiz";
+import { buildQuizFacts } from "@/lib/quizFacts";
 
 export const metadata: Metadata = {
-    title: "Quiz : qui est ce Pokémon ?",
+    title: "Quiz Pokémon",
     description:
-        "Reconnaissez dix Pokémon à leur silhouette, gagnez des pièces et complétez votre Pokédex.",
+        "Silhouettes, types, évolutions, descriptions : quatre modes de quiz et un défi chaque jour pour gagner des pièces.",
 };
 
-// Compact entries for the client quiz, so the full dataset (about 660 KB) never reaches the browser
-const ENTRIES: QuizEntry[] = getAll().map((pokemon) => ({
-    id: pokemon.id,
-    name: pokemon.name,
-    types: pokemon.types,
-    generation: pokemon.generation,
-}));
+// Fact sheets for the client quiz, so the full dataset (about 660 KB) never reaches the browser
+const FACTS = buildQuizFacts(getAll());
 
 /**
- * Quiz page: the silhouette game, built on the server from the compact entries.
+ * Quiz page: the questions are drawn in the browser from the facts built on the server.
  */
 export default function QuizPage() {
     return (
-        <PageShell title="Quiz" subtitle="Qui est ce Pokémon ?">
-            <Quiz entries={ENTRIES} />
+        <PageShell title="Quiz" subtitle="Testez vos connaissances Pokémon">
+            <Quiz facts={FACTS} />
         </PageShell>
     );
 }

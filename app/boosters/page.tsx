@@ -22,11 +22,7 @@ export default function BoostersPage() {
     const entries = buildEntries(getAll());
 
     return (
-        <PageShell
-            title="Boosters"
-            subtitle="Ouvrez des paquets de cinq cartes"
-            actions={<CoinBalance />}
-        >
+        <PageShell title="Boosters" subtitle="Cinq cartes par paquet" actions={<CoinBalance />}>
             <BoosterGame entries={entries} />
         </PageShell>
     );
