@@ -63,7 +63,7 @@ export function Field({ camera, pops, still, onKeyDown, overlay, children }: Fie
                 onKeyDown={onKeyDown}
                 onDragStart={(event) => event.preventDefault()}
                 {...handlers}
-                className="meadow-view relative h-[clamp(14rem,calc(100dvh-27rem),38rem)] cursor-grab touch-pinch-zoom overflow-clip rounded-3xl bg-(--meadow-ground) shadow-screen active:cursor-grabbing lg:h-[clamp(14rem,calc(100dvh-23.5rem),38rem)]"
+                className="meadow-view relative h-[clamp(14rem,calc(100dvh-27rem),38rem)] cursor-grab touch-pinch-zoom overflow-clip rounded-3xl bg-(--meadow-ground) shadow-screen active:cursor-grabbing lg:h-[clamp(14rem,calc(100dvh-23.5rem),38rem)] min-[150rem]:h-[clamp(14rem,calc(100dvh-23.5rem),48rem)]"
             >
                 <div
                     ref={worldRef}

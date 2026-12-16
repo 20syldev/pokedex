@@ -189,7 +189,7 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                         autoCapitalize="off"
                         spellCheck={false}
                         className={cn(
-                            "h-12 w-full rounded-full border-[1.5px] border-input bg-card pl-12 text-base font-medium hover:border-foreground placeholder:text-muted-foreground",
+                            "h-12 w-full rounded-full border-[1.5px] border-input bg-card pl-12 text-base font-medium hover:border-foreground placeholder:text-muted-foreground max-[22.5rem]:placeholder:text-sm",
                             query === "" ? "pr-4" : "pr-12",
                         )}
                     />

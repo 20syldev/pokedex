@@ -1,16 +1,19 @@
 "use client";
 
 import { PrivacyNote } from "@/components/account/PrivacyNote";
+import { PrivacyLink } from "@/components/privacy/PrivacyLink";
 import { useI18n } from "@/hooks/useI18n";
 import { API_URL } from "@/lib/api";
 
 /**
- * Mandatory credits, trademark notice and what the site keeps, the body of the legal notice dialog.
+ * Mandatory credits, trademark notice, host and what the site keeps, the body of the legal notice
+ * dialog.
  *
  * The account privacy note only shows when the build has accounts, otherwise there is nothing to
- * keep on a server.
+ * keep on a server. The link to the privacy page is there in both cases, inside the note when it
+ * shows.
  *
- * @returns Three titled blocks: credits, trademark and data
+ * @returns Three titled blocks: credits, legal notice and data
  */
 export function Credits() {
     const i18n = useI18n();
@@ -46,13 +49,14 @@ export function Credits() {
                     {i18n.t("legal.notice")}
                 </h3>
                 <p>{i18n.t("legal.trademark")}</p>
+                <p>{i18n.t("legal.hosting")}</p>
             </section>
             <section aria-labelledby="legal-data" className="grid gap-2">
                 <h3 id="legal-data" className="text-base font-bold text-primary-text">
                     {i18n.t("legal.data")}
                 </h3>
                 <p>{i18n.t("legal.dataText")}</p>
-                {API_URL ? <PrivacyNote /> : null}
+                {API_URL ? <PrivacyNote /> : <PrivacyLink />}
             </section>
         </div>
     );

@@ -80,8 +80,8 @@ export function ImportDialog() {
                 }}
                 className="p-4 max-[22rem]:max-w-[calc(100%-0.5rem)] max-[22rem]:p-3 sm:p-6"
             >
-                <DialogHeader className="text-left">
-                    <DialogTitle className="pr-10 leading-tight max-[18rem]:text-base">
+                <DialogHeader>
+                    <DialogTitle className="leading-tight max-[18rem]:text-base">
                         {i18n.t("import.title")}
                     </DialogTitle>
                     <DialogDescription>

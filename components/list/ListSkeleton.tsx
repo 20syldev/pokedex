@@ -19,7 +19,7 @@ export function ListSkeleton() {
                     <div className="h-12 flex-1 rounded-full border bg-card" />
                     <div className="size-12 rounded-full border bg-card" />
                 </div>
-                <div className="grid grid-cols-2 gap-2.5 min-[380px]:grid-cols-3 md:grid-cols-4 md:gap-3 lg:grid-cols-5 xl:grid-cols-6">
+                <div className="grid grid-cols-2 gap-2.5 min-[380px]:grid-cols-3 md:grid-cols-4 md:gap-3 lg:grid-cols-5 xl:grid-cols-6 min-[110rem]:grid-cols-8 min-[150rem]:grid-cols-10">
                     {Array.from({ length: 12 }, (_, index) => (
                         <div
                             key={index}

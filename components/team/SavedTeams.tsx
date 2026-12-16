@@ -137,7 +137,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
                 {i18n.t("saved.title")}
             </h2>
             <p className="text-sm text-muted-foreground">{i18n.t("saved.note", { name: owner })}</p>
-            <form noValidate onSubmit={save} className="grid gap-1.5">
+            <form noValidate onSubmit={save} className="grid gap-1.5 lg:max-w-xl">
                 <Label htmlFor={`${id}-name`}>{i18n.t("saved.currentName")}</Label>
                 <div className="flex flex-wrap gap-2">
                     <Input
@@ -179,7 +179,7 @@ function MemberTeams({ owner }: MemberTeamsProps) {
             ) : teams.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{i18n.t("saved.none")}</p>
             ) : (
-                <ul className="grid gap-2 md:grid-cols-2">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,24rem),1fr))] gap-2">
                     {teams.map((team) => (
                         <li
                             key={team.id}
@@ -230,8 +230,8 @@ function MemberTeams({ owner }: MemberTeamsProps) {
                     }}
                     className="max-[22rem]:max-w-[calc(100%-0.5rem)] max-[22rem]:p-3"
                 >
-                    <DialogHeader className="text-left">
-                        <DialogTitle className="pr-10 leading-tight max-[18rem]:text-base">
+                    <DialogHeader>
+                        <DialogTitle className="leading-tight max-[18rem]:text-base">
                             {i18n.t("saved.confirmTitle")}
                         </DialogTitle>
                         <DialogDescription>

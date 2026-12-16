@@ -3,6 +3,7 @@
 import { CircleAlert, Download, RotateCcw, Upload } from "lucide-react";
 import { type ChangeEvent, type RefObject, useId, useRef, useState } from "react";
 
+import { ShortText } from "@/components/ShortText";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -147,7 +148,13 @@ export function Backup() {
             <p className="text-muted-foreground">
                 {member ? i18n.t("backup.member", { name: username }) : i18n.t("backup.guest")}
             </p>
-            <div className={member ? "grid gap-2" : "grid gap-2 sm:grid-cols-3"}>
+            <div
+                className={
+                    member
+                        ? "grid gap-2 lg:justify-items-start"
+                        : "grid gap-2 sm:flex sm:flex-wrap sm:*:grow lg:*:grow-0"
+                }
+            >
                 <Button
                     variant="outline"
                     disabled={resolving}
@@ -155,7 +162,11 @@ export function Backup() {
                     className={NARROW}
                 >
                     <Download aria-hidden="true" />
-                    {i18n.t("backup.export")}
+                    <ShortText
+                        full={i18n.t("backup.export")}
+                        short={i18n.t("backup.exportShort")}
+                        largeOnly
+                    />
                 </Button>
                 {member ? null : (
                     <>
@@ -166,7 +177,11 @@ export function Backup() {
                             className={NARROW}
                         >
                             <Upload aria-hidden="true" />
-                            {i18n.t("backup.import")}
+                            <ShortText
+                                full={i18n.t("backup.import")}
+                                short={i18n.t("backup.importShort")}
+                                largeOnly
+                            />
                         </Button>
                         <Button
                             ref={resetRef}

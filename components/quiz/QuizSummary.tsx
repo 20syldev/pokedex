@@ -42,7 +42,8 @@ const FIGURE =
  * Focus moves to the heading when the screen appears, and the heading carries the score so a
  * screen reader announces the result at once. The coins were already credited answer by answer,
  * this only reports them. The next steps come before the long recap, whose lines say success or
- * failure in words next to their icon and link to the Pokedex page.
+ * failure in words next to their icon and link to the Pokedex page. From 1280 px the recap has a
+ * column of its own beside the result.
  *
  * @param run - The finished run
  * @param questions - The questions answered, in order
@@ -80,92 +81,103 @@ export function QuizSummary({
     }, []);
 
     return (
-        <section aria-labelledby={titleId} className="grid gap-5">
-            <div className="grid justify-items-center gap-2 rounded-3xl border bg-card p-5 text-center shadow-card">
-                <h2
-                    id={titleId}
-                    ref={headingRef}
-                    tabIndex={-1}
-                    className="text-xl font-bold outline-none"
-                >
-                    {i18n.t("quiz.summaryTitle", { title, score })}
-                </h2>
-                <p aria-hidden="true" className="pop text-5xl font-extrabold tabular-nums">
-                    {progress.correct}
-                    {endless ? null : (
-                        <span className="text-2xl text-muted-foreground"> / {total}</span>
-                    )}
-                </p>
-                <p className="text-muted-foreground">
-                    {scoreMessage(progress.correct, total, i18n)}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                    {i18n.t(`quiz.modes.${mode}.label`)},{" "}
-                    {i18n.t(`quiz.difficulties.${run.difficulty}.label`)}
-                </p>
-            </div>
-            <dl className="grid grid-cols-1 gap-3 min-[23.75rem]:grid-cols-3">
-                <div className={FIGURE}>
-                    <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Coins aria-hidden="true" className="size-5 shrink-0 text-warning" />
-                        {i18n.t("quiz.earned")}
-                    </dt>
-                    <dd className="font-bold">
-                        +{reward.total}
-                        {reward.bonus > 0 ? (
-                            <span className="block text-sm font-semibold text-success">
-                                {i18n.t("quiz.perfectBonus", { bonus: reward.bonus })}
-                            </span>
-                        ) : null}
-                    </dd>
+        <section
+            aria-labelledby={titleId}
+            className="grid gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:items-start xl:gap-x-8"
+        >
+            <div className="contents xl:grid xl:content-start xl:gap-5">
+                <div className="grid justify-items-center gap-2 rounded-3xl border bg-card p-5 text-center shadow-card">
+                    <h2
+                        id={titleId}
+                        ref={headingRef}
+                        tabIndex={-1}
+                        className="text-xl font-bold outline-none"
+                    >
+                        {i18n.t("quiz.summaryTitle", { title, score })}
+                    </h2>
+                    <p aria-hidden="true" className="pop text-5xl font-extrabold tabular-nums">
+                        {progress.correct}
+                        {endless ? null : (
+                            <span className="text-2xl text-muted-foreground"> / {total}</span>
+                        )}
+                    </p>
+                    <p className="text-muted-foreground">
+                        {scoreMessage(progress.correct, total, i18n)}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                        {i18n.t(`quiz.modes.${mode}.label`)},{" "}
+                        {i18n.t(`quiz.difficulties.${run.difficulty}.label`)}
+                    </p>
                 </div>
-                <div className={FIGURE}>
-                    <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Flame aria-hidden="true" className="size-5 shrink-0 text-primary-text" />
-                        {i18n.t("quiz.bestStreak")}
-                    </dt>
-                    <dd className="font-bold">{progress.bestStreak}</dd>
+                <dl className="grid grid-cols-1 gap-3 min-[23.75rem]:grid-cols-3">
+                    <div className={FIGURE}>
+                        <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Coins aria-hidden="true" className="size-5 shrink-0 text-warning" />
+                            {i18n.t("quiz.earned")}
+                        </dt>
+                        <dd className="font-bold">
+                            +{reward.total}
+                            {reward.bonus > 0 ? (
+                                <span className="block text-sm font-semibold text-success">
+                                    {i18n.t("quiz.perfectBonus", { bonus: reward.bonus })}
+                                </span>
+                            ) : null}
+                        </dd>
+                    </div>
+                    <div className={FIGURE}>
+                        <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Flame
+                                aria-hidden="true"
+                                className="size-5 shrink-0 text-primary-text"
+                            />
+                            {i18n.t("quiz.bestStreak")}
+                        </dt>
+                        <dd className="font-bold">{progress.bestStreak}</dd>
+                    </div>
+                    <div className={FIGURE}>
+                        <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <CircleCheck
+                                aria-hidden="true"
+                                className="size-5 shrink-0 text-success"
+                            />
+                            {i18n.t("quiz.best")}
+                        </dt>
+                        <dd className="font-bold">
+                            {best}
+                            {endless ? "" : ` / ${total}`}
+                            {record ? (
+                                <span className="block text-sm font-semibold text-success">
+                                    {i18n.t("quiz.newBest")}
+                                </span>
+                            ) : null}
+                        </dd>
+                    </div>
+                </dl>
+                {!run.rewarded ? (
+                    <p className="text-center text-sm text-muted-foreground">
+                        {i18n.t("quiz.practiceSummary")}
+                    </p>
+                ) : run.capped ? (
+                    <p className="text-center text-sm text-muted-foreground">
+                        {i18n.t("quiz.cappedSummary")}
+                    </p>
+                ) : null}
+                <div className="grid gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap">
+                    <Button size="lg" onClick={onRestart} className="sm:col-span-2">
+                        <RotateCcw aria-hidden="true" />
+                        {i18n.t(mode === "daily" ? "quiz.replayFree" : "quiz.replay")}
+                    </Button>
+                    <Button variant="outline" onClick={onChangeMode}>
+                        <Settings2 aria-hidden="true" />
+                        {i18n.t("quiz.changeMode")}
+                    </Button>
+                    <Button asChild variant="outline">
+                        <Link href="/boosters/">
+                            <PackageOpen aria-hidden="true" />
+                            {i18n.t("quiz.spend")}
+                        </Link>
+                    </Button>
                 </div>
-                <div className={FIGURE}>
-                    <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-success" />
-                        {i18n.t("quiz.best")}
-                    </dt>
-                    <dd className="font-bold">
-                        {best}
-                        {endless ? "" : ` / ${total}`}
-                        {record ? (
-                            <span className="block text-sm font-semibold text-success">
-                                {i18n.t("quiz.newBest")}
-                            </span>
-                        ) : null}
-                    </dd>
-                </div>
-            </dl>
-            {!run.rewarded ? (
-                <p className="text-center text-sm text-muted-foreground">
-                    {i18n.t("quiz.practiceSummary")}
-                </p>
-            ) : run.capped ? (
-                <p className="text-center text-sm text-muted-foreground">
-                    {i18n.t("quiz.cappedSummary")}
-                </p>
-            ) : null}
-            <div className="grid gap-2 sm:grid-cols-2">
-                <Button size="lg" onClick={onRestart} className="sm:col-span-2">
-                    <RotateCcw aria-hidden="true" />
-                    {i18n.t(mode === "daily" ? "quiz.replayFree" : "quiz.replay")}
-                </Button>
-                <Button variant="outline" onClick={onChangeMode}>
-                    <Settings2 aria-hidden="true" />
-                    {i18n.t("quiz.changeMode")}
-                </Button>
-                <Button asChild variant="outline">
-                    <Link href="/boosters/">
-                        <PackageOpen aria-hidden="true" />
-                        {i18n.t("quiz.spend")}
-                    </Link>
-                </Button>
             </div>
             {questions.length > 0 ? (
                 <div className="grid gap-2">

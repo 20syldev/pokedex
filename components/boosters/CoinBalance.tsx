@@ -17,9 +17,9 @@ export function CoinBalance() {
     const { coins, ready } = useCollection();
 
     return (
-        <p className="inline-flex min-h-11 max-w-full flex-wrap items-center justify-center gap-2 rounded-full border-2 bg-card px-4 text-sm font-semibold">
+        <p className="inline-flex min-h-11 max-w-full flex-wrap items-center justify-center gap-2 rounded-full border-2 bg-card px-4 text-sm font-semibold max-[25rem]:px-3">
             <Coins className="size-5 text-warning" aria-hidden="true" />
-            <span>{i18n.t("coins.label")}</span>
+            <span className="max-[25rem]:sr-only">{i18n.t("coins.label")}</span>
             <span className="text-base font-extrabold tabular-nums">
                 {ready ? formatCount(coins, i18n.lang) : "-"}
             </span>

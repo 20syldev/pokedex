@@ -63,7 +63,7 @@ export function DropRates({ pool, state, total }: DropRatesProps) {
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-[calc(100%-1.5rem)] gap-5 p-5 sm:max-w-xl">
-                <DialogHeader className="pr-10">
+                <DialogHeader>
                     <DialogTitle className="text-xl leading-tight">
                         {i18n.t("boosters.rates")}
                     </DialogTitle>

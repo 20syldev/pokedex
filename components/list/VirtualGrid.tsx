@@ -44,12 +44,14 @@ function subscribeResize(notify: () => void): () => void {
  * The width is scaled by the root font size so a larger text size (a phone font scale or a text only zoom) gets
  * fewer, wider columns and the card names are never clipped.
  *
- * @returns 1 column below 240 px wide at the default text size, 2 below 380 px, then 3, 4 from 768 px, 5 from 1024 px and 6 from 1280 px
+ * @returns 1 column below 240 px wide at the default text size, 2 below 380 px, then 3, 4 from 768 px, 5 from 1024 px, 6 from 1280 px, 8 from 1760 px and 10 from 2400 px
  */
 function readColumns(): number {
     const root = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const width = (window.innerWidth / root) * 16;
 
+    if (width >= 2400) return 10;
+    if (width >= 1760) return 8;
     if (width >= 1280) return 6;
     if (width >= 1024) return 5;
     if (width >= 768) return 4;

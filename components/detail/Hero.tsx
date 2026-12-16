@@ -68,6 +68,8 @@ function Neighbour({ pokemon, direction }: NeighbourProps) {
 /**
  * Colored top of the detail page: back link, number, name, category, artwork and neighbours.
  *
+ * The back link is for phones and tablets only: from 1024 px the header menu is there, and the name
+ * shares its row with the number.
  * The gradient and the text pair come from the primary type tokens (dex-hero), so contrast holds
  * for every type in both themes. The name is drawn here and hidden from assistive technology
  * because the page already exposes it as the h1. Decorative circles echo a Poke Ball.
@@ -98,32 +100,34 @@ export function Hero({ pokemon: record, previous, next, className }: HeroProps) 
                 className="absolute top-12 right-1 size-12 rounded-full border-8 border-on-type/10"
             />
 
-            <div className="relative flex items-center justify-between gap-3">
-                <Link
-                    href="/"
-                    className="press group -ml-1.5 grid size-11 place-items-center rounded-lg hover:bg-on-type/20 active:bg-on-type/35"
-                >
-                    <ArrowLeft
-                        aria-hidden="true"
-                        className="size-7 transition-[scale] group-hover:zoom-art group-focus-visible:zoom-art"
-                    />
-                    <span className="sr-only">{i18n.t("common.backToDex")}</span>
-                </Link>
-                <p className="inline-flex min-h-8 items-center rounded-full border-2 border-on-type/70 bg-on-type/15 px-3 text-base font-extrabold tabular-nums">
-                    {formatNumber(pokemon.id)}
-                </p>
-            </div>
+            <div className="relative grid gap-3 lg:flex lg:items-start lg:justify-between">
+                <div className="flex items-center justify-between gap-3 lg:order-last">
+                    <Link
+                        href="/"
+                        className="press group -ml-1.5 grid size-11 place-items-center rounded-lg hover:bg-on-type/20 active:bg-on-type/35 lg:hidden"
+                    >
+                        <ArrowLeft
+                            aria-hidden="true"
+                            className="size-7 transition-[scale] group-hover:zoom-art group-focus-visible:zoom-art"
+                        />
+                        <span className="sr-only">{i18n.t("common.backToDex")}</span>
+                    </Link>
+                    <p className="inline-flex min-h-8 items-center rounded-full border-2 border-on-type/70 bg-on-type/15 px-3 text-base font-extrabold tabular-nums">
+                        {formatNumber(pokemon.id)}
+                    </p>
+                </div>
 
-            <div className="relative px-1">
-                <p
-                    aria-hidden="true"
-                    className="font-heading text-4xl leading-tight font-extrabold [overflow-wrap:anywhere] max-[14rem]:text-xl"
-                >
-                    {pokemon.name}
-                </p>
-                <p lang={pokemon.genusLang} className="text-sm font-semibold">
-                    {pokemon.genus}
-                </p>
+                <div className="min-w-0 px-1">
+                    <p
+                        aria-hidden="true"
+                        className="font-heading text-4xl leading-tight font-extrabold [overflow-wrap:anywhere] max-[14rem]:text-xl"
+                    >
+                        {pokemon.name}
+                    </p>
+                    <p lang={pokemon.genusLang} className="text-sm font-semibold">
+                        {pokemon.genus}
+                    </p>
+                </div>
             </div>
 
             <div className="relative grid justify-items-center">

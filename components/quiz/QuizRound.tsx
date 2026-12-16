@@ -42,7 +42,9 @@ interface QuizRoundProps {
  * answer moves focus to the Next button in the sticky bar. The feedback lives in a polite status
  * region that keeps the room of its longest lines, and the types and the Pokedex link come under
  * the answers, so nothing moves the answers once one is picked. A question of a time attack never
- * times out, its timer only lowers what the answer pays.
+ * times out, its timer only lowers what the answer pays. From 1024 px the question and its picture
+ * sit on the left and the answers on the right; a comparison, whose pictures are the answers, keeps
+ * one centered column.
  *
  * @param run - Current run
  * @param question - Question on screen
@@ -120,6 +122,9 @@ export function QuizRound({
         }
     }, [revealed]);
 
+    const single = kind === "heaviest" || kind === "tallest" || kind === "strongest";
+    const column = single ? "contents" : "contents lg:grid lg:content-start lg:gap-3";
+
     const pick = (choiceId: number) => onAnswer(choiceId, left);
 
     const handleKeys = (event: KeyboardEvent<HTMLElement>) => {
@@ -140,9 +145,19 @@ export function QuizRound({
         <section
             aria-labelledby={`${id}-title`}
             onKeyDown={handleKeys}
-            className="grid scroll-mt-3 gap-3"
+            className={cn(
+                "grid scroll-mt-3 gap-3",
+                single
+                    ? "lg:mx-auto lg:w-full lg:max-w-3xl"
+                    : "lg:grid-cols-2 lg:items-start lg:gap-x-8",
+            )}
         >
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <div
+                className={cn(
+                    "flex flex-wrap items-center justify-between gap-x-4 gap-y-2",
+                    !single && "lg:col-span-2",
+                )}
+            >
                 <h2
                     id={`${id}-title`}
                     ref={headingRef}
@@ -169,104 +184,115 @@ export function QuizRound({
                     </span>
                 </p>
             </div>
-            <QuizStatus
-                run={run}
-                timeLeft={timeLeft}
-                questionLeft={left}
-                value={valueAt(left)}
-                revealed={revealed}
-            />
-            <p
-                id={`${id}-prompt`}
-                className="text-center text-lg leading-snug font-bold text-balance"
-            >
-                <Phrase>{question.prompt}</Phrase>
-            </p>
-            <QuestionStage question={question} revealed={revealed} />
-            <div
-                ref={feedbackRef}
-                className="grid min-h-8 items-center justify-items-center text-center"
-            >
-                {longest.map((line) => (
+            <div className={column}>
+                <QuizStatus
+                    run={run}
+                    timeLeft={timeLeft}
+                    questionLeft={left}
+                    value={valueAt(left)}
+                    revealed={revealed}
+                />
+                <p
+                    id={`${id}-prompt`}
+                    className="text-center text-lg leading-snug font-bold text-balance"
+                >
+                    <Phrase>{question.prompt}</Phrase>
+                </p>
+                <QuestionStage question={question} revealed={revealed} />
+            </div>
+            <div className={column}>
+                <div
+                    ref={feedbackRef}
+                    className="grid min-h-8 items-center justify-items-center text-center"
+                >
+                    {longest.map((line) => (
+                        <p
+                            key={line}
+                            aria-hidden="true"
+                            className="invisible col-start-1 row-start-1 flex items-center gap-2 text-lg font-bold"
+                        >
+                            <span className="size-6 shrink-0" />
+                            <span>
+                                <Phrase>{line}</Phrase>
+                            </span>
+                        </p>
+                    ))}
                     <p
-                        key={line}
-                        aria-hidden="true"
-                        className="invisible col-start-1 row-start-1 flex items-center gap-2 text-lg font-bold"
+                        role="status"
+                        aria-live="polite"
+                        className={cn(
+                            "col-start-1 row-start-1 flex items-center gap-2 text-lg font-bold",
+                            result?.outcome === "correct"
+                                ? "text-success"
+                                : "text-destructive-text",
+                        )}
                     >
-                        <span className="size-6 shrink-0" />
-                        <span>
-                            <Phrase>{line}</Phrase>
+                        {result ? (
+                            result.outcome === "correct" ? (
+                                <CircleCheck aria-hidden="true" className="pop size-6 shrink-0" />
+                            ) : (
+                                <CircleX aria-hidden="true" className="pop size-6 shrink-0" />
+                            )
+                        ) : null}
+                        <span key={result?.outcome ?? "open"} className="enter">
+                            <Phrase>{message}</Phrase>
+                            {extra ? ` ${extra}` : ""}
+                            <span className="sr-only">{livesNote}</span>
                         </span>
                     </p>
-                ))}
-                <p
-                    role="status"
-                    aria-live="polite"
-                    className={cn(
-                        "col-start-1 row-start-1 flex items-center gap-2 text-lg font-bold",
-                        result?.outcome === "correct" ? "text-success" : "text-destructive-text",
-                    )}
-                >
-                    {result ? (
-                        result.outcome === "correct" ? (
-                            <CircleCheck aria-hidden="true" className="pop size-6 shrink-0" />
-                        ) : (
-                            <CircleX aria-hidden="true" className="pop size-6 shrink-0" />
-                        )
-                    ) : null}
-                    <span key={result?.outcome ?? "open"} className="enter">
-                        <Phrase>{message}</Phrase>
-                        {extra ? ` ${extra}` : ""}
-                        <span className="sr-only">{livesNote}</span>
-                    </span>
-                </p>
-            </div>
-            <QuizChoices
-                question={question}
-                revealed={revealed}
-                pickedId={result?.pickedId ?? null}
-                labelledBy={`${id}-prompt`}
-                onPick={pick}
-            />
-            {revealed ? (
-                <div className="enter flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
-                    {kind === "evolution" ? null : (
-                        <ul
-                            aria-label={i18n.t("quiz.typesOf", { name: subject.name })}
-                            className="flex gap-2"
-                        >
-                            {subject.types.map((type) => (
-                                <li key={type}>
-                                    <TypeBadge type={type} />
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                    <Button asChild variant="ghost" size="sm" className="text-primary-text">
-                        <Link href={`/pokemon/${pokemonId}/`} target="_blank" rel="noopener">
-                            {i18n.t("quiz.see", { name: pokemonName })}
-                            <ExternalLink aria-hidden="true" />
-                            <span className="sr-only">{i18n.t("quiz.inDex")}</span>
-                        </Link>
-                    </Button>
                 </div>
-            ) : null}
-            {revealed ? (
-                <StickyBar>
-                    <Button ref={nextRef} size="lg" onClick={onNext}>
-                        {i18n.t(over ? "quiz.result" : "quiz.next")}
+                <QuizChoices
+                    question={question}
+                    revealed={revealed}
+                    pickedId={result?.pickedId ?? null}
+                    labelledBy={`${id}-prompt`}
+                    onPick={pick}
+                />
+                {revealed ? (
+                    <div className="enter flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+                        {kind === "evolution" ? null : (
+                            <ul
+                                aria-label={i18n.t("quiz.typesOf", { name: subject.name })}
+                                className="flex gap-2"
+                            >
+                                {subject.types.map((type) => (
+                                    <li key={type}>
+                                        <TypeBadge type={type} />
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <Button asChild variant="ghost" size="sm" className="text-primary-text">
+                            <Link href={`/pokemon/${pokemonId}/`} target="_blank" rel="noopener">
+                                {i18n.t("quiz.see", { name: pokemonName })}
+                                <ExternalLink aria-hidden="true" />
+                                <span className="sr-only">{i18n.t("quiz.inDex")}</span>
+                            </Link>
+                        </Button>
+                    </div>
+                ) : null}
+                {revealed ? (
+                    <StickyBar>
+                        <Button ref={nextRef} size="lg" onClick={onNext}>
+                            {i18n.t(over ? "quiz.result" : "quiz.next")}
+                        </Button>
+                    </StickyBar>
+                ) : (
+                    <p className="hidden text-center text-sm text-muted-foreground pointer-fine:block">
+                        {i18n.t("quiz.keysHint")}
+                    </p>
+                )}
+                {over ? null : (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={onStop}
+                        className="justify-self-center"
+                    >
+                        {i18n.t("quiz.stop")}
                     </Button>
-                </StickyBar>
-            ) : (
-                <p className="hidden text-center text-sm text-muted-foreground pointer-fine:block">
-                    {i18n.t("quiz.keysHint")}
-                </p>
-            )}
-            {over ? null : (
-                <Button variant="ghost" size="sm" onClick={onStop} className="justify-self-center">
-                    {i18n.t("quiz.stop")}
-                </Button>
-            )}
+                )}
+            </div>
         </section>
     );
 }

@@ -10,8 +10,8 @@ import { useQuiz } from "@/hooks/useQuiz";
 import type { QuizFact } from "@/lib/quizFacts";
 import { localizeQuestion } from "@/lib/quizLocale";
 
-// Readable column for every screen of the quiz, centered on wide screens and not selectable
-const FRAME = "game-surface mx-auto w-full max-w-2xl";
+// Column of every screen of the quiz, not selectable, the whole width from 1024 px
+const FRAME = "game-surface mx-auto w-full max-w-2xl lg:max-w-none";
 
 interface QuizProps {
     facts: readonly QuizFact[];

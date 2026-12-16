@@ -4,6 +4,7 @@ import { Copy, Share2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ShortText } from "@/components/ShortText";
 import { Button } from "@/components/ui/button";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useI18n } from "@/hooks/useI18n";
@@ -16,6 +17,7 @@ interface ShareButtonProps {
     getUrl: () => string;
     variant?: "default" | "outline";
     className?: string;
+    compact?: boolean;
 }
 
 /**
@@ -30,6 +32,7 @@ interface ShareButtonProps {
  * @param getUrl - Builds the absolute link at click time, so it always reflects the current state
  * @param variant - Button look, "default" is the primary red key
  * @param className - Extra classes
+ * @param compact - Shortens "Copy the link" below 400 px, to share a row with another button
  */
 export function ShareButton({
     title,
@@ -37,6 +40,7 @@ export function ShareButton({
     getUrl,
     variant = "default",
     className,
+    compact = false,
 }: ShareButtonProps) {
     const i18n = useI18n();
     const ready = useHydrated();
@@ -74,7 +78,13 @@ export function ShareButton({
             className={cn("min-w-0 px-4", className)}
         >
             <Icon aria-hidden="true" />
-            {i18n.t(native ? "share.share" : "share.copy")}
+            {native ? (
+                i18n.t("share.share")
+            ) : compact ? (
+                <ShortText full={i18n.t("share.copy")} short={i18n.t("share.copyShort")} />
+            ) : (
+                i18n.t("share.copy")
+            )}
         </Button>
     );
 }

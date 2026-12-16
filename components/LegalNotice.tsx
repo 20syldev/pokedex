@@ -39,8 +39,8 @@ export function LegalNotice() {
                 <span className="sr-only">{i18n.t("legal.button")}</span>
             </DialogTrigger>
             <DialogContent className="gap-4 p-4 max-[22rem]:max-w-[calc(100%-0.5rem)] max-[22rem]:p-3 sm:p-6">
-                <DialogHeader className="text-left">
-                    <DialogTitle className="pr-10 text-xl leading-tight max-[18rem]:text-base">
+                <DialogHeader>
+                    <DialogTitle className="text-xl leading-tight max-[18rem]:text-base">
                         {i18n.t("legal.title")}
                     </DialogTitle>
                     <DialogDescription>{i18n.t("legal.summary")}</DialogDescription>

@@ -15,7 +15,7 @@ interface QuestionStageProps {
 }
 
 // Room of the picture, the same for every kind so the answers start at the same height
-const STAGE = "h-[min(20dvh,10rem)] sm:h-[min(30dvh,15rem)]";
+const STAGE = "h-[min(20dvh,10rem)] sm:h-[min(30dvh,15rem)] lg:h-[min(44dvh,22rem)]";
 
 /**
  * What a question shows above its answers.
@@ -82,7 +82,7 @@ export function QuestionStage({ question, revealed }: QuestionStageProps) {
 
         case "flavor":
             return (
-                <blockquote className="flex min-h-[min(20dvh,10rem)] items-center justify-center rounded-3xl bg-secondary p-5 text-center text-lg leading-relaxed shadow-screen sm:min-h-[min(30dvh,15rem)]">
+                <blockquote className="flex min-h-[min(20dvh,10rem)] items-center justify-center rounded-3xl bg-secondary p-5 text-center text-lg leading-relaxed shadow-screen sm:min-h-[min(30dvh,15rem)] lg:min-h-[min(44dvh,22rem)]">
                     <p>
                         {(subject.clue ?? "").split(QUIZ_MASK).map((part, position) => (
                             <Fragment key={position}>

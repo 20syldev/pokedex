@@ -22,7 +22,7 @@ type Mode = "login" | "register";
 /**
  * Dialog where a visitor signs in or creates an account, opened by openAccountDialog.
  *
- * It closes on its own once the visitor is identified, and is then forgotten so that a later
+ * From 1024 px the form and what the site keeps sit side by side. It closes on its own once the visitor is identified, and is then forgotten so that a later
  * logout does not bring it back. It hands the focus back to the account
  * button of the header, since the button that opened it may be gone by then. When the server cannot
  * be reached it says so and offers to try again, the site staying usable as a guest.
@@ -68,10 +68,10 @@ export function AccountDialog() {
                     event.preventDefault();
                     document.querySelector<HTMLElement>("[data-account]")?.focus();
                 }}
-                className="p-4 max-[22rem]:max-w-[calc(100%-0.5rem)] max-[22rem]:p-3 sm:p-6"
+                className="p-4 max-[22rem]:max-w-[calc(100%-0.5rem)] max-[22rem]:p-3 sm:p-6 lg:max-w-3xl"
             >
-                <DialogHeader className="text-left">
-                    <DialogTitle className="pr-10 leading-tight max-[18rem]:text-base">
+                <DialogHeader>
+                    <DialogTitle className="leading-tight max-[18rem]:text-base">
                         {i18n.t(register ? "account.register" : "account.login")}
                     </DialogTitle>
                     <DialogDescription>{i18n.t("account.intro")}</DialogDescription>
@@ -88,18 +88,20 @@ export function AccountDialog() {
                         </Button>
                     </div>
                 ) : (
-                    <>
-                        <AccountForm key={mode} mode={register ? "register" : "login"} />
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            className="max-[18rem]:px-1"
-                            onClick={() => setMode(register ? "login" : "register")}
-                        >
-                            {i18n.t(register ? "account.haveOne" : "account.register")}
-                        </Button>
+                    <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+                        <div className="grid gap-4">
+                            <AccountForm key={mode} mode={register ? "register" : "login"} />
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                className="max-[18rem]:px-1"
+                                onClick={() => setMode(register ? "login" : "register")}
+                            >
+                                {i18n.t(register ? "account.haveOne" : "account.register")}
+                            </Button>
+                        </div>
                         <PrivacyNote />
-                    </>
+                    </div>
                 )}
             </DialogContent>
         </Dialog>

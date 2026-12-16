@@ -303,7 +303,7 @@ export function BoosterGame({ entries }: BoosterGameProps) {
     }
 
     return (
-        <div className="game-surface grid gap-4">
+        <div className="game-surface grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-5">
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
                 {announcement?.(i18n)}
             </div>
@@ -322,6 +322,7 @@ export function BoosterGame({ entries }: BoosterGameProps) {
                             sealed
                                 ? "min-h-[clamp(21rem,calc(100dvh-27rem),30rem)]"
                                 : "min-h-[clamp(21rem,58dvh,30rem)]",
+                            "lg:min-h-[clamp(21rem,calc(100dvh-22rem),36rem)]",
                         )}
                     >
                         {skippable ? (
@@ -426,87 +427,94 @@ export function BoosterGame({ entries }: BoosterGameProps) {
                     </p>
                 ) : null}
             </section>
-            <div
-                data-bar=""
-                onKeyDown={ignoreRepeat}
-                className={cn(
-                    "sticky bottom-dock z-20 flex flex-wrap gap-2 rounded-2xl border-2 bg-card p-2 shadow-lift max-[18rem]:p-[6px] lg:mx-auto lg:w-fit lg:max-w-full lg:justify-center",
-                    waiting && insufficient && "max-[18rem]:static",
-                )}
-            >
-                {waiting && insufficient ? (
-                    <p id={messageId} className="basis-full px-2 pt-1 text-sm font-semibold">
-                        {missingText}
-                    </p>
-                ) : null}
-                <Button
-                    ref={primaryRef}
-                    size="lg"
-                    onClick={handlePrimary}
-                    disabled={!ready}
-                    aria-disabled={drawing || (waiting && insufficient) || undefined}
-                    aria-describedby={waiting && insufficient ? messageId : undefined}
-                    aria-label={
-                        label === "boosters.skip" ? i18n.t("boosters.skipLabel") : undefined
-                    }
+            <div className="contents lg:sticky lg:top-4 lg:grid lg:content-start lg:gap-4">
+                <div
+                    data-bar=""
+                    onKeyDown={ignoreRepeat}
                     className={cn(
-                        "min-h-16 min-w-0 shrink grow has-[>svg]:px-3 max-[18rem]:min-h-[56px] aria-disabled:opacity-60 lg:min-w-64 lg:grow-0",
-                        opened && COMPACT,
+                        "sticky bottom-dock z-20 flex flex-wrap gap-2 rounded-2xl border-2 bg-card p-2 shadow-lift max-[18rem]:p-[6px] lg:static lg:flex-col lg:flex-nowrap",
+                        waiting && insufficient && "max-[18rem]:static",
                     )}
                 >
-                    <Icon
-                        aria-hidden="true"
-                        className={drawing ? "motion-safe:animate-spin" : undefined}
-                    />
-                    <span className="grid text-left leading-tight">
-                        <span>{i18n.t(label)}</span>
-                        {waiting ? (
-                            <span className="text-xs font-medium">
-                                {i18n.t("boosters.price", { price: BOOSTER_PRICE })}
-                            </span>
-                        ) : null}
-                    </span>
-                </Button>
-                {opened ? (
+                    {waiting && insufficient ? (
+                        <p
+                            id={messageId}
+                            className="basis-full px-2 pt-1 text-sm font-semibold lg:basis-auto"
+                        >
+                            {missingText}
+                        </p>
+                    ) : null}
                     <Button
-                        variant="outline"
-                        onClick={finish}
+                        ref={primaryRef}
+                        size="lg"
+                        onClick={handlePrimary}
+                        disabled={!ready}
+                        aria-disabled={drawing || (waiting && insufficient) || undefined}
+                        aria-describedby={waiting && insufficient ? messageId : undefined}
+                        aria-label={
+                            label === "boosters.skip" ? i18n.t("boosters.skipLabel") : undefined
+                        }
                         className={cn(
-                            "min-h-16 min-w-0 shrink grow has-[>svg]:px-3 max-[18rem]:hidden lg:grow-0",
-                            COMPACT,
+                            "min-h-16 min-w-0 shrink grow has-[>svg]:px-3 max-[18rem]:min-h-[56px] aria-disabled:opacity-60 lg:grow-0",
+                            opened && COMPACT,
                         )}
                     >
-                        <FastForward aria-hidden="true" />
-                        {i18n.t("boosters.revealAll")}
+                        <Icon
+                            aria-hidden="true"
+                            className={drawing ? "motion-safe:animate-spin" : undefined}
+                        />
+                        <span className="grid text-left leading-tight">
+                            <span>{i18n.t(label)}</span>
+                            {waiting ? (
+                                <span className="text-xs font-medium">
+                                    {i18n.t("boosters.price", { price: BOOSTER_PRICE })}
+                                </span>
+                            ) : null}
+                        </span>
                     </Button>
-                ) : null}
-                {waiting && insufficient ? (
-                    <Button
-                        asChild
-                        size="lg"
-                        variant="outline"
-                        className="min-h-16 min-w-0 shrink grow lg:grow-0"
-                    >
-                        <Link href="/jeux/">
-                            <Coins aria-hidden="true" />
-                            {i18n.t(dailyAvailable ? "boosters.claimMine" : "common.backToGames")}
-                        </Link>
-                    </Button>
-                ) : null}
-            </div>
-            <p className="mx-auto max-w-prose px-1 text-center text-sm text-muted-foreground">
-                {i18n.t("boosters.contents", { size: PACK_SIZE, price: BOOSTER_PRICE })}
-            </p>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-1">
-                <DropRates pool={pool} state={state} total={entries.length} />
-                {ready ? (
-                    <p className="text-sm text-muted-foreground">
-                        {i18n.t("boosters.luck", {
-                            count: Math.min(state.sinceRare, PITY_LIMIT - 1),
-                            limit: PITY_LIMIT - 1,
-                        })}
-                    </p>
-                ) : null}
+                    {opened ? (
+                        <Button
+                            variant="outline"
+                            onClick={finish}
+                            className={cn(
+                                "min-h-16 min-w-0 shrink grow has-[>svg]:px-3 max-[18rem]:hidden lg:grow-0",
+                                COMPACT,
+                            )}
+                        >
+                            <FastForward aria-hidden="true" />
+                            {i18n.t("boosters.revealAll")}
+                        </Button>
+                    ) : null}
+                    {waiting && insufficient ? (
+                        <Button
+                            asChild
+                            size="lg"
+                            variant="outline"
+                            className="min-h-16 min-w-0 shrink grow lg:grow-0"
+                        >
+                            <Link href="/jeux/">
+                                <Coins aria-hidden="true" />
+                                {i18n.t(
+                                    dailyAvailable ? "boosters.claimMine" : "common.backToGames",
+                                )}
+                            </Link>
+                        </Button>
+                    ) : null}
+                </div>
+                <p className="mx-auto max-w-prose px-1 text-center text-sm text-muted-foreground lg:text-left">
+                    {i18n.t("boosters.contents", { size: PACK_SIZE, price: BOOSTER_PRICE })}
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-1">
+                    <DropRates pool={pool} state={state} total={entries.length} />
+                    {ready ? (
+                        <p className="text-sm text-muted-foreground">
+                            {i18n.t("boosters.luck", {
+                                count: Math.min(state.sinceRare, PITY_LIMIT - 1),
+                                limit: PITY_LIMIT - 1,
+                            })}
+                        </p>
+                    ) : null}
+                </div>
             </div>
         </div>
     );

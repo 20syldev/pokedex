@@ -17,7 +17,7 @@ export function CompareLink({ id, name }: Named) {
     const i18n = useI18n();
 
     return (
-        <Button asChild variant="outline" size="lg">
+        <Button asChild variant="outline" size="lg" className="lg:justify-self-start">
             <Link href={{ pathname: "/comparer", query: { a: id } }} className="scroll-mb-28">
                 <GitCompareArrows aria-hidden="true" />
                 {i18n.t("detail.compare")}

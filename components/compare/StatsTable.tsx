@@ -4,6 +4,7 @@ import { Trophy } from "lucide-react";
 
 import { SERIES } from "@/components/compare/series";
 import { SeriesMarker } from "@/components/compare/SeriesMarker";
+import { ShortText } from "@/components/ShortText";
 import { useI18n } from "@/hooks/useI18n";
 import { type CompareEntry, statRows } from "@/lib/compare";
 import { cn } from "@/lib/utils";
@@ -47,7 +48,7 @@ export function StatsTable({ entries, slots }: StatsTableProps) {
                             <span className="sr-only">
                                 {i18n.t("common.prefix", { label: SERIES[slots[index]].letter })}
                             </span>
-                            {entry.name}
+                            <ShortText full={entry.name} short={SERIES[slots[index]].letter} />
                         </th>
                     ))}
                 </tr>

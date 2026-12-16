@@ -50,3 +50,32 @@ export function LanguageSwitch({ className }: LanguageSwitchProps) {
         </div>
     );
 }
+
+/**
+ * Single key of compact headers, showing and named after the language it switches to.
+ *
+ * It is round at the normal text size and widens with its two letters when the text is larger.
+ *
+ * @param className - Extra classes of the key
+ * @returns The button
+ */
+export function LanguageKey({ className }: LanguageSwitchProps) {
+    const { lang } = useI18n();
+    const other = LANGUAGES.find((option) => option !== lang) ?? lang;
+
+    return (
+        <button
+            type="button"
+            data-language-key=""
+            lang={other}
+            aria-label={NAMES[other].long}
+            onClick={() => chooseLanguage(other)}
+            className={cn(
+                "press grid h-[44px] min-w-[44px] px-[6px] max-[22.5rem]:h-[40px] max-[22.5rem]:min-w-[40px] shrink-0 cursor-pointer select-none place-items-center rounded-full border-2 border-white/60 bg-black/20 text-sm font-bold text-shell-foreground transition-[background-color,border-color,scale] hover:border-white hover:bg-black/30 active:border-white active:bg-black/45",
+                className,
+            )}
+        >
+            {NAMES[other].short}
+        </button>
+    );
+}

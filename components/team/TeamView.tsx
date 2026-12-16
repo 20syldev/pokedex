@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { DocumentTitle } from "@/components/DocumentTitle";
 import { EmptyState } from "@/components/EmptyState";
 import { PageShell } from "@/components/PageShell";
+import { ShortText } from "@/components/ShortText";
 import { ActionBar } from "@/components/team/ActionBar";
 import { SavedTeams } from "@/components/team/SavedTeams";
 import { ShareButton } from "@/components/team/ShareButton";
@@ -99,7 +100,7 @@ function TeamActions({ ids, members, adopt }: TeamActionsProps) {
             {adopt ? (
                 <Button type="button" size="lg" onClick={adopt} className="min-w-0 px-4">
                     <Users aria-hidden="true" />
-                    {i18n.t("team.adopt")}
+                    <ShortText full={i18n.t("team.adopt")} short={i18n.t("team.adoptShort")} />
                 </Button>
             ) : null}
             <ShareButton
@@ -107,6 +108,7 @@ function TeamActions({ ids, members, adopt }: TeamActionsProps) {
                 text={i18n.t("team.shareText")}
                 getUrl={getUrl}
                 variant={adopt ? "outline" : "default"}
+                compact
             />
             {adopt ? null : (
                 <Button
@@ -122,7 +124,10 @@ function TeamActions({ ids, members, adopt }: TeamActionsProps) {
                     ) : (
                         <Download aria-hidden="true" />
                     )}
-                    {i18n.t("team.download")}
+                    <ShortText
+                        full={i18n.t("team.download")}
+                        short={i18n.t("team.downloadShort")}
+                    />
                 </Button>
             )}
             <p role="status" className="sr-only">
