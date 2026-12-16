@@ -1,3 +1,4 @@
+import { TypeIcon } from "@/components/TypeIcon";
 import { typeName } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { PokemonType } from "@/types/pokemon";
@@ -9,10 +10,10 @@ interface TypeBadgeProps {
 }
 
 /**
- * Pill showing a Pokemon type, filled with the type color and always carrying its French name.
+ * Pill showing a Pokemon type: its icon and its French name on the type color.
  *
- * The name is real text, so the type is never conveyed by color alone. Text and fill come from the
- * paired type tokens, checked at 4.5:1 in both themes.
+ * The name is real text, so the type is never conveyed by color or by the icon alone. Text and fill
+ * come from the paired type tokens, checked at 4.5:1 in both themes.
  *
  * @param type - Type id, for example "fire"
  * @param size - "md" (24 px tall, default) or "lg" (32 px tall)
@@ -23,11 +24,12 @@ export function TypeBadge({ type, size = "md", className }: TypeBadgeProps) {
         <span
             data-type={type}
             className={cn(
-                "inline-flex items-center justify-center rounded-full bg-type font-bold whitespace-nowrap text-on-type",
-                size === "lg" ? "min-h-8 px-4 text-sm" : "min-h-6 px-3 text-xs",
+                "inline-flex items-center justify-center gap-1 rounded-full bg-type font-bold whitespace-nowrap text-on-type",
+                size === "lg" ? "min-h-8 pr-3.5 pl-1 text-sm" : "min-h-6 pr-2.5 pl-0.5 text-xs",
                 className,
             )}
         >
+            <TypeIcon type={type} className={size === "lg" ? "size-6 [&>svg]:size-4" : undefined} />
             {typeName(type)}
         </span>
     );

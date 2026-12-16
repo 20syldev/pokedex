@@ -1,6 +1,7 @@
 import { RotateCcw, X } from "lucide-react";
 import { useRef } from "react";
 
+import { TypeIcon } from "@/components/TypeIcon";
 import { Button } from "@/components/ui/button";
 import { type ActiveFilter, clearFilters, type ListState } from "@/lib/listQuery";
 
@@ -52,6 +53,7 @@ export function ActiveFilters({ entries, onChange, onEmptied }: ActiveFiltersPro
                             onClick={() => remove(entry, index)}
                             className="press group inline-flex min-h-11 animate-in items-center gap-1.5 rounded-full border-2 border-foreground bg-secondary py-1 pr-3 pl-4 text-sm font-semibold zoom-in-90 fade-in-0 hover:border-primary-text hover:bg-muted active:bg-secondary-press"
                         >
+                            {entry.type ? <TypeIcon type={entry.type} /> : null}
                             {entry.label}
                             <span className="sr-only">, retirer ce filtre</span>
                             <X

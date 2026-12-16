@@ -133,7 +133,7 @@ export function Summary({ entries }: SummaryProps) {
             <h2 id={titleId} className="text-xl font-bold">
                 Progression
             </h2>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1">
                 <Meter
                     icon={CircleCheck}
                     title="Capturés"
@@ -163,8 +163,8 @@ export function Summary({ entries }: SummaryProps) {
                 </span>
             </p>
             <Collapsible.Root className="rounded-2xl border bg-card shadow-card">
-                <Collapsible.Trigger className="group press flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-4 text-left font-bold hover:bg-secondary active:bg-secondary-press">
-                    Détail par génération et par type
+                <Collapsible.Trigger className="group press flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-4 text-left font-bold hover:bg-secondary active:bg-secondary-press max-[22rem]:text-sm">
+                    Détail par génération et type
                     <ChevronDown
                         aria-hidden="true"
                         className="size-5 shrink-0 transition-[rotate] duration-300 group-data-[state=open]:rotate-180"
@@ -173,9 +173,13 @@ export function Summary({ entries }: SummaryProps) {
                 <Collapsible.Content className="overflow-hidden duration-300 ease-dex data-[state=closed]:animate-collapsible-up data-[state=closed]:fill-mode-forwards data-[state=open]:animate-collapsible-down">
                     <div className="px-3 pt-2 pb-3">
                         <Tabs defaultValue="generation">
-                            <TabsList className="w-full">
-                                <TabsTrigger value="generation">Par génération</TabsTrigger>
-                                <TabsTrigger value="type">Par type</TabsTrigger>
+                            <TabsList className="h-auto w-full flex-wrap">
+                                <TabsTrigger value="generation" className="whitespace-normal">
+                                    Par génération
+                                </TabsTrigger>
+                                <TabsTrigger value="type" className="whitespace-normal">
+                                    Par type
+                                </TabsTrigger>
                             </TabsList>
                             <TabsContent value="generation" className="pt-2">
                                 <ul className="grid gap-2 lg:grid-cols-2">

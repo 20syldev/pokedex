@@ -141,7 +141,6 @@ export function CompareView() {
                             title="Comparaison de Pokémon"
                             text={compareVerdict(entries)}
                             getUrl={getUrl}
-                            className="col-span-2 lg:col-span-1"
                         />
                     </ActionBar>
                     <section
@@ -167,14 +166,17 @@ export function CompareView() {
             ) : (
                 <section
                     aria-labelledby="compare-hint-title"
-                    className="flex gap-3 rounded-2xl border bg-card p-4"
+                    className="flex gap-3 rounded-2xl border bg-card p-4 max-[14rem]:flex-col max-[14rem]:p-3"
                 >
                     <GitCompareArrows
                         className="mt-1 size-6 shrink-0 text-primary-text"
                         aria-hidden="true"
                     />
                     <div className="grid gap-1">
-                        <h2 id="compare-hint-title" className="text-lg font-bold">
+                        <h2
+                            id="compare-hint-title"
+                            className="text-lg font-bold max-[14rem]:text-sm"
+                        >
                             Choisissez deux Pokémon
                         </h2>
                         <p className="text-sm text-muted-foreground">

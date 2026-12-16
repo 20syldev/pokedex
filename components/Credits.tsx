@@ -11,14 +11,14 @@ export function Credits() {
                 Design adapté du{" "}
                 <a
                     href="https://www.figma.com/community/file/979132880663340794"
-                    className="font-semibold text-foreground underline underline-offset-4 hover:text-primary-text active:opacity-70"
+                    className="link-fill font-semibold text-foreground underline underline-offset-4 active:opacity-70"
                 >
                     Pokédex de Ricardo Schiniegoski
                 </a>{" "}
                 (CC BY 4.0). Données et illustrations&nbsp;:{" "}
                 <a
                     href="https://pokeapi.co/"
-                    className="font-semibold text-foreground underline underline-offset-4 hover:text-primary-text active:opacity-70"
+                    className="link-fill font-semibold text-foreground underline underline-offset-4 active:opacity-70"
                 >
                     PokéAPI
                 </a>

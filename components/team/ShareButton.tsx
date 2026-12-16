@@ -69,7 +69,7 @@ export function ShareButton({
             size="lg"
             aria-disabled={busy}
             onClick={handleClick}
-            className={cn("min-w-0 px-4 whitespace-normal", className)}
+            className={cn("min-w-0 px-4", className)}
         >
             <Icon aria-hidden="true" />
             {native ? "Partager" : "Copier le lien"}

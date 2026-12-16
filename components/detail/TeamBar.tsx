@@ -96,9 +96,11 @@ export function TeamBar({ id, name }: TeamBarProps) {
                     ajouter {name}.{" "}
                     <Link
                         href="/equipe"
-                        className="inline-flex min-h-11 items-center font-bold text-primary-text underline underline-offset-4 hover:text-foreground active:opacity-70"
+                        className="inline-flex min-h-11 items-center font-bold text-primary-text active:opacity-70"
                     >
-                        Gérer l’équipe
+                        <span className="link-fill underline underline-offset-4">
+                            Gérer l’équipe
+                        </span>
                     </Link>
                 </p>
             ) : (

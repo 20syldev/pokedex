@@ -39,7 +39,7 @@ export function PageShell({
             id="main"
             tabIndex={-1}
             className={cn(
-                "dex-screen grid gap-5 p-3 pt-5 pb-6 outline-none lg:px-7 lg:pt-7",
+                "dex-screen grid gap-5 p-3 pt-5 pb-6 outline-none max-[18rem]:px-1.5 lg:px-7 lg:pt-7",
                 className,
             )}
         >
@@ -48,7 +48,7 @@ export function PageShell({
             ) : (
                 <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3 px-1">
                     <div className="min-w-0">
-                        <h1 className="text-3xl leading-tight font-extrabold tracking-tight lg:text-4xl">
+                        <h1 className="text-3xl leading-tight font-extrabold tracking-tight max-[14rem]:text-xl lg:text-4xl">
                             {title}
                         </h1>
                         {subtitle ? (

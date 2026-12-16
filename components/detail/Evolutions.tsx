@@ -43,7 +43,7 @@ function Branch({ node, currentId }: BranchProps) {
                 href={`/pokemon/${pokemon.id}/`}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                    "press group scroll-mb-28 flex min-h-16 items-center gap-3 rounded-2xl border-2 bg-card p-2 pr-3 hover:border-type-text hover:bg-secondary active:bg-secondary-press",
+                    "press group scroll-mb-28 flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 bg-card p-2 pr-3 hover:border-type-text hover:bg-secondary active:bg-secondary-press",
                     current && "border-foreground bg-secondary",
                 )}
             >
@@ -54,7 +54,7 @@ function Branch({ node, currentId }: BranchProps) {
                     decorative
                     className="size-14 transition-[scale] group-hover:zoom-art group-focus-visible:zoom-art"
                 />
-                <span className="grid min-w-0 flex-1 leading-tight">
+                <span className="grid min-w-20 flex-1 leading-tight [overflow-wrap:anywhere]">
                     <span className="font-bold">{pokemon.name}</span>
                     <span className="text-xs font-semibold text-muted-foreground">
                         {formatNumber(pokemon.id)}
@@ -74,7 +74,7 @@ function Branch({ node, currentId }: BranchProps) {
                 ) : null}
             </Link>
             {node.children.length > 0 ? (
-                <ul className="ml-6 grid gap-2 border-l-4 border-border pl-4">
+                <ul className="ml-2 grid gap-2 border-l-4 border-border pl-2 min-[400px]:ml-6 min-[400px]:pl-4">
                     {node.children.map((child) => (
                         <Branch key={child.id} node={child} currentId={currentId} />
                     ))}

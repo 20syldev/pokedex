@@ -3,14 +3,17 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { BoosterCard } from "@/components/boosters/BoosterCard";
+import { Tilt } from "@/components/boosters/Tilt";
 import { Button } from "@/components/ui/button";
-import { formatPercent, type OpenedCard, summaryText } from "@/lib/boosters";
+import { type OpenedCard, rarityRank, summaryText } from "@/lib/boosters";
 import { formatCount } from "@/lib/format";
+import { percent } from "@/lib/progress";
 
 interface PackSummaryProps {
     cards: OpenedCard[];
     caught: number;
     total: number;
+    animate: boolean;
 }
 
 /**
@@ -23,25 +26,37 @@ interface PackSummaryProps {
  * @param cards - The five opened cards with their new or duplicate status
  * @param caught - Number of different Pokemon owned once the pack is added
  * @param total - Number of Pokemon in the dataset
+ * @param animate - False when motion is reduced, the rare cards then stay still
  */
-export function PackSummary({ cards, caught, total }: PackSummaryProps) {
+export function PackSummary({ cards, caught, total, animate }: PackSummaryProps) {
     const newCount = cards.filter((card) => card.isNew).length;
     const share = total > 0 ? caught / total : 0;
 
     return (
         <div className="grid gap-5">
             <p className="text-lg font-bold">{summaryText(newCount, cards.length - newCount)}</p>
-            <ul className="enter-list grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <ul className="enter-list grid grid-cols-2 max-[14rem]:grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {cards.map((card) => (
-                    <li key={card.entry.id} className="min-w-0">
-                        <BoosterCard card={card} size="compact" className="h-full" />
+                    <li
+                        key={card.entry.id}
+                        className="min-w-0 max-sm:last:col-span-2 max-sm:last:w-[calc(50%-0.375rem)] max-sm:last:justify-self-center max-[14rem]:last:col-span-1 max-[14rem]:last:w-full"
+                    >
+                        <Tilt
+                            enabled={
+                                animate &&
+                                (card.holo || rarityRank(card.entry.rarity) >= rarityRank("rare"))
+                            }
+                            className="h-full"
+                        >
+                            <BoosterCard card={card} size="compact" className="h-full" />
+                        </Tilt>
                     </li>
                 ))}
             </ul>
             <div className="grid gap-2 rounded-2xl border bg-card p-4">
                 <p className="font-semibold">
                     Collection : {formatCount(caught)} sur {formatCount(total)} Pokémon capturés (
-                    {formatPercent(share)})
+                    {percent(caught, total)}&nbsp;%)
                 </p>
                 <span
                     aria-hidden="true"

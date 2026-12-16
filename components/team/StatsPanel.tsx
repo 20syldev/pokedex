@@ -31,7 +31,7 @@ export function StatsPanel({ stats, count }: StatsPanelProps) {
             <dl className="grid grid-cols-2 gap-3 border-t pt-3">
                 <div>
                     <dt className="text-xs font-semibold text-muted-foreground">Total moyen</dt>
-                    <dd className="text-xl font-extrabold tabular-nums">
+                    <dd className="text-xl font-extrabold tabular-nums max-[14rem]:text-sm">
                         {formatCount(Math.round(stats.averageTotal))}
                     </dd>
                 </div>
@@ -39,7 +39,7 @@ export function StatsPanel({ stats, count }: StatsPanelProps) {
                     <dt className="text-xs font-semibold text-muted-foreground">
                         Total de l’équipe ({count})
                     </dt>
-                    <dd className="text-xl font-extrabold tabular-nums">
+                    <dd className="text-xl font-extrabold tabular-nums max-[14rem]:text-sm">
                         {formatCount(stats.sumTotal)}
                     </dd>
                 </div>

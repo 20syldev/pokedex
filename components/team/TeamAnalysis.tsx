@@ -23,8 +23,8 @@ interface PanelProps {
  */
 function Panel({ title, children }: PanelProps) {
     return (
-        <section className="grid content-start gap-3 rounded-2xl border bg-card p-4 shadow-card">
-            <h3 className="text-lg font-bold">{title}</h3>
+        <section className="grid content-start gap-3 rounded-2xl border bg-card p-4 shadow-card max-[14rem]:p-2">
+            <h3 className="text-lg font-bold max-[14rem]:text-sm">{title}</h3>
             {children}
         </section>
     );

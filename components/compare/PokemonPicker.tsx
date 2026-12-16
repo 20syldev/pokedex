@@ -1,8 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useId, useMemo, useState } from "react";
 
+import { SearchField } from "@/components/list/SearchField";
 import { PokemonImage } from "@/components/PokemonImage";
+import { TypeIcon } from "@/components/TypeIcon";
 import {
     Dialog,
     DialogContent,
@@ -10,9 +12,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { formatNumber, typeName } from "@/lib/format";
+import { formatCount, formatNumber, typeName } from "@/lib/format";
 import { getAll, search } from "@/lib/pokemon";
 
 interface PokemonPickerProps {
@@ -33,7 +33,8 @@ const MAX_RESULTS = 30;
  * A Radix dialog traps the focus and returns it to the button that opened it. It holds a labelled
  * search field (16 px text, no auto-correction) and a list of 56 px tall buttons, so the list is
  * a real list of real buttons that screen readers and keyboards handle natively. The number of
- * results is announced politely. Pokemon already compared are left out. The search runs on the
+ * results is announced politely, and Enter takes a single one. Pokemon already compared are left
+ * out. The search runs on the
  * French name or the number, ignoring accents and case.
  *
  * @param open - Whether the dialog is shown
@@ -52,6 +53,7 @@ export function PokemonPicker({
     onCloseFocus,
 }: PokemonPickerProps) {
     const [query, setQuery] = useState("");
+    const searchId = useId();
 
     const matches = useMemo(
         () => search(getAll(), query).filter((pokemon) => !excluded.includes(pokemon.id)),
@@ -74,7 +76,7 @@ export function PokemonPicker({
     const summary =
         matches.length === 0
             ? "Aucun Pokémon trouvé."
-            : `${matches.length} résultat${matches.length > 1 ? "s" : ""}${
+            : `${formatCount(matches.length)} résultat${matches.length > 1 ? "s" : ""}${
                   matches.length > shown.length ? `, ${shown.length} affichés` : ""
               }.`;
 
@@ -93,24 +95,24 @@ export function PokemonPicker({
                         Recherchez par nom ou par numéro du Pokédex.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="grid gap-1.5">
-                    <Label htmlFor="picker-search" className="text-sm font-semibold">
+                <form
+                    className="grid gap-1.5"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+
+                        if (matches.length === 1) handleSelect(matches[0].id);
+                    }}
+                >
+                    <label htmlFor={searchId} className="text-sm font-semibold">
                         Nom ou numéro
-                    </Label>
-                    <Input
-                        id="picker-search"
-                        type="search"
-                        inputMode="search"
-                        enterKeyHint="search"
-                        autoComplete="off"
-                        autoCorrect="off"
-                        autoCapitalize="none"
-                        spellCheck={false}
+                    </label>
+                    <SearchField
+                        id={searchId}
                         value={query}
-                        onChange={(event) => setQuery(event.target.value)}
+                        onChange={setQuery}
                         placeholder="Pikachu, 25…"
                     />
-                </div>
+                </form>
                 <p role="status" className="text-sm text-muted-foreground">
                     {summary}
                 </p>
@@ -131,9 +133,17 @@ export function PokemonPicker({
                                 />
                                 <span className="grid min-w-0">
                                     <span className="font-semibold">{pokemon.name}</span>
-                                    <span className="text-xs text-muted-foreground">
-                                        {formatNumber(pokemon.id)},{" "}
-                                        {pokemon.types.map(typeName).join(" et ")}
+                                    <span className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+                                        <span>{formatNumber(pokemon.id)},</span>
+                                        {pokemon.types.map((type, index) => (
+                                            <Fragment key={type}>
+                                                {index > 0 ? <span>et</span> : null}
+                                                <span className="inline-flex items-center gap-1">
+                                                    <TypeIcon type={type} />
+                                                    {typeName(type)}
+                                                </span>
+                                            </Fragment>
+                                        ))}
                                     </span>
                                 </span>
                             </button>

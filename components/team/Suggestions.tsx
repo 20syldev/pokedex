@@ -64,19 +64,19 @@ export function Suggestions({ members }: SuggestionsProps) {
                                 data-type={pokemon.types[0]}
                                 className="dex-tint grid gap-3 rounded-2xl border p-3 shadow-card"
                             >
-                                <div className="flex items-center gap-3">
+                                <div className="flex flex-wrap items-center gap-3">
                                     <PokemonImage
                                         id={pokemon.id}
                                         name={pokemon.name}
                                         decorative
                                         className="size-20"
                                     />
-                                    <div className="grid min-w-0 gap-1">
+                                    <div className="grid min-w-0 flex-1 basis-28 gap-1">
                                         <Link
                                             href={`/pokemon/${pokemon.id}/`}
-                                            className="touch-target inline-flex items-center text-base font-bold underline-offset-4 hover:text-primary-text hover:underline active:opacity-70"
+                                            className="touch-target inline-flex items-center text-base font-bold active:opacity-70"
                                         >
-                                            {pokemon.name}
+                                            <span className="link-fill">{pokemon.name}</span>
                                             <span className="sr-only">, numéro {pokemon.id}</span>
                                         </Link>
                                         <span className="text-xs text-muted-foreground tabular-nums">

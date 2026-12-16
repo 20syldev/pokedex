@@ -31,7 +31,9 @@ export function TeamCard({ members, ref }: TeamCardProps) {
         >
             <div className="flex items-center justify-between px-2 pb-3">
                 <span className="lens size-10" />
-                <p className="text-xl font-extrabold tracking-tight">Pokédex de poche</p>
+                <p className="font-heading text-xl font-extrabold tracking-tight">
+                    Pokédex de poche
+                </p>
             </div>
             <div className="rounded-3xl bg-background p-4 text-foreground">
                 <h2 className="px-1 pb-3 text-2xl font-extrabold tracking-tight">Mon équipe</h2>

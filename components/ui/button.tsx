@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-center text-sm font-semibold transition-[color,background-color,border-color,opacity,translate,scale] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-full text-center text-sm font-semibold [overflow-wrap:anywhere] transition-[color,background-color,border-color,opacity,translate,scale] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -22,7 +22,7 @@ const buttonVariants = cva(
       size: {
         default: "min-h-11 px-5 py-2 has-[>svg]:px-4",
         sm: "min-h-11 gap-1.5 px-4 py-2 text-sm has-[>svg]:px-3",
-        lg: "min-h-13 px-7 py-2.5 text-base has-[>svg]:px-5",
+        lg: "min-h-13 px-7 py-2.5 text-base has-[>svg]:px-5 max-[14rem]:text-sm max-[18rem]:px-3 max-[18rem]:has-[>svg]:px-3 max-[18rem]:[&>svg]:hidden",
         icon: "size-11",
         "icon-sm": "size-11",
         "icon-lg": "size-12",

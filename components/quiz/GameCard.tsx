@@ -29,14 +29,14 @@ interface GameCardProps {
  */
 export function GameCard({ href, title, description, icon: Icon, cta, children }: GameCardProps) {
     return (
-        <li className="lift group relative grid content-start gap-3 rounded-3xl border bg-card p-5 shadow-card transition-[translate,scale,box-shadow,border-color] has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring hover:border-primary-text">
+        <li className="lift group relative grid content-start gap-3 rounded-3xl border bg-card p-5 shadow-card max-[14rem]:p-3 transition-[translate,scale,box-shadow,border-color] has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring hover:border-primary-text">
             <span
                 aria-hidden="true"
                 className="grid size-16 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-key transition-[rotate,scale] duration-200 group-hover:tilt group-hover:zoom-art group-has-focus-visible:tilt"
             >
                 <Icon className="size-8" />
             </span>
-            <h2 className="text-2xl font-extrabold">
+            <h2 className="text-2xl font-extrabold max-[22rem]:text-xl">
                 <Link
                     href={href}
                     className="outline-none after:absolute after:inset-0 after:rounded-3xl after:content-['']"

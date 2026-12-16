@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { EmptyState } from "@/components/EmptyState";
 import { PageShell } from "@/components/PageShell";
 import { ActionBar } from "@/components/team/ActionBar";
+import { SavedTeams } from "@/components/team/SavedTeams";
 import { ShareButton } from "@/components/team/ShareButton";
 import { Suggestions } from "@/components/team/Suggestions";
 import { TeamAnalysis } from "@/components/team/TeamAnalysis";
@@ -91,12 +92,7 @@ function TeamActions({ ids, members, adopt }: TeamActionsProps) {
     return (
         <>
             {adopt ? (
-                <Button
-                    type="button"
-                    size="lg"
-                    onClick={adopt}
-                    className="col-span-2 min-w-0 px-4 whitespace-normal min-[420px]:col-span-1"
-                >
+                <Button type="button" size="lg" onClick={adopt} className="min-w-0 px-4">
                     <Users aria-hidden="true" />
                     Adopter cette équipe
                 </Button>
@@ -106,7 +102,6 @@ function TeamActions({ ids, members, adopt }: TeamActionsProps) {
                 text="Découvrez mon équipe de Pokémon."
                 getUrl={getUrl}
                 variant={adopt ? "outline" : "default"}
-                className={adopt ? "col-span-2 min-[420px]:col-span-1" : undefined}
             />
             {adopt ? null : (
                 <Button
@@ -115,7 +110,7 @@ function TeamActions({ ids, members, adopt }: TeamActionsProps) {
                     variant="outline"
                     aria-disabled={exporting}
                     onClick={handleExport}
-                    className="min-w-0 px-4 whitespace-normal"
+                    className="min-w-0 px-4"
                 >
                     {exporting ? (
                         <Loader2 className="motion-safe:animate-spin" aria-hidden="true" />
@@ -241,9 +236,11 @@ export function TeamView() {
                         appareil que si vous l’adoptez.
                         <Link
                             href="/equipe/"
-                            className="flex min-h-11 w-fit items-center font-semibold underline underline-offset-4 hover:text-primary-text active:opacity-70"
+                            className="flex min-h-11 w-fit items-center font-semibold active:opacity-70"
                         >
-                            Voir mon équipe
+                            <span className="link-fill underline underline-offset-4">
+                                Voir mon équipe
+                            </span>
                         </Link>
                     </span>
                 </p>
@@ -268,7 +265,7 @@ export function TeamView() {
                             id="team-slots-title"
                             ref={slotsHeading}
                             tabIndex={-1}
-                            className="px-1 text-xl font-bold outline-none"
+                            className="px-1 text-xl font-bold outline-none max-[14rem]:text-base"
                         >
                             Composition
                         </h2>
@@ -290,6 +287,7 @@ export function TeamView() {
                     {shared ? null : <Suggestions members={members} />}
                 </>
             )}
+            {shared || waiting ? null : <SavedTeams />}
         </PageShell>
     );
 }

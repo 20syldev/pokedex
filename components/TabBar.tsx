@@ -57,7 +57,7 @@ export function TabBar({ placement }: TabBarProps) {
             <ul
                 className={cn(
                     bottom
-                        ? "mx-auto grid max-w-xl grid-cols-5 gap-0.5 p-1 min-[360px]:gap-1 min-[360px]:p-1.5"
+                        ? "mx-auto grid max-w-xl grid-cols-5 gap-0.5 p-1 max-[18rem]:flex max-[18rem]:overflow-x-auto min-[360px]:gap-1 min-[360px]:p-1.5"
                         : "flex gap-1.5 rounded-full bg-black/25 p-1",
                 )}
             >
@@ -66,7 +66,10 @@ export function TabBar({ placement }: TabBarProps) {
                     const showCount = item.href === "/equipe" && team.ready && team.count > 0;
 
                     return (
-                        <li key={item.href} className="min-w-0">
+                        <li
+                            key={item.href}
+                            className={cn("min-w-0", bottom && "max-[18rem]:shrink-0")}
+                        >
                             <Link
                                 href={item.href}
                                 aria-current={isNavActive(pathname, item) ? "page" : undefined}

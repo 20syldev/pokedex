@@ -78,20 +78,20 @@ export function CompareSlot({
                 <SeriesMarker slot={slot} />
                 Pokémon {letter}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
                 <PokemonImage
                     id={pokemon.id}
                     name={pokemon.name}
                     decorative
                     className="size-24 shrink-0"
                 />
-                <div className="grid min-w-0 gap-1">
+                <div className="grid min-w-0 flex-1 basis-28 gap-1">
                     <h3 className="text-lg leading-tight font-extrabold [overflow-wrap:anywhere]">
                         <Link
                             href={`/pokemon/${pokemon.id}/`}
-                            className="inline-flex min-h-11 items-center underline-offset-4 hover:text-primary-text hover:underline active:opacity-70"
+                            className="inline-flex min-h-11 items-center active:opacity-70"
                         >
-                            {pokemon.name}
+                            <span className="link-fill">{pokemon.name}</span>
                             <span className="sr-only">, numéro {pokemon.id}</span>
                         </Link>
                     </h3>
@@ -130,7 +130,7 @@ export function CompareSlot({
                     <p className="text-sm font-semibold">Aucune faiblesse</p>
                 )}
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 max-[18rem]:grid-cols-1">
                 <Button
                     id={`compare-change-${slot}`}
                     type="button"

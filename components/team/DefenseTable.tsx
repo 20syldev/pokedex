@@ -10,6 +10,9 @@ interface DefenseTableProps {
     dangerTypes: readonly PokemonType[];
 }
 
+// Headings of the three counts, short enough for a narrow column
+const COLUMNS = ["Faible", "Résiste", "Immune"];
+
 /**
  * Table of the 18 attacking types: how many members are weak, resist or are immune.
  *
@@ -35,18 +38,23 @@ export function DefenseTable({ rows, dangerTypes }: DefenseTableProps) {
                 </caption>
                 <thead>
                     <tr className="border-b-2 text-xs leading-tight">
-                        <th scope="col" className="w-[40%] py-2 pr-1 text-left font-semibold">
-                            Type d’attaque
+                        <th
+                            scope="col"
+                            className="w-[40%] py-2 pr-1 text-left font-semibold max-[14rem]:w-[55%]"
+                        >
+                            Type <span className="max-[14rem]:sr-only">d’attaque</span>
                         </th>
-                        <th scope="col" className="px-0.5 py-2 text-center font-semibold">
-                            Faibles
-                        </th>
-                        <th scope="col" className="px-0.5 py-2 text-center font-semibold">
-                            Résistent
-                        </th>
-                        <th scope="col" className="px-0.5 py-2 text-center font-semibold">
-                            Immunes
-                        </th>
+                        {COLUMNS.map((column) => (
+                            <th
+                                key={column}
+                                scope="col"
+                                className="px-0.5 py-2 text-center align-bottom font-semibold"
+                            >
+                                <span className="inline-block max-[18rem]:rotate-180 max-[18rem]:[writing-mode:vertical-rl]">
+                                    {column}
+                                </span>
+                            </th>
+                        ))}
                     </tr>
                 </thead>
                 <tbody>
@@ -59,7 +67,10 @@ export function DefenseTable({ rows, dangerTypes }: DefenseTableProps) {
                             )}
                         >
                             <th scope="row" className="py-1.5 pr-1 pl-1 text-left font-normal">
-                                <TypeBadge type={row.type} />
+                                <TypeBadge
+                                    type={row.type}
+                                    className="max-[14rem]:px-2 max-[14rem]:[&>:first-child]:hidden"
+                                />
                                 {row.danger ? (
                                     <span className="mt-1 flex items-center gap-1 text-xs font-bold text-destructive-text">
                                         <TriangleAlert

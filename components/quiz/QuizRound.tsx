@@ -1,162 +1,210 @@
 "use client";
 
-import { CircleCheck, CircleX, ExternalLink, Flame, Timer, Trophy } from "lucide-react";
+import { CircleCheck, CircleX, Coins, ExternalLink, Flame, Trophy } from "lucide-react";
 import Link from "next/link";
-import { type CSSProperties, type KeyboardEvent, useEffect, useId, useRef } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef } from "react";
 
-import { Silhouette } from "@/components/quiz/Silhouette";
+import { QuestionStage } from "@/components/quiz/QuestionStage";
+import { CHOICE_KEYS, QuizChoices } from "@/components/quiz/QuizChoices";
+import { QuizStatus } from "@/components/quiz/QuizStatus";
 import { StickyBar } from "@/components/quiz/StickyBar";
 import { TypeBadge } from "@/components/TypeBadge";
 import { Button } from "@/components/ui/button";
 import { useCountdown } from "@/hooks/useCountdown";
 import type { QuizAnswer } from "@/hooks/useQuiz";
-import { feedbackMessage, QUIZ_SECONDS, type QuizProgress, type QuizQuestion } from "@/lib/quiz";
+import { feedbackMessage, QUIZ_ROUNDS, QUIZ_SECONDS } from "@/lib/quiz";
+import type { GameQuestion } from "@/lib/quizQuestions";
+import { isEndless, livesLeft, type QuizRun, TIME_ATTACK_PENALTY } from "@/lib/quizRun";
 import { cn } from "@/lib/utils";
 
 interface QuizRoundProps {
-    question: QuizQuestion;
+    run: QuizRun;
+    question: GameQuestion;
     index: number;
-    total: number;
-    progress: QuizProgress;
     result: QuizAnswer | null;
-    timer: boolean;
-    onAnswer: (pickedId: number | null) => void;
+    timeLeft: number | null;
+    ready: boolean;
+    over: boolean;
+    valueAt: (secondsLeft: number) => number;
+    onAnswer: (pickedId: number | null, secondsLeft: number) => void;
     onNext: () => void;
+    onStop: () => void;
 }
 
-// Keyboard shortcuts of the four answers, in display order
-const KEYS = ["1", "2", "3", "4"];
+/**
+ * Writes a number of coins with the right plural.
+ *
+ * @param coins - Coins earned
+ * @returns The signed count followed by its French noun
+ */
+function coinText(coins: number): string {
+    return `+${coins} ${coins > 1 ? "pièces" : "pièce"}`;
+}
 
 /**
- * One question of the quiz: silhouette, four large answers, immediate feedback and the next step.
+ * One question of the quiz: status of the mode, prompt, four large answers, feedback and next step.
  *
- * Answers are full width buttons of 56 px or more with keys 1 to 4 as a shortcut, active only while
- * focus is inside the quiz (WCAG 2.1.4). A new question moves focus to its heading so keyboard and
- * screen reader users start in the right place, and the answer moves focus to the Next button in
- * the sticky bar. The feedback lives in a polite status region that is always in the page. The
- * optional timer shows its seconds as text and announces only the last five seconds.
+ * Keys 1 to 4 answer, only while focus is inside the quiz (WCAG 2.1.4). A held key does not repeat,
+ * so it cannot press the next button or answer the next question. A new question moves focus to its
+ * heading, scrolling it into view since the page keeps the scroll of the previous screen, and the
+ * answer moves focus to the Next button in the sticky bar. The feedback lives in a polite status
+ * region that keeps the room of its longest lines, and the types and the Pokedex link come under
+ * the answers, so nothing moves the answers once one is picked. A question of a time attack never
+ * times out, its timer only lowers what the answer pays.
  *
- * @param question - Answer and the four options in display order
+ * @param run - Current run
+ * @param question - Question on screen
  * @param index - Zero based position of the question
- * @param total - Number of questions in the session
- * @param progress - Score and streak so far, including this question once answered
  * @param result - How the visitor answered, null while the question is open
- * @param timer - Whether the optional timer is on
- * @param onAnswer - Called with the picked Pokemon id, or null when the time ran out
- * @param onNext - Goes to the next question, or to the result after the last one
+ * @param timeLeft - Seconds left in a time attack, null in the other modes
+ * @param ready - False while the picture of the question loads, the clocks wait for it
+ * @param over - True when the run accepts no more answers
+ * @param valueAt - Coins a right answer earns with that many seconds left on the question
+ * @param onAnswer - Called with the picked id, or null when the time ran out, and the seconds left
+ * @param onNext - Goes to the next question, or to the result when the run is over
+ * @param onStop - Ends the run early
  */
 export function QuizRound({
+    run,
     question,
     index,
-    total,
-    progress,
     result,
-    timer,
+    timeLeft,
+    ready,
+    over,
+    valueAt,
     onAnswer,
     onNext,
+    onStop,
 }: QuizRoundProps) {
     const headingRef = useRef<HTMLHeadingElement>(null);
     const nextRef = useRef<HTMLButtonElement>(null);
     const feedbackRef = useRef<HTMLDivElement>(null);
-    const promptId = useId();
-    const left = useCountdown(QUIZ_SECONDS, timer && result === null, index, () => onAnswer(null));
-    const { answer, options } = question;
-    const isLast = index + 1 === total;
+    const id = useId();
     const revealed = result !== null;
-    const message = result ? feedbackMessage(result.outcome, answer.name) : "";
-    const streakNote =
-        result?.outcome === "correct" && progress.streak >= 2
-            ? ` Série de ${progress.streak}.`
-            : "";
+    const left = useCountdown(QUIZ_SECONDS, run.timer && !revealed && ready, index, () => {
+        if (run.mode !== "timeAttack") onAnswer(null, 0);
+    });
+    const { kind, subject, choices, answerId } = question;
+    const label = choices.find((choice) => choice.id === answerId)?.label ?? "";
+    const message = result ? feedbackMessage(result.outcome, label) : "";
+    const failed = result !== null && result.outcome !== "correct";
+    const penalty = failed && run.mode === "timeAttack" ? `-${TIME_ATTACK_PENALTY} s` : "";
+    const extra = result && result.coins > 0 ? coinText(result.coins) : penalty;
+    const lives = livesLeft(run);
+    const livesNote =
+        failed && run.mode === "survival" ? ` Vies restantes : ${lives}.` : ("" as const);
+    const longest = [
+        `${feedbackMessage(run.timer ? "timeout" : "wrong", label)} -0 s`,
+        `${feedbackMessage("correct", label)} +0 pièces`,
+    ];
+    const pokemonId = kind === "evolution" ? answerId : subject.id;
+    const pokemonName = kind === "evolution" ? label : subject.name;
 
     useEffect(() => {
-        headingRef.current?.focus({ preventScroll: true });
-    }, [index]);
+        const heading = headingRef.current;
+        const round = heading?.closest("section");
+
+        heading?.focus({ preventScroll: true });
+
+        if (!round) return;
+
+        const box = round.getBoundingClientRect();
+
+        if (box.top < 0 || box.bottom > window.innerHeight)
+            round.scrollIntoView({ block: "start" });
+    }, []);
 
     useEffect(() => {
         if (!revealed) return;
 
         nextRef.current?.focus({ preventScroll: true });
-        feedbackRef.current?.scrollIntoView({ block: "nearest" });
+
+        const feedback = feedbackRef.current;
+
+        if (feedback && feedback.getBoundingClientRect().top < 0) {
+            feedback.scrollIntoView({ block: "start" });
+        }
     }, [revealed]);
 
+    const pick = (choiceId: number) => onAnswer(choiceId, left);
+
     const handleKeys = (event: KeyboardEvent<HTMLElement>) => {
+        if (event.repeat) {
+            if (event.key === "Enter" || event.key === " ") event.preventDefault();
+
+            return;
+        }
+
         if (event.ctrlKey || event.metaKey || event.altKey || revealed) return;
 
-        const option = options[KEYS.indexOf(event.key)];
+        const choice = choices[CHOICE_KEYS.indexOf(event.key)];
 
-        if (option) onAnswer(option.id);
+        if (choice) pick(choice.id);
     };
 
     return (
         <section
-            aria-labelledby={`${promptId}-title`}
+            aria-labelledby={`${id}-title`}
             onKeyDown={handleKeys}
-            className="grid gap-3"
+            className="grid scroll-mt-3 gap-3"
         >
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <h2
-                    id={`${promptId}-title`}
+                    id={`${id}-title`}
                     ref={headingRef}
                     tabIndex={-1}
+                    aria-describedby={`${id}-prompt`}
                     className="text-lg font-bold outline-none"
                 >
-                    Question {index + 1} sur {total}
+                    Question {index + 1}
+                    {isEndless(run.mode) ? "" : ` sur ${QUIZ_ROUNDS}`}
                 </h2>
-                <p className="flex items-center gap-4 text-sm font-semibold">
+                <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold tabular-nums">
                     <span className="inline-flex items-center gap-1.5">
                         <Trophy aria-hidden="true" className="size-4 text-primary-text" />
-                        Score : {progress.correct}
+                        Score : {run.progress.correct}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                         <Flame aria-hidden="true" className="size-4 text-primary-text" />
-                        Série : {progress.streak}
+                        Série : {run.progress.streak}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                        <Coins aria-hidden="true" className="size-4 text-warning" />
+                        Gains : {run.reward.total}
                     </span>
                 </p>
             </div>
-            {timer ? (
-                <div className="grid gap-1.5">
-                    <p
-                        role="timer"
-                        className={cn(
-                            "flex items-center gap-1.5 text-sm font-semibold tabular-nums",
-                            left <= 5 && !revealed
-                                ? "text-destructive-text"
-                                : "text-muted-foreground",
-                        )}
-                    >
-                        <Timer aria-hidden="true" className="size-4" />
-                        Temps restant : {left} s
-                    </p>
-                    <span
-                        aria-hidden="true"
-                        className="h-2 overflow-hidden rounded-full bg-secondary ring-1 ring-border ring-inset"
-                    >
-                        <span
-                            style={{ "--left": `${(left / QUIZ_SECONDS) * 100}%` } as CSSProperties}
-                            className="block h-full w-(--left) rounded-full bg-primary-text motion-safe:transition-[width] motion-safe:duration-1000 motion-safe:ease-linear"
-                        />
-                    </span>
-                    <p role="status" className="sr-only">
-                        {timer && !revealed && left === 5 ? "Plus que 5 secondes." : ""}
-                    </p>
-                </div>
-            ) : null}
-            <Silhouette
-                id={answer.id}
-                name={answer.name}
+            <QuizStatus
+                run={run}
+                timeLeft={timeLeft}
+                questionLeft={left}
+                value={valueAt(left)}
                 revealed={revealed}
-                className="h-[min(22dvh,11rem)] sm:h-[min(30dvh,15rem)]"
             />
+            <p id={`${id}-prompt`} className="text-center text-lg leading-snug font-bold">
+                {question.prompt}
+            </p>
+            <QuestionStage question={question} revealed={revealed} />
             <div
                 ref={feedbackRef}
-                className="flex min-h-8 scroll-mb-32 flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-center"
+                className="grid min-h-8 items-center justify-items-center text-center"
             >
+                {longest.map((line) => (
+                    <p
+                        key={line}
+                        aria-hidden="true"
+                        className="invisible col-start-1 row-start-1 flex items-center gap-2 text-lg font-bold"
+                    >
+                        <span className="size-6 shrink-0" />
+                        <span>{line}</span>
+                    </p>
+                ))}
                 <p
                     role="status"
                     aria-live="polite"
                     className={cn(
-                        "flex items-center gap-2 text-lg font-bold",
+                        "col-start-1 row-start-1 flex items-center gap-2 text-lg font-bold",
                         result?.outcome === "correct" ? "text-success" : "text-destructive-text",
                     )}
                 >
@@ -169,93 +217,55 @@ export function QuizRound({
                     ) : null}
                     <span key={result?.outcome ?? "open"} className="enter">
                         {message}
-                        {streakNote}
+                        {extra ? ` ${extra}` : ""}
+                        <span className="sr-only">{livesNote}</span>
                     </span>
                 </p>
-                {revealed ? (
-                    <>
-                        <ul aria-label="Types" className="flex gap-2">
-                            {answer.types.map((type) => (
+            </div>
+            <QuizChoices
+                question={question}
+                revealed={revealed}
+                pickedId={result?.pickedId ?? null}
+                labelledBy={`${id}-prompt`}
+                onPick={pick}
+            />
+            {revealed ? (
+                <div className="enter flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+                    {kind === "evolution" ? null : (
+                        <ul aria-label={`Types de ${subject.name}`} className="flex gap-2">
+                            {subject.types.map((type) => (
                                 <li key={type}>
                                     <TypeBadge type={type} />
                                 </li>
                             ))}
                         </ul>
-                        <Button asChild variant="ghost" size="sm" className="text-primary-text">
-                            <Link href={`/pokemon/${answer.id}/`} target="_blank" rel="noopener">
-                                Voir dans le Pokédex
-                                <ExternalLink aria-hidden="true" />
-                                <span className="sr-only">(s’ouvre dans un nouvel onglet)</span>
-                            </Link>
-                        </Button>
-                    </>
-                ) : null}
-            </div>
-            <div
-                role="group"
-                aria-label="Qui est ce Pokémon ?"
-                className="enter-list grid gap-2 sm:grid-cols-2"
-            >
-                {options.map((option, position) => {
-                    const isAnswer = option.id === answer.id;
-                    const isPicked = result?.pickedId === option.id;
-
-                    return (
-                        <button
-                            key={option.id}
-                            type="button"
-                            disabled={revealed}
-                            aria-keyshortcuts={KEYS[position]}
-                            onClick={() => onAnswer(option.id)}
-                            className={cn(
-                                "flex min-h-13 w-full items-center gap-3 rounded-2xl border-2 bg-card px-4 py-1.5 text-left text-base font-semibold text-card-foreground shadow-key transition-[background-color,border-color,translate] enabled:key enabled:hover:border-primary-text enabled:hover:bg-secondary enabled:active:bg-secondary-press",
-                                revealed && isAnswer && "pop border-success bg-success/10",
-                                revealed &&
-                                    isPicked &&
-                                    !isAnswer &&
-                                    "shake border-destructive-text bg-destructive/10",
-                                revealed && !isAnswer && !isPicked && "text-muted-foreground",
-                            )}
-                        >
-                            <span
-                                aria-hidden="true"
-                                className="hidden size-7 shrink-0 place-items-center rounded-md border-2 text-sm font-bold pointer-fine:grid"
-                            >
-                                {KEYS[position]}
+                    )}
+                    <Button asChild variant="ghost" size="sm" className="text-primary-text">
+                        <Link href={`/pokemon/${pokemonId}/`} target="_blank" rel="noopener">
+                            Voir {pokemonName}
+                            <ExternalLink aria-hidden="true" />
+                            <span className="sr-only">
+                                dans le Pokédex (s’ouvre dans un nouvel onglet)
                             </span>
-                            <span className="min-w-0 flex-1">{option.name}</span>
-                            {revealed && isAnswer ? (
-                                <>
-                                    <CircleCheck
-                                        aria-hidden="true"
-                                        className="size-6 shrink-0 text-success"
-                                    />
-                                    <span className="sr-only">Bonne réponse</span>
-                                </>
-                            ) : null}
-                            {revealed && isPicked && !isAnswer ? (
-                                <>
-                                    <CircleX
-                                        aria-hidden="true"
-                                        className="size-6 shrink-0 text-destructive-text"
-                                    />
-                                    <span className="sr-only">Votre réponse</span>
-                                </>
-                            ) : null}
-                        </button>
-                    );
-                })}
-            </div>
+                        </Link>
+                    </Button>
+                </div>
+            ) : null}
             {revealed ? (
                 <StickyBar>
                     <Button ref={nextRef} size="lg" onClick={onNext}>
-                        {isLast ? "Voir le résultat" : "Question suivante"}
+                        {over ? "Voir le résultat" : "Question suivante"}
                     </Button>
                 </StickyBar>
             ) : (
                 <p className="hidden text-center text-sm text-muted-foreground pointer-fine:block">
                     Astuce : les touches 1 à 4 répondent aussi.
                 </p>
+            )}
+            {over ? null : (
+                <Button variant="ghost" size="sm" onClick={onStop} className="justify-self-center">
+                    Arrêter la partie
+                </Button>
             )}
         </section>
     );

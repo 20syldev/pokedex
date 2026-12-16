@@ -1,9 +1,19 @@
+"use client";
+
+import type { CSSProperties } from "react";
+
+import { useTear } from "@/hooks/useTear";
 import { cn } from "@/lib/utils";
 
 interface PackArtProps {
-    tearing?: boolean;
+    torn: boolean;
+    pending: boolean;
+    onTear: () => boolean;
     className?: string;
 }
+
+// Number of slices of the strip, each one peels on its own as the tear passes
+const SLICES = 12;
 
 /**
  * Builds a zigzag edge, the crimped seal of a foil pack.
@@ -25,39 +35,48 @@ function crimp(from: number, to: number, base: number, tip: number): string {
     }).join(" ");
 }
 
-// Torn-off top strip of the pack and the rest of the pack, sharing the tear line at y = 46
-const FLAP_PATH = `M12 46 V18 ${crimp(12, 228, 18, 8)} V46 Z`;
-const BODY_PATH = `M12 46 H228 V306 ${crimp(228, 12, 306, 316)} Z`;
+// Ragged tear line at y = 46, shared by the strip and the body so the closed pack has no gap
+const TEAR_POINTS = Array.from(
+    { length: 17 },
+    (_, index) => `${24 + index * 12} ${index % 2 ? 43 : 49}`,
+);
+
+// Outlines of the strip that tears off and of the body it leaves
+const FLAP_PATH = `M12 46 V18 ${crimp(12, 228, 18, 8)} V46 L${[...TEAR_POINTS].reverse().join(" L")} Z`;
+const BODY_PATH = `M12 46 L${TEAR_POINTS.join(" L")} L228 46 V306 ${crimp(228, 12, 306, 316)} Z`;
 
 /**
- * Booster pack drawn in SVG in the Dex style: red foil, crimped seals, a Poke Ball and its name.
+ * Booster pack drawn in SVG in the Dex style, with a strip that tears off under the finger.
  *
- * It is purely decorative and hidden from assistive technology, the page text says what it is.
- * While tearing, the pack shakes, a flash lights up behind it and the top strip flies off. Those
- * animations run once and only when the visitor has not asked for reduced motion, the action
- * itself is the button next to the pack.
+ * The body keeps the red foil, the crimped seals, the ball and the name. The strip is cut into
+ * slices that peel one after the other, the cards rise and light pours out of the mouth, all driven
+ * by the "--tear" custom property. The pack is hidden from assistive technology and needs no
+ * gesture: the button under it opens it just the same (WCAG 2.5.7).
  *
- * @param tearing - Plays the tear animation
- * @param className - Size and extra classes, the pack keeps a 12 to 17 ratio
+ * @param torn - True once the pack is being opened
+ * @param pending - True while the draw is running, the strip then stays where the finger left it
+ * @param onTear - Called when a drag asks to open, returns false when the pack cannot be opened
+ * @param className - Extra classes, the pack keeps a 12 to 17 ratio
  */
-export function PackArt({ tearing = false, className }: PackArtProps) {
+export function PackArt({ torn, pending, onTear, className }: PackArtProps) {
+    const tear = useTear(torn, pending, onTear);
+
     return (
-        <div className={cn("relative mx-auto w-48 sm:w-64", className)}>
-            <span
-                aria-hidden="true"
-                className={cn(
-                    "absolute inset-[-18%] rounded-full bg-[radial-gradient(circle,var(--accent)_0%,transparent_65%)] opacity-0",
-                    tearing && "motion-safe:animate-pack-flash",
-                )}
-            />
+        <div
+            {...tear}
+            aria-hidden="true"
+            data-side="left"
+            className={cn(
+                "pack-body relative mx-auto aspect-[12/17] w-[min(68%,clamp(9rem,calc((100dvh-31rem)*0.7),15rem))]",
+                !torn && !pending && "cursor-grab active:cursor-grabbing",
+                className,
+            )}
+        >
+            <span className="pack-light pointer-events-none absolute -inset-x-[12%] bottom-[87%] h-[48%]" />
             <svg
                 viewBox="0 0 240 340"
-                aria-hidden="true"
                 focusable="false"
-                className={cn(
-                    "relative h-auto w-full drop-shadow-pack",
-                    tearing && "motion-safe:animate-pack-shake",
-                )}
+                className="relative h-full w-full overflow-visible drop-shadow-pack"
             >
                 <defs>
                     <linearGradient id="pack-foil" x1="0" y1="0" x2="0" y2="1">
@@ -66,9 +85,26 @@ export function PackArt({ tearing = false, className }: PackArtProps) {
                         <stop offset="1" className="[stop-color:var(--shell-bottom)]" />
                     </linearGradient>
                 </defs>
+                <path d="M14 36 H226 V54 H14 Z" className="fill-[#3d0410]" />
+                <g className="[transform:translateY(calc(var(--tear,0)*-26px))]">
+                    {[-7, 6, -1].map((angle) => (
+                        <rect
+                            key={angle}
+                            x="46"
+                            y="42"
+                            width="148"
+                            height="80"
+                            rx="12"
+                            transform={`rotate(${angle} 120 82)`}
+                            className="fill-shell-top stroke-white"
+                            strokeWidth="4"
+                        />
+                    ))}
+                </g>
                 <path d={BODY_PATH} fill="url(#pack-foil)" className="stroke-ink" strokeWidth="3" />
-                <path d="M60 46 H98 L52 306 H14 Z" className="fill-white/15" />
-                <path d="M120 46 H134 L88 306 H74 Z" className="fill-white/10" />
+                <path d="M60 50 H98 L52 306 H14 Z" className="fill-white/15" />
+                <path d="M120 50 H134 L88 306 H74 Z" className="fill-white/10" />
+                <path d="M19 54 V300 M221 54 V300" className="stroke-white/25" strokeWidth="2" />
                 <text
                     x="120"
                     y="78"
@@ -111,26 +147,36 @@ export function PackArt({ tearing = false, className }: PackArtProps) {
                 >
                     5 CARTES
                 </text>
-                <g
-                    className={cn(
-                        "origin-bottom-right [transform-box:fill-box]",
-                        tearing && "motion-safe:animate-pack-flap",
-                    )}
-                >
-                    <path
-                        d={FLAP_PATH}
-                        fill="url(#pack-foil)"
-                        className="stroke-ink"
-                        strokeWidth="3"
-                    />
-                    <path
-                        d="M12 46 H228"
-                        className="stroke-black/25"
-                        strokeWidth="2"
-                        strokeDasharray="5 4"
-                    />
-                </g>
             </svg>
+            <span className="absolute inset-x-0 top-0 flex h-[14.7%]">
+                {Array.from({ length: SLICES }, (_, index) => (
+                    <svg
+                        key={index}
+                        viewBox={`${index * (240 / SLICES)} 0 ${240 / SLICES + 0.6} 50`}
+                        preserveAspectRatio="none"
+                        focusable="false"
+                        className="pack-slice h-full min-w-0 flex-1 overflow-hidden"
+                        style={
+                            {
+                                "--at-left": index / SLICES,
+                                "--at-right": (SLICES - 1 - index) / SLICES,
+                            } as CSSProperties
+                        }
+                    >
+                        <path d={FLAP_PATH} className="fill-shell-top stroke-ink" strokeWidth="3" />
+                        <path
+                            d="M12 36 H228"
+                            className="stroke-white/70"
+                            strokeWidth="2"
+                            strokeDasharray="5 4"
+                        />
+                        <path d="M24 21 l9 6 -9 6 Z M38 21 l9 6 -9 6 Z" className="fill-white" />
+                    </svg>
+                ))}
+            </span>
+            <span className="pack-rip pointer-events-none absolute inset-x-[5%] top-[11%] block">
+                <span className="absolute -top-4 -left-4 block size-8 rounded-full bg-[radial-gradient(closest-side,#ffffff,rgb(255_244_194/0.85)_40%,transparent)]" />
+            </span>
         </div>
     );
 }

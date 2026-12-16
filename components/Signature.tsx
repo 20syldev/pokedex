@@ -21,12 +21,15 @@ export function Signature({ className }: SignatureProps) {
             target="_blank"
             rel="noopener"
             className={cn(
-                "group inline-flex touch-target items-center gap-1.5 text-xs font-medium underline-offset-4 hover:underline active:opacity-70",
+                "group inline-flex max-w-full touch-target items-center gap-1.5 text-xs font-medium active:opacity-70",
                 className,
             )}
         >
-            <span>
-                Conçu par <strong className="font-bold underline">{AUTHOR.name}</strong>
+            <span className="link-fill min-w-0">
+                Conçu par{" "}
+                <strong className="font-bold underline underline-offset-4 group-hover:no-underline group-focus-visible:no-underline">
+                    {AUTHOR.name}
+                </strong>
             </span>
             <span className="sr-only">(nouvel onglet)</span>
             <ExternalLink

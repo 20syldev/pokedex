@@ -49,11 +49,15 @@ export function Facts({ pokemon }: FactsProps) {
                 </ul>
                 <dl className="grid grid-cols-2 overflow-hidden rounded-2xl border-2 bg-card text-center sm:grid-cols-3">
                     <div className="grid content-center gap-0.5 border-r-2 p-3">
-                        <dd className="text-xl font-extrabold">{formatWeight(pokemon.weight)}</dd>
+                        <dd className="text-xl font-extrabold max-[14rem]:text-sm">
+                            {formatWeight(pokemon.weight)}
+                        </dd>
                         <dt className="text-sm font-semibold text-muted-foreground">Poids</dt>
                     </div>
                     <div className="grid content-center gap-0.5 p-3 sm:border-r-2">
-                        <dd className="text-xl font-extrabold">{formatHeight(pokemon.height)}</dd>
+                        <dd className="text-xl font-extrabold max-[14rem]:text-sm">
+                            {formatHeight(pokemon.height)}
+                        </dd>
                         <dt className="text-sm font-semibold text-muted-foreground">Taille</dt>
                     </div>
                     <div className="col-span-2 grid content-center gap-1 border-t-2 p-3 sm:col-span-1 sm:border-t-0">

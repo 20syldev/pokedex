@@ -97,11 +97,11 @@ export function Hero({ pokemon, previous, next, className }: HeroProps) {
             <div className="relative flex items-center justify-between gap-3">
                 <Link
                     href="/"
-                    className="press group grid size-11 place-items-center rounded-full border-2 border-on-type/70 bg-on-type/15 hover:border-on-type hover:bg-on-type/25 active:bg-on-type/35"
+                    className="press group -ml-1.5 grid size-11 place-items-center rounded-lg hover:bg-on-type/20 active:bg-on-type/35"
                 >
                     <ArrowLeft
                         aria-hidden="true"
-                        className="size-5 transition-[translate] group-hover:nudge-left group-focus-visible:nudge-left"
+                        className="size-7 transition-[scale] group-hover:zoom-art group-focus-visible:zoom-art"
                     />
                     <span className="sr-only">Retour au Pokédex</span>
                 </Link>
@@ -111,7 +111,10 @@ export function Hero({ pokemon, previous, next, className }: HeroProps) {
             </div>
 
             <div className="relative px-1">
-                <p aria-hidden="true" className="text-4xl leading-tight font-extrabold break-words">
+                <p
+                    aria-hidden="true"
+                    className="font-heading text-4xl leading-tight font-extrabold [overflow-wrap:anywhere] max-[14rem]:text-xl"
+                >
                     {pokemon.name}
                 </p>
                 <p lang={pokemon.genusLang} className="text-sm font-semibold">
@@ -130,7 +133,7 @@ export function Hero({ pokemon, previous, next, className }: HeroProps) {
 
             <nav
                 aria-label="Pokémon précédent et suivant"
-                className="relative grid grid-cols-2 gap-3"
+                className="relative grid grid-cols-2 gap-3 max-[22rem]:grid-cols-1"
             >
                 <Neighbour pokemon={previous} direction="previous" />
                 <Neighbour pokemon={next} direction="next" />

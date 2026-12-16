@@ -13,6 +13,7 @@ interface PokemonImageProps {
     variant?: "artwork" | "sprite";
     decorative?: boolean;
     priority?: boolean;
+    draggable?: boolean;
     className?: string;
 }
 
@@ -28,6 +29,7 @@ interface PokemonImageProps {
  * @param variant - "artwork" (475 px, default) or "sprite" (96 px, pixelated)
  * @param decorative - Empty alternative text, for images next to the name such as in a card
  * @param priority - Loads eagerly, for the main image of a page
+ * @param draggable - False on the game surfaces, where the image must not be dragged out
  * @param className - Size and extra classes, the box is square so set only one dimension
  */
 export function PokemonImage({
@@ -36,6 +38,7 @@ export function PokemonImage({
     variant = "artwork",
     decorative = false,
     priority = false,
+    draggable,
     className,
 }: PokemonImageProps) {
     const [failedId, setFailedId] = useState<number | null>(null);
@@ -66,6 +69,7 @@ export function PokemonImage({
                     width={size}
                     height={size}
                     priority={priority}
+                    draggable={draggable}
                     loading={priority ? undefined : "lazy"}
                     onError={() => setFailedId(id)}
                     className={cn(

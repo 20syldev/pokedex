@@ -1,14 +1,30 @@
 "use client";
 
-import { ArrowRight, CircleAlert, Coins, FastForward, ListChecks, Package } from "lucide-react";
+import {
+    ArrowRight,
+    CircleAlert,
+    Coins,
+    FastForward,
+    ListChecks,
+    LoaderCircle,
+    Package,
+    SkipForward,
+} from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+    type KeyboardEvent,
+    useCallback,
+    useEffect,
+    useId,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 
-import { BoosterCard } from "@/components/boosters/BoosterCard";
+import { CardDeck } from "@/components/boosters/CardDeck";
 import { DropRates } from "@/components/boosters/DropRates";
 import { PackArt } from "@/components/boosters/PackArt";
 import { PackSummary } from "@/components/boosters/PackSummary";
-import { RARITY_STYLES } from "@/components/boosters/rarity";
 import { Button } from "@/components/ui/button";
 import { type BoosterOpening, useBoosters } from "@/hooks/useBoosters";
 import { useCollection } from "@/hooks/useCollection";
@@ -24,29 +40,34 @@ import {
 } from "@/lib/boosters";
 import { artworkUrl, BOOSTER_PRICE, DAILY_COINS } from "@/lib/constants";
 import { formatCount } from "@/lib/format";
+import { LOCK_MS, OPENING_MS, PENDING_MS, SUMMARY_LOCK_MS } from "@/lib/opening";
 import { cn } from "@/lib/utils";
 
-type Phase = "idle" | "tearing" | "reveal" | "summary";
+// Below 352 px the two buttons of an opening stay on one row: smaller text, no icon
+const COMPACT =
+    "max-[22rem]:text-sm max-[22rem]:has-[>svg]:px-2 max-[22rem]:[&>svg]:hidden" as const;
+
+type Phase = "idle" | "pending" | "tearing" | "burst" | "reveal" | "summary";
 
 interface BoosterGameProps {
     entries: BoosterEntry[];
 }
 
-// Time the tear animation takes before the first card shows, matching the CSS animations
-const TEAR_MS = 1300;
-
 /**
- * The booster pack opening game: pack, tear, card by card reveal and summary, driven by one button.
+ * The booster pack opening game: tear the pack, watch the cards dealt, turn them one by one, then the summary.
  *
- * A single primary button stays in the same spot of a sticky bar above the tab bar, so it sits in
- * the thumb zone and keeps keyboard focus from one step to the next: open, next card, summary,
- * then open another pack. Nothing needs a gesture, and a second button reveals every card at
- * once at any time. While the pack tears the button is only
- * aria-disabled, so focus is not lost. The pack is paid, drawn and stored at the moment of opening;
- * the animation is only a presentation. With reduced motion the tear is skipped and the first card
- * shows at once, the rarity staying written in words. Every step is announced in a polite live
- * region, for example card 2 of 5 with its name, rarity and new or duplicate status. When the balance is too
- * low the button stays focusable but says so, and a link leads to the daily reward on the games page.
+ * The pack can be torn by dragging its strip, and the primary button does the same, so no gesture
+ * is needed. The button stays in the same spot of a sticky bar above the tab bar and keeps keyboard
+ * focus from one step to the next: open, skip the animation, next card, summary, open another pack.
+ * A second button jumps to the summary at any time. A held key does not repeat, and presses are
+ * ignored for a short while after each step, so no pack is bought by accident and the card flashes
+ * stay under three a second. The pack is paid, drawn and stored at the moment of opening, the
+ * animation is only a presentation. Between the press and the answer of the draw the pack waits, in
+ * a "pending" phase that a server draw will make visible. With reduced motion the tear and the deal are skipped, the
+ * cards show face up at once, the rarity staying written in words. Every step is announced in a
+ * polite live region, for example card 2 of 5 with its name, rarity and new or duplicate status.
+ * When the balance is too low the button stays focusable but says so, and a link leads to the
+ * games page.
  *
  * @param entries - Every Pokemon with its rarity, built on the server, the pool the packs draw from
  */
@@ -62,21 +83,30 @@ export function BoosterGame({ entries }: BoosterGameProps) {
     const [announcement, setAnnouncement] = useState("");
 
     const stageRef = useRef<HTMLElement>(null);
-    const cardRef = useRef<HTMLDivElement>(null);
+    const primaryRef = useRef<HTMLButtonElement>(null);
+    const unlockAt = useRef(0);
     const messageId = useId();
+    const [slow, setSlow] = useState(false);
+    const [failure, setFailure] = useState("");
 
+    const animate = !prefersReducedMotion;
     const cards = useMemo(() => opening?.cards ?? [], [opening]);
     const lastIndex = cards.length - 1;
-    const current: OpenedCard | undefined = cards[index];
     const insufficient = ready && !canAfford;
     const waiting = phase === "idle" || phase === "summary";
+    const opened = phase === "tearing" || phase === "burst" || phase === "reveal";
+    const skippable = phase === "tearing" || phase === "burst";
+    const pending = phase === "pending";
+    const sealed = phase === "idle" || pending || phase === "tearing";
+    const drawing = pending && slow;
     const missing = Math.max(0, BOOSTER_PRICE - coins);
     const missingText = `Il vous manque ${formatCount(missing)} pièces.`;
     const hint = dailyAvailable
         ? `Votre récompense du jour (${formatCount(DAILY_COINS)} pièces) vous attend sur la page Jeux.`
-        : "Revenez demain pour la récompense du jour.";
+        : "Gagnez des pièces au quiz ou dans les hautes herbes, ou revenez demain pour la récompense du jour.";
 
     const showCard = useCallback((list: OpenedCard[], position: number) => {
+        setPhase("reveal");
         setIndex(position);
         setAnnouncement(
             cardAnnouncement(position + 1, list.length, list[position], list[position].isNew),
@@ -85,7 +115,10 @@ export function BoosterGame({ entries }: BoosterGameProps) {
 
     const finish = useCallback(() => {
         const fresh = cards.filter((card) => card.isNew).length;
+
+        unlockAt.current = performance.now() + SUMMARY_LOCK_MS;
         setPhase("summary");
+        primaryRef.current?.focus({ preventScroll: true });
         setAnnouncement(
             `Booster ouvert : ${summaryText(fresh, cards.length - fresh)}.${
                 coins < BOOSTER_PRICE ? " Pas assez de pièces pour un autre booster." : ""
@@ -93,13 +126,23 @@ export function BoosterGame({ entries }: BoosterGameProps) {
         );
     }, [cards, coins]);
 
-    const handleOpen = useCallback(() => {
-        if (!ready) return;
+    const startPack = useCallback(async () => {
+        setPhase("pending");
+        setFailure("");
+        setAnnouncement("Ouverture du booster en cours");
 
-        const result = open(pool);
+        let message = "Le booster n’a pas pu être ouvert, réessayez.";
+
+        const result = await open(pool).catch((error: unknown) => {
+            if (error instanceof Error && error.message) message = error.message;
+
+            return null;
+        });
 
         if (!result) {
-            setAnnouncement("Pas assez de pièces pour ouvrir un booster.");
+            setPhase("idle");
+            setAnnouncement(message);
+            setFailure(message);
 
             return;
         }
@@ -110,146 +153,223 @@ export function BoosterGame({ entries }: BoosterGameProps) {
             image.src = artworkUrl(entry.id);
         });
 
+        unlockAt.current = performance.now() + LOCK_MS;
         setOpening(result);
+        setIndex(0);
 
-        if (prefersReducedMotion) {
-            setPhase("reveal");
-            showCard(result.cards, 0);
+        if (animate) setPhase("tearing");
+        else showCard(result.cards, 0);
+    }, [open, pool, animate, showCard]);
 
-            return;
-        }
+    const handleOpen = useCallback((): boolean => {
+        if (!ready) return false;
 
-        setPhase("tearing");
-        setAnnouncement("Ouverture du booster en cours");
-    }, [ready, open, pool, prefersReducedMotion, showCard]);
-
-    const handlePrimary = useCallback(() => {
-        if (phase === "tearing") return;
-
-        if (phase === "reveal") {
-            if (index < lastIndex) showCard(cards, index + 1);
-            else finish();
-
-            return;
-        }
-
-        if (insufficient) {
+        if (!canAfford) {
             setAnnouncement(`${missingText} ${hint}`);
 
+            return false;
+        }
+
+        startPack();
+
+        return true;
+    }, [ready, canAfford, missingText, hint, startPack]);
+
+    const advance = useCallback(() => {
+        if (performance.now() < unlockAt.current) return;
+
+        unlockAt.current = performance.now() + LOCK_MS;
+
+        if (index < lastIndex) showCard(cards, index + 1);
+        else finish();
+    }, [index, lastIndex, showCard, cards, finish]);
+
+    const handlePrimary = () => {
+        if (phase === "reveal") {
+            advance();
+
             return;
         }
 
-        handleOpen();
-    }, [
-        phase,
-        index,
-        lastIndex,
-        showCard,
-        cards,
-        finish,
-        insufficient,
-        missingText,
-        hint,
-        handleOpen,
-    ]);
+        if (pending || performance.now() < unlockAt.current) return;
+
+        if (skippable) {
+            unlockAt.current = performance.now() + LOCK_MS;
+            showCard(cards, 0);
+        } else {
+            handleOpen();
+        }
+    };
+
+    const ignoreRepeat = (event: KeyboardEvent) => {
+        if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+    };
 
     useEffect(() => {
-        if (phase !== "tearing" || !opening) return;
+        if (!pending) return;
 
-        const timer = window.setTimeout(() => {
-            setPhase("reveal");
-            showCard(opening.cards, 0);
-        }, TEAR_MS);
+        const timer = window.setTimeout(() => setSlow(true), PENDING_MS);
+
+        return () => {
+            window.clearTimeout(timer);
+            setSlow(false);
+        };
+    }, [pending]);
+
+    useEffect(() => {
+        if (!opening || (phase !== "tearing" && phase !== "burst")) return;
+
+        const timer = window.setTimeout(
+            () => {
+                if (phase === "tearing") setPhase("burst");
+                else showCard(opening.cards, 0);
+            },
+            phase === "tearing" ? OPENING_MS.tear : OPENING_MS.deal,
+        );
 
         return () => window.clearTimeout(timer);
     }, [phase, opening, showCard]);
 
     useEffect(() => {
-        if (phase === "reveal") cardRef.current?.scrollIntoView({ block: "nearest" });
+        const stage = stageRef.current;
 
-        if (phase === "summary") stageRef.current?.scrollIntoView({ block: "start" });
-    }, [phase, index]);
+        if (!stage || phase === "idle") return;
 
-    const label =
-        phase === "tearing"
-            ? "Ouverture…"
-            : phase === "reveal"
-              ? index < lastIndex
-                  ? "Carte suivante"
-                  : "Voir le résumé"
-              : phase === "summary"
-                ? "Ouvrir un autre booster"
-                : "Ouvrir le booster";
+        const box = stage.getBoundingClientRect();
+
+        if (phase === "summary" || box.top < 0 || box.bottom > window.innerHeight - 160) {
+            stage.scrollIntoView({ block: "start" });
+        }
+    }, [phase]);
+
+    const lastCard = index >= lastIndex;
+
+    let label = "Ouvrir le booster";
+    let Icon = Package;
+
+    if (drawing) {
+        label = "Tirage en cours";
+        Icon = LoaderCircle;
+    } else if (pending || skippable) {
+        label = "Passer";
+        Icon = SkipForward;
+    } else if (phase === "reveal") {
+        label = lastCard ? "Voir le résumé" : "Carte suivante";
+        Icon = lastCard ? ListChecks : ArrowRight;
+    } else if (phase === "summary") {
+        label = "Ouvrir un autre booster";
+    }
+
     const heading =
         phase === "reveal"
             ? `Carte ${index + 1} sur ${cards.length}`
             : phase === "summary"
               ? "Booster ouvert"
               : "Votre booster";
-    const style = current ? RARITY_STYLES[current.entry.rarity] : null;
 
     return (
-        <div className="grid gap-4">
+        <div className="game-surface grid gap-4">
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
                 {announcement}
             </div>
             <section
                 ref={stageRef}
                 aria-labelledby="booster-stage"
-                className="grid scroll-mt-4 gap-4 overflow-hidden rounded-3xl border bg-[radial-gradient(120%_70%_at_50%_0%,color-mix(in_srgb,var(--primary)_14%,var(--card)),var(--card)_70%)] p-4 shadow-card"
+                className="grid scroll-mt-4 grid-cols-[minmax(0,1fr)] gap-3 rounded-3xl border bg-card p-3 shadow-card sm:p-4"
             >
-                <h2 id="booster-stage" className="text-xl font-extrabold">
+                <h2 id="booster-stage" className="px-1 text-xl font-extrabold">
                     {heading}
                 </h2>
-                {phase === "idle" || phase === "tearing" ? (
-                    <div className="grid justify-items-center gap-4 py-2">
-                        <PackArt tearing={phase === "tearing"} />
-                        <p className="max-w-prose text-center text-muted-foreground">
-                            {PACK_SIZE} Pokémon différents, dont au moins une carte peu commune ou
-                            mieux. Chaque booster coûte {formatCount(BOOSTER_PRICE)} pièces.
-                        </p>
-                    </div>
-                ) : null}
-                {phase === "reveal" && current && style ? (
-                    <div className="grid justify-items-center gap-4 py-2">
-                        <div className="relative w-full max-w-72">
-                            {style.haloClass ? (
-                                <span
-                                    key={`halo-${index}`}
-                                    aria-hidden="true"
+                {phase !== "summary" ? (
+                    <div
+                        className={cn(
+                            "booster-arena relative grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] gap-2 overflow-hidden rounded-2xl p-3",
+                            sealed
+                                ? "min-h-[clamp(21rem,calc(100dvh-27rem),30rem)]"
+                                : "min-h-[clamp(21rem,58dvh,30rem)]",
+                        )}
+                    >
+                        {skippable ? (
+                            <span
+                                aria-hidden="true"
+                                className="pack-rays pointer-events-none absolute -inset-[20%]"
+                            />
+                        ) : null}
+                        <div className="relative flex min-h-6 items-center justify-center gap-2">
+                            {phase === "idle" && !insufficient ? (
+                                <p className="text-center text-sm font-medium text-balance">
+                                    Glissez sur la bande pour déchirer le paquet
+                                </p>
+                            ) : null}
+                            {phase === "reveal"
+                                ? cards.map((card, position) => (
+                                      <span
+                                          key={card.entry.id}
+                                          aria-hidden="true"
+                                          data-seen={position <= index ? "" : undefined}
+                                          className={cn(
+                                              "deck-dot size-3 rounded-full transition-[scale] duration-200",
+                                              position === index && "scale-130",
+                                          )}
+                                      />
+                                  ))
+                                : null}
+                        </div>
+                        <div className="grid grid-cols-[minmax(0,1fr)] place-items-center *:col-start-1 *:row-start-1">
+                            {sealed || phase === "burst" ? (
+                                <div
                                     className={cn(
-                                        "pointer-events-none absolute inset-[-14%] rounded-full opacity-0 motion-safe:animate-halo",
-                                        style.haloClass,
+                                        "w-full",
+                                        phase === "idle" && "enter",
+                                        pending && animate && "pack-wait",
+                                        phase === "tearing" && "pack-charge",
+                                        phase === "burst" && "pack-drop pointer-events-none z-10",
+                                        insufficient && phase === "idle" && "opacity-70",
                                     )}
+                                >
+                                    <PackArt
+                                        torn={phase === "tearing" || phase === "burst"}
+                                        pending={pending}
+                                        onTear={handleOpen}
+                                    />
+                                </div>
+                            ) : null}
+                            {(phase === "burst" || phase === "reveal") && cards.length > 0 ? (
+                                <CardDeck
+                                    cards={cards}
+                                    index={index}
+                                    dealing={phase === "burst"}
+                                    animate={animate}
+                                    onSwipe={advance}
                                 />
                             ) : null}
-                            <div
-                                key={`card-${index}`}
-                                ref={cardRef}
-                                className="relative motion-safe:animate-in motion-safe:duration-500 motion-safe:fade-in motion-safe:zoom-in-90 motion-safe:slide-in-from-bottom-8"
-                            >
-                                <BoosterCard card={current} />
-                            </div>
                         </div>
-                        <div aria-hidden="true" className="flex gap-2">
-                            {cards.map((card, position) => (
-                                <span
-                                    key={card.entry.id}
-                                    className={cn(
-                                        "size-3 rounded-full border-2 border-primary-text transition-[background-color,scale] duration-200",
-                                        position <= index && "bg-primary-text",
-                                        position === index && "scale-125",
-                                    )}
-                                />
-                            ))}
-                        </div>
+                        {phase === "burst" ? (
+                            <span
+                                aria-hidden="true"
+                                className="arena-flash pointer-events-none absolute inset-0 z-30"
+                            />
+                        ) : null}
                     </div>
-                ) : null}
-                {phase === "summary" ? (
-                    <PackSummary cards={cards} caught={counts.caught} total={counts.total} />
+                ) : (
+                    <PackSummary
+                        cards={cards}
+                        caught={counts.caught}
+                        total={counts.total}
+                        animate={animate}
+                    />
+                )}
+                {phase === "idle" && failure ? (
+                    <p className="flex items-start gap-2 rounded-2xl border-2 border-destructive-text bg-card p-3 text-sm font-medium max-[14rem]:flex-col max-[14rem]:p-2">
+                        <CircleAlert
+                            className="mt-0.5 size-5 shrink-0 text-destructive-text"
+                            aria-hidden="true"
+                        />
+                        <span>{failure}</span>
+                    </p>
                 ) : null}
                 {waiting && insufficient ? (
-                    <p className="flex items-start gap-2 rounded-2xl border-2 border-warning bg-card p-3 text-sm font-medium">
+                    <p className="flex items-start gap-2 rounded-2xl border-2 border-warning bg-card p-3 text-sm font-medium max-[14rem]:flex-col max-[14rem]:p-2">
                         <CircleAlert
                             className="mt-0.5 size-5 shrink-0 text-warning"
                             aria-hidden="true"
@@ -260,6 +380,7 @@ export function BoosterGame({ entries }: BoosterGameProps) {
             </section>
             <div
                 data-bar=""
+                onKeyDown={ignoreRepeat}
                 className="sticky bottom-dock z-20 flex flex-wrap gap-2 rounded-2xl border-2 bg-card p-2 shadow-lift lg:mx-auto lg:w-fit lg:max-w-full lg:justify-center"
             >
                 {waiting && insufficient ? (
@@ -268,22 +389,22 @@ export function BoosterGame({ entries }: BoosterGameProps) {
                     </p>
                 ) : null}
                 <Button
+                    ref={primaryRef}
                     size="lg"
                     onClick={handlePrimary}
                     disabled={!ready}
-                    aria-disabled={phase === "tearing" || (waiting && insufficient) || undefined}
+                    aria-disabled={drawing || (waiting && insufficient) || undefined}
                     aria-describedby={waiting && insufficient ? messageId : undefined}
-                    className="grow-3 basis-40 aria-disabled:opacity-60 lg:min-w-64 lg:grow-0"
-                >
-                    {phase === "reveal" ? (
-                        index < lastIndex ? (
-                            <ArrowRight aria-hidden="true" />
-                        ) : (
-                            <ListChecks aria-hidden="true" />
-                        )
-                    ) : (
-                        <Package aria-hidden="true" />
+                    aria-label={label === "Passer" ? "Passer l’animation" : undefined}
+                    className={cn(
+                        "min-h-16 min-w-0 shrink grow has-[>svg]:px-3 aria-disabled:opacity-60 lg:min-w-64 lg:grow-0",
+                        opened && COMPACT,
                     )}
+                >
+                    <Icon
+                        aria-hidden="true"
+                        className={drawing ? "motion-safe:animate-spin" : undefined}
+                    />
                     <span className="grid text-left leading-tight">
                         <span>{label}</span>
                         {waiting ? (
@@ -293,14 +414,26 @@ export function BoosterGame({ entries }: BoosterGameProps) {
                         ) : null}
                     </span>
                 </Button>
-                {phase === "reveal" ? (
-                    <Button variant="outline" onClick={finish} className="shrink-0 grow lg:grow-0">
+                {opened ? (
+                    <Button
+                        variant="outline"
+                        onClick={finish}
+                        className={cn(
+                            "min-h-16 min-w-0 shrink grow has-[>svg]:px-3 lg:grow-0",
+                            COMPACT,
+                        )}
+                    >
                         <FastForward aria-hidden="true" />
                         Tout révéler
                     </Button>
                 ) : null}
                 {waiting && insufficient ? (
-                    <Button asChild size="lg" variant="outline" className="grow basis-44 lg:grow-0">
+                    <Button
+                        asChild
+                        size="lg"
+                        variant="outline"
+                        className="min-h-16 min-w-0 shrink grow lg:grow-0"
+                    >
                         <Link href="/jeux/">
                             <Coins aria-hidden="true" />
                             {dailyAvailable ? "Récupérer mes pièces" : "Retour aux jeux"}
@@ -308,6 +441,10 @@ export function BoosterGame({ entries }: BoosterGameProps) {
                     </Button>
                 ) : null}
             </div>
+            <p className="mx-auto max-w-prose px-1 text-center text-sm text-muted-foreground">
+                {PACK_SIZE} Pokémon différents, dont au moins une carte peu commune ou mieux. Chaque
+                booster coûte {formatCount(BOOSTER_PRICE)} pièces.
+            </p>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-1">
                 <DropRates pool={pool} state={state} total={entries.length} />
                 {ready ? (

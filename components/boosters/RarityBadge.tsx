@@ -25,7 +25,7 @@ export function RarityBadge({ rarity, holo = false, className }: RarityBadgeProp
 
     return (
         <span className={cn("inline-flex flex-wrap items-center gap-1.5", className)}>
-            <span className="inline-flex min-h-6 items-center gap-1 rounded-full border bg-card px-2 text-xs font-bold whitespace-nowrap text-foreground">
+            <span className="inline-flex min-h-6 items-center gap-1 rounded-full border bg-card px-2 text-xs font-bold whitespace-nowrap text-foreground max-[14rem]:whitespace-normal">
                 <Icon className={cn("size-3.5", iconClass)} aria-hidden="true" />
                 {RARITY_LABELS[rarity]}
             </span>

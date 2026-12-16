@@ -29,7 +29,7 @@ export function ActionBar({ label, children, className }: ActionBarProps) {
         >
             <div
                 className={cn(
-                    "mx-auto grid max-w-xl grid-cols-2 gap-2 p-2 lg:mx-0 lg:flex lg:max-w-none lg:flex-wrap lg:p-0",
+                    "mx-auto flex max-w-xl flex-wrap gap-2 p-2 *:grow lg:mx-0 lg:max-w-none lg:p-0 lg:*:grow-0",
                     className,
                 )}
             >

@@ -26,12 +26,7 @@ interface CellProps {
  */
 export function Cell({ entry, status, copies }: CellProps) {
     const { id, name, types } = entry;
-    const label =
-        status === "caught"
-            ? `Capturé${copies > 1 ? ` ×${copies}` : ""}`
-            : status === "seen"
-              ? "Vu"
-              : "Non vu";
+    const label = status === "caught" ? "Capturé" : status === "seen" ? "Vu" : "Non vu";
     const Icon = status === "caught" ? CircleCheck : status === "seen" ? Eye : EyeOff;
 
     return (
@@ -50,16 +45,25 @@ export function Cell({ entry, status, copies }: CellProps) {
             >
                 {formatNumber(id)}
             </span>
+            {copies > 1 ? (
+                <span
+                    aria-hidden="true"
+                    className="absolute top-2 left-2.5 text-xs font-bold text-foreground tabular-nums"
+                >
+                    ×{copies}
+                </span>
+            ) : null}
             <PokemonImage
                 id={id}
                 name={name}
                 decorative
                 className={cn(
-                    "size-20 transition-[scale] duration-200 group-hover:zoom-art group-focus-visible:zoom-art",
-                    status === "unseen" && "opacity-30 brightness-0 dark:invert",
+                    "size-20 max-w-full transition-[scale] duration-200 group-hover:zoom-art group-focus-visible:zoom-art",
+                    status === "unseen" &&
+                        "opacity-30 brightness-0 dark:invert forced-colors:opacity-100 forced-colors:invert-50 dark:forced-colors:invert-50",
                 )}
             />
-            <span className="min-w-0 text-sm leading-tight font-semibold [overflow-wrap:break-word]">
+            <span className="max-w-full min-w-0 text-sm leading-tight font-semibold [overflow-wrap:anywhere]">
                 {name}
                 <span className="sr-only">
                     , numéro {id},{" "}

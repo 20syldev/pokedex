@@ -4,6 +4,7 @@ import { Command } from "cmdk";
 import {
     BookOpen,
     CircleHelp,
+    Delete,
     Gamepad2,
     Gift,
     GitCompareArrows,
@@ -11,19 +12,21 @@ import {
     type LucideIcon,
     Search,
     Shuffle,
+    Sprout,
     Users,
     X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 
 import { PokemonImage } from "@/components/PokemonImage";
 import { TypeBadge } from "@/components/TypeBadge";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useIsMac } from "@/hooks/useIsMac";
 import { POKEMON_COUNT } from "@/lib/constants";
-import { formatNumber } from "@/lib/format";
+import { formatCount, formatNumber } from "@/lib/format";
 import { getAll, normalize, search } from "@/lib/pokemon";
+import { cn } from "@/lib/utils";
 
 interface PageEntry {
     href: string;
@@ -51,6 +54,12 @@ const PAGES: readonly PageEntry[] = [
     { href: "/jeux", label: "Jeux", icon: Gamepad2, keywords: "jouer" },
     { href: "/quiz", label: "Quiz", icon: CircleHelp, keywords: "jeu question" },
     { href: "/boosters", label: "Boosters", icon: Gift, keywords: "jeu paquet cartes" },
+    {
+        href: "/herbes",
+        label: "Hautes herbes",
+        icon: Sprout,
+        keywords: "jeu pièces carte fougères",
+    },
     { href: "/collection", label: "Collection", icon: LibraryBig, keywords: "capturés vus" },
 ];
 
@@ -61,6 +70,16 @@ const PAGES: readonly PageEntry[] = [
  */
 function randomId(): number {
     return 1 + Math.floor(Math.random() * POKEMON_COUNT);
+}
+
+/**
+ * Keeps the keys of a header button from the list, which would answer Enter with the highlighted
+ * entry instead of pressing the button.
+ *
+ * @param event - Key press on the button
+ */
+function keepKey(event: KeyboardEvent<HTMLButtonElement>): void {
+    if (event.key === "Enter") event.stopPropagation();
 }
 
 /**
@@ -79,6 +98,7 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
     const isMac = useIsMac();
     const [query, setQuery] = useState("");
     const needle = normalize(query);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const pokemon = useMemo(
         () => (needle === "" ? [] : search(getAll(), query).slice(0, MAX_POKEMON)),
@@ -96,7 +116,7 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
         needle === "" || normalize("pokémon au hasard aléatoire random").includes(needle);
     const total = pokemon.length + pages.length + (showRandom ? 1 : 0);
     const status = useDebouncedValue(
-        total === 0 ? "Aucun résultat." : `${total} résultat${total > 1 ? "s" : ""}.`,
+        total === 0 ? "Aucun résultat." : `${formatCount(total)} résultat${total > 1 ? "s" : ""}.`,
         500,
     );
 
@@ -109,38 +129,58 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
         <Command
             shouldFilter={false}
             loop
-            label="Recherche rapide"
+            label="Rechercher un Pokémon ou une page"
             className="flex min-h-0 flex-col"
         >
-            <div className="relative border-b-2 p-3">
-                <Search
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 left-7 size-5 -translate-y-1/2 text-primary-text"
-                />
-                <Command.Input
-                    autoFocus
-                    value={query}
-                    onValueChange={setQuery}
-                    placeholder="Nom, numéro ou page"
-                    inputMode="search"
-                    enterKeyHint="go"
-                    autoComplete="off"
-                    autoCapitalize="off"
-                    spellCheck={false}
-                    aria-label="Rechercher un Pokémon ou une page"
-                    className="h-12 w-full rounded-full border-[1.5px] border-input bg-card pr-14 pl-12 text-base font-medium hover:border-foreground placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
-                />
+            <div className="flex items-center gap-1 border-b-2 p-3">
+                <div className="relative min-w-0 flex-1">
+                    <Search
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-primary-text"
+                    />
+                    <Command.Input
+                        ref={inputRef}
+                        autoFocus
+                        value={query}
+                        onValueChange={setQuery}
+                        placeholder="Nom, numéro ou page"
+                        inputMode="search"
+                        enterKeyHint="go"
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        spellCheck={false}
+                        className={cn(
+                            "h-12 w-full rounded-full border-[1.5px] border-input bg-card pl-12 text-base font-medium hover:border-foreground placeholder:text-muted-foreground",
+                            query === "" ? "pr-4" : "pr-12",
+                        )}
+                    />
+                    {query !== "" ? (
+                        <button
+                            type="button"
+                            onKeyDown={keepKey}
+                            onClick={() => {
+                                setQuery("");
+                                inputRef.current?.focus();
+                            }}
+                            className="press absolute top-0 right-0 grid size-12 place-items-center rounded-full hover:bg-secondary active:bg-secondary-press"
+                        >
+                            <Delete aria-hidden="true" className="size-5" />
+                            <span className="sr-only">Effacer la recherche</span>
+                        </button>
+                    ) : null}
+                </div>
                 <button
                     type="button"
+                    onKeyDown={keepKey}
                     onClick={onNavigate}
-                    className="press group absolute top-3 right-3 grid size-12 place-items-center rounded-full hover:bg-secondary active:bg-secondary-press"
+                    className="press group grid size-12 shrink-0 place-items-center rounded-full hover:bg-secondary active:bg-secondary-press"
                 >
                     <X aria-hidden="true" className="size-5 transition-[rotate] group-hover:turn" />
                     <span className="sr-only">Fermer</span>
                 </button>
             </div>
 
-            <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-primary-text [&_[cmdk-group-heading]]:uppercase">
+            <Command.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:tracking-widest [&_[cmdk-group-heading]]:text-primary-text [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:font-heading">
                 <Command.Empty className="px-3 py-8 text-center text-sm font-semibold">
                     Aucun résultat pour « {query} ».
                 </Command.Empty>

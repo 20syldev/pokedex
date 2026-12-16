@@ -12,7 +12,8 @@ interface SilhouetteProps {
  * Official artwork shown as a black silhouette until the answer, then revealed in color.
  *
  * The silhouette is a CSS filter (brightness 0), flipped to white in dark mode so it stays visible
- * on the dark stage. The reveal is a short filter transition that only runs when motion is allowed.
+ * on the dark stage. With forced colors, whose background may not follow the theme of the app, it
+ * turns mid grey, which shows on black as on white. The reveal is a short filter transition that only runs when motion is allowed.
  * The accessible name stays neutral until the reveal, so the alternative text never gives the answer
  * away, then becomes the name of the Pokemon.
  *
@@ -40,7 +41,7 @@ export function Silhouette({ id, name, revealed, className }: SilhouetteProps) {
                     "h-[88%] w-auto drop-shadow-lg transition-[filter,scale] duration-700 ease-dex motion-reduce:transition-none",
                     revealed
                         ? "scale-100 brightness-100 invert-0"
-                        : "scale-95 brightness-0 dark:invert",
+                        : "scale-95 brightness-0 dark:invert forced-colors:invert-50 dark:forced-colors:invert-50",
                 )}
             />
         </div>

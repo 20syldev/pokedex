@@ -4,28 +4,26 @@ import { QuizRound } from "@/components/quiz/QuizRound";
 import { QuizSetup } from "@/components/quiz/QuizSetup";
 import { QuizSummary } from "@/components/quiz/QuizSummary";
 import { useQuiz } from "@/hooks/useQuiz";
-import { useQuizPrefs } from "@/hooks/useQuizPrefs";
-import type { QuizEntry } from "@/lib/quiz";
+import type { QuizFact } from "@/lib/quizFacts";
 
-// Readable column for every screen of the quiz, centered on wide screens
-const FRAME = "mx-auto w-full max-w-2xl";
+// Readable column for every screen of the quiz, centered on wide screens and not selectable
+const FRAME = "game-surface mx-auto w-full max-w-2xl";
 
 interface QuizProps {
-    entries: readonly QuizEntry[];
+    facts: readonly QuizFact[];
 }
 
 /**
- * Controller of the silhouette quiz: start screen, questions, then the end screen.
+ * Controller of the quiz: start screen, questions, then the end screen.
  *
  * It only chooses which screen to show from the state of useQuiz and wires the callbacks.
  *
- * @param entries - Compact list of the 1025 Pokemon (id, French name, types, generation) built on the server
+ * @param facts - Fact sheets of the 1025 Pokemon built on the server
  */
-export function Quiz({ entries }: QuizProps) {
-    const quiz = useQuiz(entries);
-    const prefs = useQuizPrefs();
+export function Quiz({ facts }: QuizProps) {
+    const quiz = useQuiz(facts);
 
-    if (quiz.phase === "setup" || quiz.difficulty === null) {
+    if (quiz.phase === "setup" || quiz.run === null) {
         return (
             <div className={FRAME}>
                 <QuizSetup onStart={quiz.start} />
@@ -37,14 +35,14 @@ export function Quiz({ entries }: QuizProps) {
         return (
             <div className={FRAME}>
                 <QuizSummary
-                    difficulty={quiz.difficulty}
+                    run={quiz.run}
                     questions={quiz.questions}
                     answers={quiz.answers}
-                    progress={quiz.progress}
-                    reward={quiz.reward}
-                    best={prefs.best[quiz.difficulty]}
+                    previousBest={quiz.previousBest}
+                    best={quiz.best}
+                    timeUp={quiz.timeLeft === 0}
                     onRestart={quiz.restart}
-                    onChangeDifficulty={quiz.quit}
+                    onChangeMode={quiz.quit}
                 />
             </div>
         );
@@ -53,15 +51,18 @@ export function Quiz({ entries }: QuizProps) {
     return quiz.question ? (
         <div className={FRAME}>
             <QuizRound
-                key={quiz.index}
+                key={`${quiz.key}-${quiz.index}`}
+                run={quiz.run}
                 question={quiz.question}
                 index={quiz.index}
-                total={quiz.total}
-                progress={quiz.progress}
                 result={quiz.result}
-                timer={quiz.timer}
+                timeLeft={quiz.timeLeft}
+                ready={quiz.ready}
+                over={quiz.over}
+                valueAt={quiz.valueAt}
                 onAnswer={quiz.answer}
                 onNext={quiz.next}
+                onStop={quiz.stop}
             />
         </div>
     ) : null;

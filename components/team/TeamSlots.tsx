@@ -45,12 +45,12 @@ function EmptySlot({ index }: EmptySlotProps) {
         <li>
             <Link
                 href="/"
-                className="press group flex h-full min-h-60 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed bg-card p-3 text-center hover:border-primary-text hover:bg-secondary active:bg-secondary-press"
+                className="press group flex h-full min-h-60 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed bg-card p-3 text-center max-[22rem]:px-1 hover:border-primary-text hover:bg-secondary active:bg-secondary-press"
             >
                 <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary-text transition-[background-color,scale,rotate] group-hover:bg-card group-hover:turn group-hover:zoom-art group-focus-visible:turn">
                     <Plus className="size-6" aria-hidden="true" />
                 </span>
-                <span className="text-sm font-semibold">Emplacement libre</span>
+                <span className="text-sm font-semibold max-[22rem]:text-xs">Emplacement libre</span>
                 <span className="text-xs text-muted-foreground">Choisir un Pokémon</span>
                 <span className="sr-only">
                     , emplacement {index + 1} sur {TEAM_SIZE}
@@ -133,7 +133,7 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
                         className={buttonClass}
                     >
                         <ChevronLeft
-                            className="size-5 transition-[translate] group-hover:nudge-left"
+                            className="size-5 transition-[scale] group-hover:zoom-art"
                             aria-hidden="true"
                         />
                     </Button>
@@ -149,7 +149,7 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
                         className={buttonClass}
                     >
                         <ChevronRight
-                            className="size-5 transition-[translate] group-hover:nudge-right"
+                            className="size-5 transition-[scale] group-hover:zoom-art"
                             aria-hidden="true"
                         />
                     </Button>
@@ -208,7 +208,7 @@ export function TeamSlots({ members, readOnly = false, onMove, onRemove }: TeamS
 
     return (
         <>
-            <ol className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <ol className="grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1 md:grid-cols-3 xl:grid-cols-6">
                 {members.map((member, index) => (
                     <FilledSlot
                         key={member.id}

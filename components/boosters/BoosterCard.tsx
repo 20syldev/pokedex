@@ -4,7 +4,7 @@ import { RARITY_STYLES } from "@/components/boosters/rarity";
 import { RarityBadge } from "@/components/boosters/RarityBadge";
 import { PokemonImage } from "@/components/PokemonImage";
 import { TypeBadge } from "@/components/TypeBadge";
-import type { OpenedCard } from "@/lib/boosters";
+import { type OpenedCard, rarityRank } from "@/lib/boosters";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -20,8 +20,8 @@ interface BoosterCardProps {
  * The first type tints the card. Rare and ultra rare cards get a colored frame and glow, and the
  * holographic variant gets a rainbow frame and a sheen over the artwork only, never over the text,
  * so contrast holds. Every visual state has a word next to it: the rarity label, "Holo",
- * "Nouvelle" or "Doublon" with the number of copies. The sheen plays once and is off under
- * reduced motion or forced colors.
+ * "Nouvelle" or "Doublon" with the number of copies. The sheen sweeps once, then follows the
+ * tilt of the card, and it is off under forced colors, like the white glare of the rare cards.
  *
  * @param card - Drawn Pokemon with its holo flag, whether it is new and how many copies are owned
  * @param size - "full" for the reveal, "compact" for the summary grid
@@ -30,11 +30,12 @@ interface BoosterCardProps {
 export function BoosterCard({ card, size = "full", className }: BoosterCardProps) {
     const { entry, holo, isNew, copies } = card;
     const full = size === "full";
+    const shiny = holo || rarityRank(entry.rarity) >= rarityRank("rare");
 
     return (
         <div
             className={cn(
-                "relative rounded-2xl shadow-card",
+                "relative rounded-2xl shadow-card forced-colors:bg-[Canvas]",
                 holo
                     ? cn(
                           "holo-frame",
@@ -48,7 +49,7 @@ export function BoosterCard({ card, size = "full", className }: BoosterCardProps
                 data-type={entry.types[0]}
                 className={cn(
                     "dex-tint grid h-full grid-cols-[minmax(0,1fr)] content-start gap-2 rounded-[calc(var(--radius-2xl)-3px)] bg-card text-card-foreground",
-                    full ? "p-3 sm:p-4" : "p-2.5",
+                    full ? "p-3 sm:p-4" : "p-2.5 max-[22rem]:p-1.5",
                 )}
             >
                 <div
@@ -69,22 +70,29 @@ export function BoosterCard({ card, size = "full", className }: BoosterCardProps
                         {formatNumber(entry.id)}
                     </span>
                 </div>
-                <div className="relative grid place-items-center overflow-hidden rounded-xl bg-card/70 ring-1 ring-border">
+                <div className="relative isolate grid place-items-center overflow-hidden rounded-xl bg-card/70 ring-1 ring-border">
                     <PokemonImage
                         id={entry.id}
                         name={entry.name}
                         decorative
                         priority={full}
-                        className={full ? "size-36 sm:size-44" : "size-24"}
+                        draggable={false}
+                        className={full ? "size-[clamp(6.5rem,21dvh,11rem)]" : "size-24"}
                     />
                     {holo ? <span aria-hidden="true" className="holo-sheen" /> : null}
+                    {shiny ? <span aria-hidden="true" className="card-glare" /> : null}
                 </div>
                 <div className="flex flex-wrap justify-center gap-1.5">
                     {entry.types.map((type) => (
                         <TypeBadge key={type} type={type} />
                     ))}
                 </div>
-                <div className="grid justify-items-start gap-1.5">
+                <div
+                    className={cn(
+                        "flex flex-wrap gap-1.5",
+                        full ? "justify-center" : "justify-start max-[22rem]:[&_svg]:hidden",
+                    )}
+                >
                     <RarityBadge rarity={entry.rarity} holo={holo} />
                     <span className="inline-flex min-h-6 items-center gap-1 rounded-full border bg-card px-2 text-xs font-bold whitespace-nowrap text-foreground">
                         {isNew ? (

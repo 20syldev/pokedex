@@ -15,7 +15,7 @@ export function CoinBalance() {
     const { coins, ready } = useCollection();
 
     return (
-        <p className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 bg-card px-4 text-sm font-semibold">
+        <p className="inline-flex min-h-11 max-w-full flex-wrap items-center justify-center gap-2 rounded-full border-2 bg-card px-4 text-sm font-semibold">
             <Coins className="size-5 text-warning" aria-hidden="true" />
             <span>Pièces</span>
             <span className="text-base font-extrabold tabular-nums">

@@ -7,6 +7,7 @@ interface SearchFieldProps {
     id: string;
     value: string;
     onChange: (value: string) => void;
+    placeholder?: string;
 }
 
 /**
@@ -19,8 +20,15 @@ interface SearchFieldProps {
  * @param id - Id of the input, targeted by the visible label
  * @param value - Current text
  * @param onChange - Called with the new text on every edit
+ * @param placeholder - Hint shown while the field is empty
+ * @returns The field
  */
-export function SearchField({ id, value, onChange }: SearchFieldProps) {
+export function SearchField({
+    id,
+    value,
+    onChange,
+    placeholder = "Nom ou numéro",
+}: SearchFieldProps) {
     const inputRef = useRef<HTMLInputElement>(null);
 
     return (
@@ -36,9 +44,10 @@ export function SearchField({ id, value, onChange }: SearchFieldProps) {
                 inputMode="search"
                 enterKeyHint="search"
                 autoComplete="off"
+                autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                placeholder="Nom ou numéro"
+                placeholder={placeholder}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 className={cn(
