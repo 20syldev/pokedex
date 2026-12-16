@@ -37,12 +37,12 @@ La base `pokedex` est remplie au premier démarrage avec les 151 Pokémon (`data
 
 Il faut PHP 8.3 (avec `pdo_mysql` et `mbstring`) et MariaDB. Importer `database/pokedex.sql`, puis copier `config.example.php` en `config.php`, à la racine du dépôt, et y mettre les identifiants de la base. `config.php` n'est jamais suivi par git.
 
-Seul le dossier `public/` doit être servi. Au choix :
+Seul le dossier `public/` doit être servi. Les adresses courtes (`/teams`, `/compare`...) viennent de `public/.htaccess`, qui demande `mod_rewrite` et `AllowOverride All` (et `mod_headers` pour que les redirections ne soient pas gardées en cache) : XAMPP et MAMP les ont d'ordinaire. Au choix :
 
 - **XAMPP ou MAMP, sans rien configurer** : copier le dépôt dans `htdocs/pokedex` et ouvrir <http://localhost/pokedex/> (`http://localhost:8888/pokedex/` avec MAMP). Le `.htaccess` de la racine renvoie chaque adresse vers `public/`, et rien d'autre n'est lisible. Il demande `mod_rewrite` et `AllowOverride All`, déjà actifs dans XAMPP et MAMP. **Sur un autre Apache, vérifier que `http://.../pokedex/database/pokedex.sql` répond 404** : avec `AllowOverride None`, le `.htaccess` est ignoré et tout le dossier est lisible.
-- **Un Apache à soi** : mettre le `DocumentRoot` du site sur le dossier `public/`. Aucun `.htaccess` n'est alors nécessaire.
+- **Un Apache à soi** : mettre le `DocumentRoot` du site sur le dossier `public/`, avec `AllowOverride All` pour que `public/.htaccess` soit lu.
 
-Pour un essai rapide, sans Apache : `php -S localhost:8000 -t public`.
+Pour un essai rapide, sans Apache : `php -S localhost:8000 -t public router.php`.
 
 L'image de l'application est publiée sur Docker Hub : `20syldev/pokedex:1.0`. Elle ne contient que l'application, sans base de données : elle fonctionne avec le `compose.yaml` du dépôt, pas toute seule.
 
@@ -62,28 +62,41 @@ Ce fichier et `src/rarity.php` sont écrits à partir des données de la vitrine
 php database/full/generate.php <dossier data de la vitrine>
 ```
 
+## Les adresses
+
+| Adresse | Page | Ancienne adresse |
+| --- | --- | --- |
+| `/` | la liste ; `/#pokemon-25` ouvre une fiche, `/#equipe` l'équipe | `index.html` |
+| `/compare` | la comparaison, `?a=6&b=9` | `compare.php` |
+| `/teams` | les équipes enregistrées | `my-teams.php` |
+| `/catalog` | la première page PHP | `catalog.php` |
+| `/register`, `/login`, `/account` | les comptes | `register.php`, `login.php`, `account.php` |
+
+Un navigateur qui demande une ancienne adresse est renvoyé vers la nouvelle (301), avec sa requête : les liens partagés restent bons. Un script (`fetch`, `curl`) reçoit encore le fichier `.php`, comme l'attendent les tests du cours ; `index.html`, lui, est renvoyé dans tous les cas.
+
 ## Les filtres, la comparaison et l'analyse d'équipe
 
 - **Liste** : recherche par nom ou numéro (sans tenir compte des accents), filtres par type (au moins un, ou tous), génération et rareté, tri par numéro, nom, total des statistiques, taille ou poids, nombre de résultats et filtres actifs à retirer un par un. Les choix sont gardés dans l'adresse de la page. Les générations n'apparaissent que si la base en contient plusieurs.
-- **Comparer** (`compare.php`) : deux ou trois Pokémon côte à côte, avec un verdict, les faiblesses et les statistiques en graphique et en tableau. L'adresse se partage telle quelle.
+- **Comparer** (`/compare`) : deux ou trois Pokémon côte à côte, avec un verdict, les faiblesses et les statistiques en graphique et en tableau. L'adresse se partage telle quelle.
 - **Mon équipe** : pour chaque type d'attaque, le nombre de membres faibles, résistants ou immunisés, et jusqu'à trois Pokémon qui couvrent les faiblesses.
 
 ## Les comptes visiteurs (facultatif)
 
 Sans réglage, l'application reste celle de la formation : tout le monde voit les mêmes équipes. Avec la variable d'environnement `POKEDEX_ACCOUNTS=1` (dans `compose.yaml`, sous `environment` du service `app`), chacun crée un compte avec un nom d'utilisateur et un mot de passe, sans adresse e-mail, et ne voit et ne supprime que ses propres équipes.
 
-- **Pages** : `register.php`, `login.php`, `logout.php` et `account.php` (supprimer le compte et ses équipes, mot de passe redemandé ; voir aussi [l'administration](#ladministration)). Elles répondent 404 quand les comptes sont désactivés.
+- **Pages** : `/register`, `/login` et `/account` (se déconnecter, supprimer le compte et ses équipes, mot de passe redemandé ; voir aussi [l'administration](#ladministration)). Elles répondent 404 quand les comptes sont désactivés.
+- **Écritures** : avec les comptes, les formulaires et l'équipe sont envoyés sous `/dex-api/site/`, et un envoi ailleurs ne change rien. La page s'affiche ensuite à son adresse courte, avec le résultat.
 - **Sans compte**, on parcourt le Pokédex et on compose une équipe. « Enregistrer » mène à la connexion, et l'équipe est toujours là au retour.
 - **Règles** : nom de 3 à 20 lettres sans accent, chiffres, `_` et `-`, unique sans tenir compte de la casse ; mot de passe de 10 à 200 caractères, pris en entier (les plus courants sont refusés) ; 20 équipes par compte, 1 000 comptes en tout.
-- **Sécurité** : mots de passe hachés avec `password_hash` (bcrypt, après un condensé SHA-384 pour que rien ne soit tronqué), jeton CSRF sur chaque formulaire, nouvel identifiant de session à la connexion et à la déconnexion, cookie `HttpOnly` et `SameSite=Lax` (et `Secure` en HTTPS).
+- **Sécurité** : mots de passe hachés avec `password_hash` (bcrypt, après un condensé SHA-384 pour que rien ne soit tronqué), jeton CSRF sur chaque formulaire, session créée seulement sous `/dex-api/` (la page de connexion y passe une fois), nouvel identifiant de session à la connexion et à la déconnexion, cookie `HttpOnly` et `SameSite=Lax` (et `Secure` en HTTPS).
 - **Sessions** : une connexion dure 7 jours sans visite (5 appareils par compte), une session anonyme garde la durée habituelle de PHP. Les fichiers sont dans le sous-dossier `pokedex-sessions` du dossier des sessions : redémarrer un conteneur dont `/tmp` est en mémoire déconnecte tout le monde.
 - **Données gardées** : le nom d'utilisateur, l'empreinte du mot de passe et les équipes. Un mot de passe perdu ne peut pas être récupéré.
 - **Essais de mot de passe** : après 10 mots de passe faux pour un même nom, la connexion à ce nom attend la fin d'une période de 10 minutes. Quelqu'un qui connaît un nom peut donc le bloquer un moment (c'est accepté) ; les appareils déjà connectés ne sont pas touchés.
-- **À prévoir en ligne** : ce frein ne porte que sur un nom à la fois, et rien ne limite les inscriptions ni les enregistrements. Une règle de limitation devant le serveur (proxy, pare-feu applicatif) doit couvrir `register.php`, `login.php`, `account.php`, `logout.php`, `save-team.php`, `delete-team.php`, `api/team.php` et `dex-api/`. Même avec elle, une seule adresse peut remplir les 1 000 comptes en quelques minutes et fermer les inscriptions : c'est accepté, un administrateur supprime les comptes en trop.
+- **À prévoir en ligne** : ce frein ne porte que sur un nom à la fois, et rien ne limite les inscriptions ni les enregistrements. Une règle de limitation devant le serveur (proxy, pare-feu applicatif) doit couvrir `/dex-api/`, où passent toutes les écritures et la création des sessions ; chez Cloudflare : `starts_with(http.request.uri.path, "/dex-api/")`. Même avec elle, une seule adresse peut remplir les 1 000 comptes en quelques minutes et fermer les inscriptions : c'est accepté, un administrateur supprime les comptes en trop.
 
 ### L'administration
 
-`account.php?admin` montre à un administrateur le nombre de comptes et d'équipes, la liste des comptes (nom, date de création, nombre d'équipes), et permet de supprimer le compte de quelqu'un d'autre : une page de confirmation redemande le mot de passe de l'administrateur, avec la même limite de 10 essais par 10 minutes que la connexion, comptée à part. Ni son propre compte ni celui d'un autre administrateur ne se suppriment de là. Pour tout autre visiteur, le paramètre est ignoré et la page reste « Mon compte ».
+`/account?admin` montre à un administrateur le nombre de comptes et d'équipes, la liste des comptes (nom, date de création, nombre d'équipes), et permet de supprimer le compte de quelqu'un d'autre : une page de confirmation redemande le mot de passe de l'administrateur, avec la même limite de 10 essais par 10 minutes que la connexion, comptée à part. Ni son propre compte ni celui d'un autre administrateur ne se suppriment de là. Pour tout autre visiteur, le paramètre est ignoré et la page reste « Mon compte ».
 
 Le rôle ne se donne que dans la base : le compte MySQL de l'application n'a que `SELECT` sur la table `admin`. Après avoir créé son compte sur le site, exécuter avec un compte qui peut écrire dans la base :
 
@@ -125,7 +138,7 @@ Le `compose.yaml` du dépôt sert au développement (phpMyAdmin, mot de passe ro
 
 ## L'API pour la vitrine (`/dex-api/`)
 
-Ces fichiers sont le back-end qui doit permettre à la vitrine Next.js d'utiliser les mêmes comptes et la même base, pour que pièces, collection, records et équipes suivent un compte d'un appareil à l'autre. La vitrine ne les appelle pas encore : elle reste sans compte. Ils sont actifs seulement avec `POKEDEX_ACCOUNTS=1` (sinon 404).
+Le sous-dossier `dex-api/site/` n'en fait pas partie : il reçoit les formulaires du site PHP lui-même, avec les mêmes refus d'origine que ses pages. Les autres fichiers sont le back-end qui doit permettre à la vitrine Next.js d'utiliser les mêmes comptes et la même base, pour que pièces, collection, records et équipes suivent un compte d'un appareil à l'autre. La vitrine ne les appelle pas encore : elle reste sans compte. Ils sont actifs seulement avec `POKEDEX_ACCOUNTS=1` (sinon 404).
 
 | Adresse | Méthode | Ce qu'elle fait |
 | --- | --- | --- |
@@ -185,15 +198,18 @@ public/                  la racine du site
   register.php           créer un compte (avec POKEDEX_ACCOUNTS=1)
   login.php, logout.php  se connecter et se déconnecter
   account.php            mon compte, sa suppression, et l'administration
+  .htaccess              les adresses courtes
   api/                   les adresses appelées par le JavaScript, qui répondent du JSON
   dex-api/               le back-end de la vitrine : comptes, parties et équipes en JSON
+  dex-api/site/          là où sont envoyés les formulaires du site quand les comptes sont activés
   js/, css/              le JavaScript, la feuille de style et les polices
   tests.html, tests/     les tests (tests/cleanup.php efface les équipes « [test] »)
 src/                     les fonctions PHP : base, Pokémon, équipe, types, analyse, comparaison, comptes, sessions, boosters
 partials/                les morceaux de page communs : en-tête, pied de page, administration, données gardées
 database/                pokedex.sql (la base) et le Dockerfile de l'image de base de données
 database/full/           les Pokémon après le 151e et le script qui les écrit
-docker/                  les réglages de la base dans Docker
+docker/                  les réglages de la base et d'Apache dans Docker
+router.php               les adresses courtes avec « php -S »
 config.example.php       modèle de config.php (identifiants de la base)
 .htaccess                pour XAMPP et MAMP : renvoie chaque adresse vers public/
 compose.yaml             les conteneurs du projet
