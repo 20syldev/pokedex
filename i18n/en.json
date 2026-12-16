@@ -1,0 +1,949 @@
+{
+    "site": {
+        "name": "Pocket Pokédex",
+        "description": "Pocket Pokédex: all {total} Pokémon, their stats, the type chart, a team of six, games and a collection to complete."
+    },
+    "language": {
+        "label": "Language"
+    },
+    "common": {
+        "and": "{first} and {last}",
+        "prefix": "{label}: ",
+        "newTab": "(new tab)",
+        "close": "Close",
+        "cancel": "Cancel",
+        "undo": "Undo",
+        "retry": "Try again",
+        "backToDex": "Back to the Pokédex",
+        "backToGames": "Back to the games",
+        "loading": "Loading…",
+        "number": "number {id}",
+        "notifications": "Notifications",
+        "skip": "Skip to main content",
+        "searchClear": "Clear the search",
+        "name": "Name or number",
+        "illustration": "Illustration of {name}",
+        "illustrationMissing": "Illustration of {name} unavailable"
+    },
+    "nav": {
+        "label": "Main navigation",
+        "dex": "Pokédex",
+        "team": "Team",
+        "compare": "Compare",
+        "games": "Games",
+        "collection": "Collection",
+        "teamCount": ", {count} of {max}"
+    },
+    "pages": {
+        "home": {
+            "title": "Pokédex",
+            "subtitle": "{total} Pokémon, from Kanto to Paldea",
+            "description": "Search, filter and sort all {total} Pokémon from Kanto to Paldea."
+        },
+        "team": {
+            "title": "My team",
+            "description": "Build a team of six Pokémon, study its weaknesses and coverage, then share it."
+        },
+        "compare": {
+            "title": "Compare",
+            "description": "Compare up to three Pokémon: stats, radar chart, height, weight, types and weaknesses."
+        },
+        "games": {
+            "title": "Games",
+            "subtitle": "Earn coins, open booster packs",
+            "description": "Earn coins in the quiz and in the tall grass, then complete your collection with booster packs."
+        },
+        "quiz": {
+            "title": "Pokémon quiz",
+            "heading": "Quiz",
+            "subtitle": "Test your Pokémon knowledge",
+            "description": "Silhouettes, types, evolutions, descriptions: four quiz modes and a daily challenge to earn coins."
+        },
+        "boosters": {
+            "title": "Booster packs",
+            "subtitle": "Five cards per pack",
+            "description": "Spend your coins on five-card booster packs to complete your Pokémon collection. Drop rates are published."
+        },
+        "meadow": {
+            "title": "Tall grass",
+            "subtitle": "Search whatever rustles",
+            "description": "Explore a large map, search the rustling grass and pick up coins for your booster packs."
+        },
+        "collection": {
+            "title": "Collection",
+            "subtitle": "Seen and caught",
+            "description": "Track the Pokémon you have seen and caught, by generation and by type, and back up your collection."
+        },
+        "notFound": {
+            "title": "Page not found",
+            "subtitle": "Error 404",
+            "heading": "That Pokémon got away",
+            "text": "The page you asked for does not exist or has moved."
+        },
+        "error": {
+            "title": "Oops",
+            "subtitle": "Something went wrong",
+            "heading": "Something did not work",
+            "text": "Try again, or go back to the Pokédex if the problem persists."
+        },
+        "loading": {
+            "title": "Loading",
+            "subtitle": "One moment",
+            "text": "Loading in progress…"
+        }
+    },
+    "author": {
+        "signature": "Designed by",
+        "title": "Designed by {name}",
+        "role": "Concept, design and development",
+        "site": "Visit my website"
+    },
+    "legal": {
+        "button": "Credits and legal notice",
+        "title": "Credits and notice",
+        "summary": "Who made this site, with what, and what it keeps.",
+        "credits": "Credits",
+        "design": "Design adapted from {design} (CC BY 4.0). Data and artwork: {data}.",
+        "designLink": "Pokédex by Ricardo Schiniegoski",
+        "notice": "Legal notice",
+        "trademark": "Pokémon is a trademark of Nintendo, Game Freak and The Pokémon Company. This project was made for learning purposes only.",
+        "data": "Your data",
+        "dataText": "Without an account, your game stays in this browser. Pokémon images are loaded from GitHub, which hosts the PokéAPI files."
+    },
+    "privacy": {
+        "title": "What the site keeps",
+        "kept": "Your username, a hash of your password (never the password itself), your saved teams and your games: coins, Pokémon seen and caught, booster packs and records. A cookie keeps you logged in for 7 days without a visit.",
+        "noEmail": "No email address is asked for: a lost password cannot be recovered.",
+        "host": "Whoever hosts the site can see the list of accounts (username, creation date, number of saved teams) and delete an account."
+    },
+    "theme": {
+        "choose": "Choose the theme",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System"
+    },
+    "command": {
+        "title": "Quick search",
+        "help": "Type the name or number of a Pokémon, or the name of a page, then press Enter.",
+        "label": "Search for a Pokémon or a page",
+        "placeholder": "Name, number or page",
+        "none": "No result.",
+        "results": {
+            "one": "{count} result.",
+            "other": "{count} results."
+        },
+        "empty": "No result for “{query}”.",
+        "pages": "Pages",
+        "pokemon": "Pokémon",
+        "random": "A random Pokémon",
+        "randomKeywords": "random pokémon surprise",
+        "keys": "Arrows to choose, Enter to open, Escape to close. Shortcut: {key} K.",
+        "quiz": "Quiz",
+        "keywords": {
+            "dex": "home list index",
+            "team": "team six squad",
+            "compare": "comparison duel versus",
+            "games": "play game",
+            "quiz": "game question",
+            "boosters": "game pack cards",
+            "meadow": "game coins map ferns grass",
+            "collection": "caught seen"
+        }
+    },
+    "account": {
+        "open": "Account: log in or create an account",
+        "of": "Account of {name}",
+        "connected": "Logged in: {name}",
+        "teams": "My teams",
+        "mine": "My account",
+        "minePhp": "(PHP site, new tab)",
+        "import": "Import my game",
+        "logout": "Log out",
+        "loggedOut": "You are logged out.",
+        "logoutFailed": "Logging out failed.",
+        "register": "Create an account",
+        "login": "Log in",
+        "intro": "The same account as on the PHP Pokédex, to keep your collection and teams.",
+        "unreachable": "Accounts are unavailable right now. The site still works without one, with the game of this browser.",
+        "haveOne": "I have an account",
+        "username": "Username",
+        "usernameRule": "3 to 20 characters: unaccented letters, digits, “_” and “-”.",
+        "password": "Password",
+        "passwordRule": "{min} to {max} characters.",
+        "confirmation": "Confirm the password",
+        "error": "Error: {message}",
+        "sending": "Sending",
+        "createMine": "Create my account",
+        "usernameMissing": "Enter your username.",
+        "passwordMissing": "Enter your password.",
+        "passwordLength": "The password must be {min} to {max} characters long.",
+        "passwordMismatch": "The two passwords are different.",
+        "notices": {
+            "expired": "Your session has expired, you are seeing the game of this browser.",
+            "unsent": "Your session has expired. Log in again without reloading the page to send your pending winnings.",
+            "unreachable": "The account server cannot be reached, you are seeing the game of this browser meanwhile.",
+            "offline": "The account server is not responding, your winnings will be sent as soon as possible.",
+            "capped": "Your account has reached today’s coin limit, it resets tomorrow."
+        },
+        "reconnect": "Log in again"
+    },
+    "import": {
+        "title": "Import your game?",
+        "text": "This browser holds a game played without an account: {caught}, {seen} and {coins}. You can copy it to the account {name}.",
+        "rules": "You can import only once, while this account has no game yet. Coins are limited to {max}. The game in this browser stays as it is.",
+        "later": "Later",
+        "confirm": "Import",
+        "done": "The game of this browser was copied to your account."
+    },
+    "counts": {
+        "caught": {
+            "one": "{count} caught",
+            "other": "{count} caught"
+        },
+        "seen": {
+            "one": "{count} seen",
+            "other": "{count} seen"
+        },
+        "coins": {
+            "one": "{count} coin",
+            "other": "{count} coins"
+        },
+        "coinWord": {
+            "one": "coin",
+            "other": "coins"
+        },
+        "copies": {
+            "one": "{count} copy",
+            "other": "{count} copies"
+        },
+        "boosters": {
+            "one": "{count} booster pack",
+            "other": "{count} booster packs"
+        }
+    },
+    "errors": {
+        "disabled": "Accounts are turned off on this server.",
+        "origin": "The server refused the request.",
+        "auth": "Log in to continue.",
+        "csrf": "The request expired, try again.",
+        "invalid": "The server refused the request.",
+        "taken": "That username is already taken.",
+        "full": "The maximum has been reached.",
+        "throttled": "Too many requests, wait a moment before trying again.",
+        "funds": "You do not have enough coins.",
+        "claimed": "Reward already received today.",
+        "notEmpty": "This account already has a game, nothing was imported.",
+        "unavailable": "The account server is unavailable, try again later.",
+        "network": "The account server cannot be reached, check your connection and try again.",
+        "switched": "Another account is now logged in, nothing was sent.",
+        "login": {
+            "auth": "Wrong username or password.",
+            "throttled": "Too many attempts for this username: try again in 10 minutes."
+        },
+        "register": {
+            "invalid": "This password was refused as too easy to guess: choose another one.",
+            "full": "The maximum number of accounts has been reached: no new account can be created."
+        },
+        "team": {
+            "invalid": "Give the team a name (40 characters at most) and 1 to 6 different Pokémon.",
+            "full": "An account keeps 20 teams at most: delete one."
+        },
+        "daily": {
+            "claimed": "You already have today’s bonus: come back tomorrow."
+        },
+        "booster": {
+            "funds": "You do not have enough coins: a booster pack costs 100."
+        }
+    },
+    "types": {
+        "normal": "Normal",
+        "fire": "Fire",
+        "water": "Water",
+        "electric": "Electric",
+        "grass": "Grass",
+        "ice": "Ice",
+        "fighting": "Fighting",
+        "poison": "Poison",
+        "ground": "Ground",
+        "flying": "Flying",
+        "psychic": "Psychic",
+        "bug": "Bug",
+        "rock": "Rock",
+        "ghost": "Ghost",
+        "dragon": "Dragon",
+        "dark": "Dark",
+        "steel": "Steel",
+        "fairy": "Fairy"
+    },
+    "stats": {
+        "short": {
+            "hp": "HP",
+            "attack": "Attack",
+            "defense": "Defense",
+            "specialAttack": "Sp. Atk",
+            "specialDefense": "Sp. Def",
+            "speed": "Speed"
+        },
+        "long": {
+            "hp": "Hit points",
+            "attack": "Attack",
+            "defense": "Defense",
+            "specialAttack": "Special Attack",
+            "specialDefense": "Special Defense",
+            "speed": "Speed"
+        },
+        "total": "Total"
+    },
+    "regions": {
+        "1": "Kanto",
+        "2": "Johto",
+        "3": "Hoenn",
+        "4": "Sinnoh",
+        "5": "Unova",
+        "6": "Kalos",
+        "7": "Alola",
+        "8": "Galar",
+        "9": "Paldea"
+    },
+    "rarity": {
+        "common": "Common",
+        "uncommon": "Uncommon",
+        "rare": "Rare",
+        "ultra": "Ultra rare",
+        "holo": "Holo"
+    },
+    "list": {
+        "search": "Search for a Pokémon",
+        "form": "Search and filters",
+        "label": "List of Pokémon",
+        "none": "No Pokémon matches.",
+        "shown": {
+            "one": "{count} Pokémon shown.",
+            "other": "{count} Pokémon shown."
+        },
+        "relevance": "sorted by relevance",
+        "count": "{count} Pokémon",
+        "resetAll": "Reset everything",
+        "emptyTitle": "No Pokémon found",
+        "emptyText": "Try another spelling or a number, or remove some filters.",
+        "loadingDex": "Loading the Pokédex…"
+    },
+    "filters": {
+        "button": "Filters",
+        "title": "Filters and sorting",
+        "help": "Choose types, generations, a collection status and a sort order. The list updates as you go.",
+        "active": {
+            "one": ", {count} active",
+            "other": ", {count} active"
+        },
+        "activeLabel": "Active filters",
+        "remove": ", remove this filter",
+        "clear": "Clear the filters",
+        "type": "Type",
+        "match": "With several types chosen",
+        "matchAny": "Any of the types",
+        "matchAll": "All of the types",
+        "generation": "Generation",
+        "generationShort": "Gen. {id}",
+        "generationRegion": "Generation {id}, {region}",
+        "rarity": "Rarity",
+        "legendary": "Legendary and mythical",
+        "collection": "My collection",
+        "status": {
+            "all": "All",
+            "caught": "Caught",
+            "seen": "Seen, not caught",
+            "unseen": "Never seen"
+        },
+        "sort": "Sorting",
+        "sortBy": "Sort by",
+        "order": "Sort order",
+        "sortKeys": {
+            "id": "Number",
+            "name": "Name",
+            "total": "Stat total",
+            "height": "Height",
+            "weight": "Weight"
+        },
+        "az": "A to Z",
+        "za": "Z to A",
+        "ascending": "Ascending",
+        "descending": "Descending",
+        "describe": "{label}, {order}",
+        "describeAz": "A to Z",
+        "describeZa": "Z to A",
+        "describeAsc": "ascending",
+        "describeDesc": "descending",
+        "reset": "Reset",
+        "apply": "Show {count} Pokémon",
+        "matching": "{count} Pokémon match the filters."
+    },
+    "card": {
+        "caught": "Caught",
+        "seen": "Seen",
+        "unseen": "Not seen",
+        "inTeam": ", in the team",
+        "isCaught": ", caught",
+        "isSeen": ", seen",
+        "isUnseen": ", not seen",
+        "copies": {
+            "one": ", {count} copy",
+            "other": ", {count} copies"
+        }
+    },
+    "detail": {
+        "previous": "Previous: ",
+        "next": "Next: ",
+        "neighbours": "Previous and next Pokémon",
+        "about": "About",
+        "types": "Types",
+        "weight": "Weight",
+        "height": "Height",
+        "abilities": "Abilities",
+        "hidden": "(hidden)",
+        "generation": "Generation {id}, {region}",
+        "legendary": "Legendary",
+        "mythical": "Mythical",
+        "baby": "Baby",
+        "entry": "Pokédex entry",
+        "stats": "Base stats",
+        "compare": "Compare with…",
+        "compareFrom": " another Pokémon, starting from {name}",
+        "evolutions": "Evolutions",
+        "noEvolution": "This Pokémon does not evolve.",
+        "chain": "Evolution chain",
+        "current": "Current"
+    },
+    "matchups": {
+        "title": "Weaknesses and resistances",
+        "intro": "Damage taken multiplier, by the type of the attack.",
+        "quadruple": "Very weak",
+        "double": "Weak",
+        "normal": "Normal damage",
+        "half": "Resists",
+        "quarter": "Strongly resists",
+        "immune": "Immune",
+        "heading": "{label}, damage {multiplier}",
+        "headingNone": "{label}, no damage",
+        "rest": "The other {count} types deal normal damage (×1)."
+    },
+    "team": {
+        "added": "{name} added to the team",
+        "addedSentence": "{name} added to the team.",
+        "removed": "{name} removed from the team",
+        "removedSentence": "{name} removed from the team.",
+        "full": "Your team is full",
+        "duplicate": "{name} is already in the team",
+        "slotsFull": "Team: {members}/{max}, full",
+        "slotsLeft": {
+            "one": "Team: {members}/{max}, {count} slot left",
+            "other": "Team: {members}/{max}, {count} slots left"
+        },
+        "remove": "Remove from the team",
+        "add": "Add to the team",
+        "fullHelp": "Your team is full ({members}/{max}). Remove a Pokémon to add {name}.",
+        "manage": "Manage the team",
+        "shared": "Shared team",
+        "readOnly": "Read-only preview",
+        "upTo": "Up to {max} Pokémon",
+        "counter": "{members} of {max} Pokémon",
+        "loading": "Loading the team",
+        "invalidLink": "This team link is invalid or empty. Here is your saved team.",
+        "sharedNote": "Someone shared this team with you. It is saved on your device only if you adopt it.",
+        "viewMine": "View my team",
+        "emptyTitle": "Your team is empty",
+        "emptyText": "Add up to six Pokémon from the Pokédex: the team is analysed from the first one.",
+        "choose": "Choose my Pokémon",
+        "composition": "Line-up",
+        "actions": "Team actions",
+        "cannotUndo": "The team is full, it cannot be undone.",
+        "adopted": "Team adopted, it is saved on this device.",
+        "adopt": "Adopt this team",
+        "shareTitle": "My Pokémon team",
+        "shareText": "Take a look at my Pokémon team.",
+        "download": "Download the image",
+        "imageDone": "Image downloaded.",
+        "imageSaved": "Team image downloaded.",
+        "imageFailed": "The image could not be generated.",
+        "imageFailedHelp": "Check your connection, then try again.",
+        "imageBusy": "Generating the image.",
+        "imageFile": "pokedex-team.png",
+        "freeSlot": "Free slot",
+        "pickOne": "Choose a Pokémon",
+        "slotPosition": ", slot {position} of {max}",
+        "memberPosition": ", number {id}, position {position} of {total}",
+        "moveLeft": "Move {name} to the left",
+        "moveRight": "Move {name} to the right",
+        "removeMember": "Remove {name} from the team",
+        "moved": "{name} is now in position {position} of {total}.",
+        "trainer": "Trainer: {name}",
+        "imageSource": "Artwork and data: PokeAPI",
+        "analysis": "Team analysis",
+        "verdict": "Verdict",
+        "coverage": "Attack coverage",
+        "averageStats": "Average stats",
+        "defense": "Defense by type",
+        "strengths": "Strengths",
+        "weaknesses": "Weaknesses",
+        "averageTotal": "Average total",
+        "sumTotal": "Team total ({members})",
+        "covered": "Hit by a super effective move: {number} of 18",
+        "uncovered": "No super effective move: {number} of 18",
+        "nothing": "None.",
+        "threats": {
+            "one": "Threat: {types} hits at least {threshold} team members.",
+            "other": "Threats: {types} each hit at least {threshold} team members."
+        },
+        "noThreat": "No type hits {threshold} or more members at once.",
+        "tableCaption": "Team weaknesses and resistances against the 18 attack types",
+        "columnType": "Type",
+        "columnAttack": "of attack",
+        "columnWeak": "Weak",
+        "columnResist": "Resist",
+        "columnImmune": "Immune",
+        "threat": "Threat",
+        "suggestions": "Suggestions",
+        "balanced": "Your team is well balanced: no suggestion would patch a clear weakness.",
+        "patching": "These Pokémon best patch the weaknesses of the team.",
+        "patchingFull": "It is full: remove a member to add another.",
+        "resists": "Resists {types}.",
+        "hits": "Hits {types} super effectively.",
+        "addShort": "Add",
+        "addName": "Add {name} to the team"
+    },
+    "compare": {
+        "subtitle": "Up to three Pokémon side by side",
+        "slots": "Pokémon to compare",
+        "pick": "Choose Pokémon {letter}",
+        "slot": "Pokémon {letter}",
+        "optional": "Optional",
+        "weaknesses": "Weaknesses",
+        "noWeakness": "No weakness",
+        "change": "Change",
+        "changeLabel": "Change Pokémon {letter}, currently {name}",
+        "remove": "Remove",
+        "removeLabel": "Remove Pokémon {letter}, {name}",
+        "actions": "Comparison actions",
+        "shareTitle": "Pokémon comparison",
+        "verdict": "Verdict",
+        "stats": "Stats",
+        "hintTitle": "Choose two Pokémon",
+        "hintText": "The radar chart, the stat table and the verdict appear as soon as two Pokémon are chosen. The page link keeps your comparison.",
+        "pickerHelp": "Search by name or by Pokédex number.",
+        "pickerPlaceholder": "Pikachu, 25…",
+        "pickerNone": "No Pokémon found.",
+        "found": {
+            "one": "{count} result.",
+            "other": "{count} results."
+        },
+        "foundShown": {
+            "one": "{count} result, {shown} shown.",
+            "other": "{count} results, {shown} shown."
+        },
+        "typeAnd": "and",
+        "caption": "Base stats side by side, the best value of each row is marked",
+        "statistic": "Stat",
+        "best": " (best value)",
+        "fasterTwo": "is faster",
+        "fasterMany": "is the fastest",
+        "fasterTie": "are tied on speed",
+        "bulkierTwo": "is bulkier",
+        "bulkierMany": "is the bulkiest",
+        "bulkierTie": "are tied on bulk",
+        "strongerTwo": "hits harder",
+        "strongerMany": "hits the hardest",
+        "strongerTie": "are tied on power",
+        "needTwo": "Choose at least two Pokémon to compare them.",
+        "allTied": "These Pokémon are tied on speed, bulk and power."
+    },
+    "share": {
+        "share": "Share",
+        "copy": "Copy the link",
+        "copied": "Link copied to the clipboard.",
+        "failed": "The link could not be shared or copied."
+    },
+    "saved": {
+        "title": "My saved teams",
+        "note": "Saved on the account {name}, you also find them on the PHP Pokédex.",
+        "currentName": "Name of the current team",
+        "save": "Save",
+        "loading": "Loading your teams…",
+        "none": "No saved team.",
+        "load": "Load",
+        "loadName": "Load the team {name}",
+        "delete": "Delete",
+        "deleteName": "Delete the team {name}",
+        "confirmTitle": "Delete this team?",
+        "confirmText": "“{name}” will be deleted from your account, here and on the PHP Pokédex. This cannot be undone.",
+        "invite": "With an account, keep up to 20 teams and find them on the PHP Pokédex.",
+        "needMember": "Add at least one Pokémon to your team before saving it.",
+        "needName": "Give the team a name.",
+        "saved": "Team “{name}” saved.",
+        "loaded": "Team “{name}” loaded.",
+        "deleted": "Team “{name}” deleted."
+    },
+    "verdict": {
+        "coverageGreat": "Excellent attack coverage: {covered} of {total} types hit super effectively.",
+        "coverageGood": "Good attack coverage: {covered} of {total} types hit super effectively.",
+        "solid": "Solid against {types}: at least three members resist or are immune.",
+        "noThreat": "No attack type threatens three or more members at once.",
+        "fast": "Fast team: average speed of {speed}.",
+        "sturdy": "Sturdy team: high average HP and defenses.",
+        "powerful": "Strong offense: high average attacks.",
+        "variety": "Great variety: {number} different types in the team.",
+        "weakTo": "Three or more members are weak to {types}.",
+        "fewResists": "Few resistances against {types}.",
+        "missing": "The team’s types have no super effective move against {types}.",
+        "crowded": "Three or more members share the type {types}.",
+        "slow": "Slow team: average speed of {speed}.",
+        "frail": "Frail team: low average HP and defenses.",
+        "free": {
+            "one": "{count} free slot left.",
+            "other": "{count} free slots left."
+        },
+        "noStrength": "No clear strength yet.",
+        "noWeakness": "No notable weakness, well played.",
+        "others": {
+            "one": "{types} and {count} more",
+            "other": "{types} and {count} more"
+        }
+    },
+    "collection": {
+        "all": "All Pokémon",
+        "matching": "{matching} Pokémon match, {visible} shown.",
+        "loading": "Loading your collection…",
+        "emptyTitle": "No Pokémon matches",
+        "emptyText": "Try another status or another generation.",
+        "resetFilters": "Reset the filters",
+        "more": "Show {count} more Pokémon",
+        "state": "Status",
+        "statuses": {
+            "all": "All",
+            "unseen": "Not seen",
+            "seen": "Seen",
+            "caught": "Caught"
+        },
+        "generation": "Generation",
+        "allGenerations": "All generations",
+        "generationRegion": "Generation {id} ({region})",
+        "generationName": "Generation {id}",
+        "typeName": "Type {type}",
+        "progress": "Progress",
+        "of": "of {total}",
+        "valueText": "{value} of {total}, that is {percent} percent",
+        "percent": "{percent}%",
+        "includingCaught": "including caught",
+        "row": "{caught}, {seen} of {total}",
+        "rowValue": "{caught} and {seen} of {total}",
+        "total": {
+            "one": "{count} copy in total",
+            "other": "{count} copies in total"
+        },
+        "details": "By generation and type",
+        "byGeneration": "By generation",
+        "byType": "By type"
+    },
+    "backup": {
+        "title": "Backup",
+        "member": "Your collection is saved on your account {name}: you find it on all your devices. You can export a copy; importing and resetting are only for playing without an account.",
+        "guest": "Your collection is saved only in this browser, on this device (local storage). It is not sent anywhere and disappears if you clear the site data. Export a file to keep it or move it to another device.",
+        "export": "Export the backup",
+        "import": "Import a backup",
+        "reset": "Reset",
+        "exported": "Backup exported to the file {file}.",
+        "tooBig": "This file is too large to be a backup.",
+        "notJson": "This file is not valid JSON.",
+        "notBackup": "This file does not look like a Pokédex backup.",
+        "newer": "This backup comes from a newer version of the Pokédex.",
+        "empty": "The backup holds no collection.",
+        "summary": "{caught}, {seen}, {coins}",
+        "restored": "Collection restored: {summary}.",
+        "cleared": "Collection reset, everything is back to zero.",
+        "replaceTitle": "Replace your collection?",
+        "replaceText": "The file {file} holds {summary}. Your current collection ({current}) will be replaced.",
+        "replace": "Replace my collection",
+        "resetTitle": "Reset the collection?",
+        "resetText": "All your seen and caught Pokémon and your coins will be erased from this device. This cannot be undone: export a backup first.",
+        "erase": "Erase everything"
+    },
+    "games": {
+        "quizText": "Silhouettes, types, evolutions, descriptions: classic, survival, time attack and daily challenge.",
+        "quizCta": "Play",
+        "quizNote": "Coins for every right answer, up to ×3 with the timer.",
+        "meadowText": "Explore a large map and search whatever rustles to pick up coins.",
+        "meadowCta": "Explore",
+        "meadowNote": "Up to {limit} coins a day.",
+        "boostersText": "Spend your coins ({price} per pack) to discover Pokémon and catch them in your collection.",
+        "boostersCta": "Open booster packs",
+        "canOpen": {
+            "one": "You can open {count} booster pack now.",
+            "other": "You can open {count} booster packs now."
+        },
+        "missing": {
+            "one": "You need {count} more coin for a booster pack.",
+            "other": "You need {count} more coins for a booster pack."
+        }
+    },
+    "coins": {
+        "balance": "Your balance",
+        "claimed": "Daily bonus claimed",
+        "claim": "Claim {coins} coins",
+        "added": "{coins} coins added, enough to open {packs} booster packs.",
+        "rules": "The daily bonus is worth {coins} coins, that is {packs} booster packs at {price} coins. It renews every day at midnight, ",
+        "account": "Paris time. Your coins are kept on your account.",
+        "device": "your device’s time. Your coins are kept in this browser.",
+        "label": "Coins"
+    },
+    "quiz": {
+        "modes": {
+            "classic": {
+                "label": "Classic",
+                "description": "10 questions, at your own pace"
+            },
+            "survival": {
+                "label": "Survival",
+                "description": "3 lives, no question limit"
+            },
+            "timeAttack": {
+                "label": "Time attack",
+                "description": "As many right answers as you can in 60 seconds"
+            },
+            "daily": {
+                "label": "Daily challenge",
+                "description": "The same 10 questions for everyone, rewarded once a day"
+            }
+        },
+        "difficulties": {
+            "kanto": {
+                "label": "Kanto",
+                "description": "151 Pokémon, the first generation"
+            },
+            "gen3": {
+                "label": "Generations 1 to 3",
+                "description": "386 Pokémon, from Kanto to Hoenn"
+            },
+            "all": {
+                "label": "All Pokémon",
+                "description": "1,025 Pokémon, every generation"
+            }
+        },
+        "difficultyNames": {
+            "kanto": "Kanto",
+            "gen3": "Generations 1 to 3",
+            "all": "all Pokémon"
+        },
+        "rules": {
+            "classic": "{rounds} mixed questions: silhouettes, types, evolutions, descriptions and comparisons. One coin per right answer, {bonus} more for a perfect score.",
+            "survival": "The game ends at mistake number {lives}. One coin per right answer.",
+            "timeAttack": "{seconds} seconds to answer as many questions as you can. A mistake costs {penalty} seconds, and the clock stops between questions. A quick answer is worth up to 3 coins.",
+            "daily": "{rounds} questions, the same for everyone today. Only the first attempt of the day pays, even if interrupted: one coin per right answer, {bonus} more for a perfect score."
+        },
+        "new": "New game",
+        "mode": "Game mode",
+        "toPlay": "To play",
+        "played": "Already played",
+        "record": "Best {score}",
+        "alwaysOn": "Always on {difficulty}.",
+        "difficulty": "Difficulty",
+        "timer": "{seconds}-second timer per question",
+        "timerHint": "Optional. A right answer is then worth ×3 with 10 s or more left, ×2 with 5 s or more, otherwise ×1.",
+        "capSpeed": "The extra timer coins count towards a limit of {cap} a day, shared by survival, time attack and the speed bonus. Left today: {left}.",
+        "capCoins": "These coins count towards a limit of {cap} a day, shared by survival, time attack and the speed bonus. Left today: {left}.",
+        "replayFree": "Replay without reward",
+        "start": "Start the game",
+        "question": "Question {number}",
+        "questionOf": "Question {number} of {total}",
+        "score": "Score: {score}",
+        "streak": "Streak: {streak}",
+        "winnings": "Winnings: {coins}",
+        "gain": {
+            "one": "+{count} coin",
+            "other": "+{count} coins"
+        },
+        "livesLeft": " Lives left: {lives}.",
+        "keysHint": "Tip: keys 1 to 4 answer too.",
+        "result": "See the result",
+        "next": "Next question",
+        "stop": "Stop the game",
+        "typesOf": "Types of {name}",
+        "see": "See {name}",
+        "inDex": "in the Pokédex (opens in a new tab)",
+        "evolvesInto": "{name} evolves into {next}",
+        "hiddenWord": "hidden word",
+        "right": "Right answer",
+        "yours": "Your answer",
+        "mystery": "Silhouette of a mystery Pokémon",
+        "lives": {
+            "one": "{count} life of {total}",
+            "other": "{count} lives of {total}"
+        },
+        "timeLeft": "Time left: {seconds} s",
+        "multiplier": "Coins",
+        "practice": "Practice: today’s challenge no longer pays coins.",
+        "spent": "Daily limit reached: this game no longer pays coins.",
+        "secondsLeft": {
+            "one": "Only {count} second left.",
+            "other": "Only {count} seconds left."
+        },
+        "kinds": {
+            "silhouette": "Silhouette",
+            "type": "Type",
+            "flavor": "Description",
+            "evolution": "Evolution",
+            "heaviest": "Weight",
+            "tallest": "Height",
+            "strongest": "Stats",
+            "weakness": "Weakness"
+        },
+        "goodAnswers": {
+            "one": "{count} right answer",
+            "other": "{count} right answers"
+        },
+        "scoreOf": "{score} of {total}",
+        "timeUp": "Time is up",
+        "over": "Game over",
+        "summaryTitle": "{title}: {score}",
+        "earned": "Coins earned",
+        "perfectBonus": "including a {bonus} perfect bonus",
+        "bestStreak": "Best streak",
+        "best": "Best",
+        "newBest": "New best",
+        "practiceSummary": "Practice: the challenge pays only once a day and the score is not saved.",
+        "cappedSummary": "The daily limit capped the coins of this game, it resets tomorrow.",
+        "replay": "Play again",
+        "changeMode": "Change mode",
+        "spend": "Spend my coins on booster packs",
+        "played10": "The Pokémon of this game",
+        "allSeen": "They are all marked as seen in your collection.",
+        "success": "Right",
+        "failed": "Missed",
+        "feedback": {
+            "correct": "Well done, it’s {name}!",
+            "timeout": "Time is up, it was {name}.",
+            "wrong": "Missed, it was {name}."
+        },
+        "verdict": {
+            "perfect": "Flawless, the eye of a Pokémon master!",
+            "great": "Excellent, you know your Pokémon well.",
+            "fair": "Not bad, a little more practice.",
+            "low": "Keep going, the Pokédex is waiting for you."
+        },
+        "prompts": {
+            "silhouette": "Who’s that Pokémon?",
+            "type": "Which of these types does {name} have?",
+            "flavor": "Which Pokémon does this description talk about?",
+            "evolution": "Which Pokémon does {name} evolve into?",
+            "weakness": "Which attack type is super effective against {name}?",
+            "heaviest": "Which of these Pokémon is the heaviest?",
+            "tallest": "Which of these Pokémon is the tallest?",
+            "strongest": "Which of these Pokémon has the highest stat total?"
+        }
+    },
+    "boosters": {
+        "new": "New",
+        "duplicate": "Duplicate ×{copies}",
+        "failed": "The booster pack could not be opened, try again.",
+        "missing": "You need {coins} more coins.",
+        "dailyHint": "Your daily reward ({coins} coins) is waiting on the Games page.",
+        "earnHint": "Earn coins in the quiz or in the tall grass, or come back tomorrow for the daily reward.",
+        "opened": "Booster pack opened: {summary}.",
+        "openedShort": "Booster pack opened: {summary}. Not enough coins for another one.",
+        "opening": "Opening the booster pack",
+        "open": "Open the pack",
+        "drawing": "Drawing",
+        "skip": "Skip",
+        "skipLabel": "Skip the animation",
+        "summaryButton": "See the summary",
+        "nextCard": "Next card",
+        "another": "Open another pack",
+        "card": "Card {position} of {total}",
+        "done": "Pack opened",
+        "yours": "Your booster pack",
+        "swipe": "Swipe along the strip to tear the pack",
+        "price": "{price} coins",
+        "revealAll": "Reveal all",
+        "claimMine": "Claim my coins",
+        "contents": "{size} different Pokémon, including at least one uncommon card or better. Each pack costs {price} coins.",
+        "luck": "Luck guarantee: {count} of {limit}",
+        "rates": "Drop rates",
+        "ratesIntro": "Every probability of a booster pack, nothing hidden. Coins are virtual: nothing is ever bought with real money.",
+        "ratesCaption": "Chance for each card of a pack",
+        "rarity": "Rarity",
+        "chance": "Chance",
+        "pokemon": "Pokémon",
+        "ruleContents": "A pack holds {size} different Pokémon, drawn from {total}. A Pokémon’s rarity comes from its stats, its legendary or mythical status and its evolution stage.",
+        "ruleUncommon": "Every pack holds at least one uncommon card or better.",
+        "ruleOdds": "Chance of at least one rare card or better in a pack: {rare}. At least one ultra rare card: {ultra}.",
+        "rulePity": "Luck guarantee: after {limit} packs in a row without a rare card, the next one holds one. Your counter: {counter}.",
+        "counter": "{count} of {limit}",
+        "ruleHolo": "Holographic version: 1 card in {odds}, whatever its rarity. It is a shine effect with no other advantage.",
+        "ruleCollection": "Cards join your collection as soon as the pack is opened. A duplicate raises the number of copies.",
+        "rulePrice": "A pack costs {price} coins, the daily reward gives {daily}.",
+        "collection": "Collection: {caught} of {total} Pokémon caught ({percent}%)",
+        "viewCollection": "View my collection",
+        "newCount": {
+            "one": "{count} new Pokémon",
+            "other": "{count} new Pokémon"
+        },
+        "duplicateCount": {
+            "one": "{count} duplicate",
+            "other": "{count} duplicates"
+        },
+        "summary": "{fresh}, {duplicates}",
+        "announceHolo": "holographic version",
+        "announceNew": "new",
+        "announceDuplicate": "duplicate",
+        "announce": "Card {position} of {total}: {parts}",
+        "percent": "{value}%",
+        "packBadge": "BOOSTER",
+        "packCards": "{size} CARDS"
+    },
+    "meadow": {
+        "plants": {
+            "meadow": "tall grass",
+            "forest": "ferns",
+            "water": "reeds",
+            "rocks": "dry bush"
+        },
+        "habitats": {
+            "meadow": "grassland",
+            "forest": "forest",
+            "water": "waterside",
+            "rocks": "hills"
+        },
+        "places": {
+            "camp": "The camp",
+            "flowers": "Flower meadow",
+            "waterfall": "The waterfall",
+            "pond": "The pond",
+            "stones": "Standing stones",
+            "oak": "The old oak",
+            "glade": "The glade",
+            "mill": "The windmill",
+            "lake": "The great lake",
+            "orchard": "The orchard",
+            "hills": "The hills"
+        },
+        "searchPeek": "Search: {name} hiding, {plant}, {place}",
+        "searchRare": "Search: {plant}, golden glints, {place}",
+        "search": "Search: {plant}, {place}",
+        "total": "{earned} of {limit} today.",
+        "fled": "{name} scurries away.",
+        "none": "No more coins in the grass today, come back tomorrow.",
+        "left": "{name} scurries away and leaves {amount}.",
+        "golden": "Golden find: {amount}.",
+        "found": "{amount}.",
+        "bonus": "Including a streak bonus of {bonus}.",
+        "quiet": "Nothing is rustling right now, wait a moment.",
+        "harvest": "Today’s harvest:",
+        "harvestValue": "{earned} of {limit}",
+        "chain": "Streak: {chain}",
+        "next": "Next rustle",
+        "animate": "Animate the map",
+        "freeze": "Freeze the map",
+        "capped": "You have picked up today’s {limit} coins. The grass still rustles, without coins, until tomorrow.",
+        "rules": "Drag the map and tap whatever rustles. Grass: {plain} coin, hidden Pokémon: {peek}, golden glints: {rare}. Every {length} searches in quick succession: {bonus} more.",
+        "map": "Tall grass map",
+        "keys": "Arrow keys move the view. N goes to the next rustle, Tab moves through the visible plants and Enter searches them."
+    }
+}
