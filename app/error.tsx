@@ -3,9 +3,11 @@
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
+import { DocumentTitle } from "@/components/DocumentTitle";
 import { EmptyState } from "@/components/EmptyState";
 import { PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/hooks/useI18n";
 
 interface ErrorPageProps {
     error: Error & { digest?: string };
@@ -18,19 +20,21 @@ interface ErrorPageProps {
  * @param reset - Re-renders the segment that failed
  */
 export default function ErrorPage({ reset }: ErrorPageProps) {
+    const i18n = useI18n();
     return (
-        <PageShell title="Oups" subtitle="Une erreur est survenue">
+        <PageShell title={i18n.t("pages.error.title")} subtitle={i18n.t("pages.error.subtitle")}>
+            <DocumentTitle id="pages.error.title" />
             <EmptyState
                 icon={TriangleAlert}
-                title="Quelque chose s’est mal passé"
-                description="Réessayez, ou revenez au Pokédex si le problème persiste."
+                title={i18n.t("pages.error.heading")}
+                description={i18n.t("pages.error.text")}
                 action={
                     <>
                         <Button size="lg" onClick={reset}>
-                            Réessayer
+                            {i18n.t("common.retry")}
                         </Button>
                         <Button asChild size="lg" variant="outline">
-                            <Link href="/">Retour au Pokédex</Link>
+                            <Link href="/">{i18n.t("common.backToDex")}</Link>
                         </Button>
                     </>
                 }

@@ -1,8 +1,8 @@
-import { GitCompareArrows } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CompareLink } from "@/components/detail/CompareLink";
+import { Entry } from "@/components/detail/Entry";
 import { Evolutions } from "@/components/detail/Evolutions";
 import { Facts } from "@/components/detail/Facts";
 import { Hero } from "@/components/detail/Hero";
@@ -10,9 +10,11 @@ import { Matchups } from "@/components/detail/Matchups";
 import { Section } from "@/components/detail/Section";
 import { SeenMarker } from "@/components/detail/SeenMarker";
 import { TeamBar } from "@/components/detail/TeamBar";
+import { DocumentTitle } from "@/components/DocumentTitle";
+import { LocalName } from "@/components/LocalName";
 import { PageShell } from "@/components/PageShell";
 import { StatList } from "@/components/StatList";
-import { Button } from "@/components/ui/button";
+import { Text } from "@/components/Text";
 import { formatNumber } from "@/lib/format";
 import { getAll, getById, summarize } from "@/lib/pokemon";
 
@@ -51,8 +53,8 @@ export async function generateMetadata({ params }: PokemonPageProps): Promise<Me
 /**
  * Pokemon detail page: colored hero, facts, Pokedex entry, stats, matchups, evolutions and team action.
  *
- * Everything is rendered at build time from the dataset; only the seen marker and the team bar are
- * client components and receive an id and a name. The page body is wrapped in the primary type so
+ * Everything is rendered at build time from the French dataset. The components that write text are
+ * client ones, which receive the facts of this Pokemon alone and redraw them in another language. The page body is wrapped in the primary type so
  * the section headings take its text color. The team bar is the last child of the page grid: it is
  * sticky, so it stays above the tab bar from the first screen and rests below the content at the end.
  * Unknown ids end in the not found page.
@@ -69,7 +71,8 @@ export default async function PokemonPage({ params }: PokemonPageProps) {
     const next = getById(id + 1);
 
     return (
-        <PageShell title={name} hideTitle>
+        <PageShell title={<LocalName id={id} name={name} />} hideTitle>
+            <DocumentTitle pokemon={{ id, name }} />
             <SeenMarker id={id} />
             <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-8">
                 <Hero
@@ -81,34 +84,15 @@ export default async function PokemonPage({ params }: PokemonPageProps) {
                 <div className="grid gap-6 lg:col-start-2 lg:row-start-1">
                     <div data-type={types[0]} className="grid gap-7">
                         <Facts pokemon={pokemon} />
-                        <Section title="Entrée du Pokédex">
-                            <p
-                                lang={pokemon.flavorLang}
-                                className="rounded-2xl border-2 border-l-8 border-type bg-card p-4 leading-relaxed"
-                            >
-                                {pokemon.flavor}
-                            </p>
-                        </Section>
-                        <Section title="Statistiques de base">
+                        <Entry id={id} flavor={pokemon.flavor} flavorLang={pokemon.flavorLang} />
+                        <Section title={<Text id="detail.stats" />}>
                             <div className="rounded-2xl border-2 bg-card p-4">
                                 <StatList stats={pokemon.stats} type={types[0]} />
                             </div>
                         </Section>
                         <Matchups types={types} />
                         <Evolutions pokemonId={id} />
-                        <Button asChild variant="outline" size="lg">
-                            <Link
-                                href={{ pathname: "/comparer", query: { a: id } }}
-                                className="scroll-mb-28"
-                            >
-                                <GitCompareArrows aria-hidden="true" />
-                                Comparer avec…
-                                <span className="sr-only">
-                                    {" "}
-                                    un autre Pokémon, à partir de {name}
-                                </span>
-                            </Link>
-                        </Button>
+                        <CompareLink id={id} name={name} />
                     </div>
                 </div>
                 <TeamBar id={id} name={name} />

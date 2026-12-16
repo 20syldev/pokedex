@@ -3,11 +3,12 @@ import { Suspense } from "react";
 
 import { PageShell } from "@/components/PageShell";
 import { TeamView } from "@/components/team/TeamView";
+import { Text } from "@/components/Text";
+import { FRENCH } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-    title: "Mon équipe",
-    description:
-        "Composez une équipe de six Pokémon, analysez ses faiblesses et sa couverture, puis partagez-la.",
+    title: FRENCH.t("pages.team.title"),
+    description: FRENCH.t("pages.team.description"),
 };
 
 /**
@@ -20,7 +21,10 @@ export default function TeamPage() {
     return (
         <Suspense
             fallback={
-                <PageShell title="Mon équipe" subtitle="Chargement de l’équipe">
+                <PageShell
+                    title={<Text id="pages.team.title" />}
+                    subtitle={<Text id="team.loading" />}
+                >
                     {null}
                 </PageShell>
             }

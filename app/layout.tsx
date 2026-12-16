@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 import { AccountHost } from "@/components/account/AccountHost";
 import { CommandPalette } from "@/components/command/CommandPalette";
 import { DexShell } from "@/components/DexShell";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import { LegalNotice } from "@/components/LegalNotice";
 import { MotionSync } from "@/components/MotionSync";
-import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SkipLink } from "@/components/SkipLink";
 import { TabBar } from "@/components/TabBar";
@@ -15,6 +16,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AUTHOR, POKEMON_COUNT, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { formatCount } from "@/lib/format";
+import { FRENCH } from "@/lib/i18n";
+import { LANGUAGE_SCRIPT } from "@/lib/language";
 
 import "./globals.css";
 
@@ -34,7 +37,7 @@ const bricolage = localFont({
     display: "swap",
 });
 
-const description = `Pokédex de poche : les ${formatCount(POKEMON_COUNT)} Pokémon, leurs statistiques, le tableau des types, une équipe de six, des jeux et une collection à compléter.`;
+const description = FRENCH.t("site.description", { total: formatCount(POKEMON_COUNT) });
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
@@ -66,11 +69,12 @@ export const viewport: Viewport = {
 };
 
 /**
- * Root layout: French document, the two fonts, theme provider, skip link, command palette, Dex shell with header, footer, bottom tab bar and toast region.
+ * Root layout: document prerendered in French, the two fonts, language and theme providers, skip link, command palette, Dex shell with header, bottom tab bar, legal notice button and toast region.
  *
  * Zoom is never disabled and the viewport covers the notch so the safe-area utilities apply.
- * suppressHydrationWarning is required on html because next-themes sets the theme class before
- * hydration.
+ * The script of the head reads the stored language before the first paint, see lib/language.ts.
+ * suppressHydrationWarning is required on html because that script sets the lang attribute and
+ * next-themes the theme class before hydration.
  *
  * @param children - The current page
  */
@@ -81,24 +85,29 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             className={`${outfit.variable} ${bricolage.variable}`}
             suppressHydrationWarning
         >
+            <head>
+                <script dangerouslySetInnerHTML={{ __html: LANGUAGE_SCRIPT }} />
+            </head>
             <body className="flex min-h-dvh flex-col font-sans antialiased">
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="system"
-                    enableSystem
-                    disableTransitionOnChange
-                >
-                    <TooltipProvider>
-                        <SkipLink />
-                        <MotionSync />
-                        <AccountHost />
-                        <CommandPalette />
-                        <DexShell header={<SiteHeader />}>{children}</DexShell>
-                        <SiteFooter />
-                        <TabBar placement="bottom" />
-                        <Toaster position="top-center" closeButton duration={8000} />
-                    </TooltipProvider>
-                </ThemeProvider>
+                <LanguageProvider>
+                    <ThemeProvider
+                        attribute="class"
+                        defaultTheme="system"
+                        enableSystem
+                        disableTransitionOnChange
+                    >
+                        <TooltipProvider>
+                            <SkipLink />
+                            <MotionSync />
+                            <AccountHost />
+                            <CommandPalette />
+                            <DexShell header={<SiteHeader />}>{children}</DexShell>
+                            <TabBar placement="bottom" />
+                            <LegalNotice />
+                            <Toaster position="top-center" closeButton duration={8000} />
+                        </TooltipProvider>
+                    </ThemeProvider>
+                </LanguageProvider>
             </body>
         </html>
     );

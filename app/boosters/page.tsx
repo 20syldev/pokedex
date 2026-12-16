@@ -2,14 +2,16 @@ import type { Metadata } from "next";
 
 import { BoosterGame } from "@/components/boosters/BoosterGame";
 import { CoinBalance } from "@/components/boosters/CoinBalance";
+import { DocumentTitle } from "@/components/DocumentTitle";
 import { PageShell } from "@/components/PageShell";
+import { Text } from "@/components/Text";
 import { buildEntries } from "@/lib/boosters";
+import { FRENCH } from "@/lib/i18n";
 import { getAll } from "@/lib/pokemon";
 
 export const metadata: Metadata = {
-    title: "Boosters",
-    description:
-        "Ouvrez des boosters de cinq cartes avec vos pièces pour compléter votre collection de Pokémon. Les taux de drop sont affichés.",
+    title: FRENCH.t("pages.boosters.title"),
+    description: FRENCH.t("pages.boosters.description"),
 };
 
 /**
@@ -22,7 +24,12 @@ export default function BoostersPage() {
     const entries = buildEntries(getAll());
 
     return (
-        <PageShell title="Boosters" subtitle="Cinq cartes par paquet" actions={<CoinBalance />}>
+        <PageShell
+            title={<Text id="pages.boosters.title" />}
+            subtitle={<Text id="pages.boosters.subtitle" />}
+            actions={<CoinBalance />}
+        >
+            <DocumentTitle id="pages.boosters.title" />
             <BoosterGame entries={entries} />
         </PageShell>
     );

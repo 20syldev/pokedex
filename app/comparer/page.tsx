@@ -3,11 +3,12 @@ import { Suspense } from "react";
 
 import { CompareView } from "@/components/compare/CompareView";
 import { PageShell } from "@/components/PageShell";
+import { Text } from "@/components/Text";
+import { FRENCH } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-    title: "Comparer",
-    description:
-        "Comparez jusqu’à trois Pokémon : statistiques, radar, taille, poids, types et faiblesses.",
+    title: FRENCH.t("pages.compare.title"),
+    description: FRENCH.t("pages.compare.description"),
 };
 
 /**
@@ -20,7 +21,10 @@ export default function ComparePage() {
     return (
         <Suspense
             fallback={
-                <PageShell title="Comparer" subtitle="Chargement">
+                <PageShell
+                    title={<Text id="pages.compare.title" />}
+                    subtitle={<Text id="pages.loading.title" />}
+                >
                     {null}
                 </PageShell>
             }
