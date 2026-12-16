@@ -37,9 +37,43 @@ Sans Docker (Apache ou XAMPP, PHP 8.3 et MariaDB) : importer `database/pokedex.s
 
 L'image de l'application est publiée sur Docker Hub : `20syldev/pokedex:1.0`. Elle ne contient que l'application, sans base de données : elle fonctionne avec le `compose.yaml` du dépôt, pas toute seule.
 
+## Les comptes visiteurs (facultatif)
+
+Sans réglage, l'application reste celle de la formation : tout le monde voit les mêmes équipes. Avec la variable d'environnement `POKEDEX_ACCOUNTS=1` (dans `compose.yaml`, sous `environment` du service `app`), chacun crée un compte avec un nom d'utilisateur et un mot de passe, sans adresse e-mail, et ne voit et ne supprime que ses propres équipes.
+
+- **Pages** : `register.php`, `login.php`, `logout.php` et `account.php` (supprimer le compte et ses équipes, mot de passe redemandé). Elles répondent 404 quand les comptes sont désactivés.
+- **Sans compte**, on parcourt le Pokédex et on compose une équipe. « Enregistrer » mène à la connexion, et l'équipe est toujours là au retour.
+- **Règles** : nom de 3 à 20 lettres sans accent, chiffres, `_` et `-`, unique sans tenir compte de la casse ; mot de passe de 10 à 200 caractères, pris en entier (les plus courants sont refusés) ; 20 équipes par compte, 1 000 comptes en tout.
+- **Sécurité** : mots de passe hachés avec `password_hash` (bcrypt, après un condensé SHA-384 pour que rien ne soit tronqué), jeton CSRF sur chaque formulaire, nouvel identifiant de session à la connexion et à la déconnexion, cookie `HttpOnly` et `SameSite=Lax` (et `Secure` en HTTPS).
+- **Sessions** : une connexion dure 7 jours sans visite (5 appareils par compte), une session anonyme garde la durée habituelle de PHP. Les fichiers sont dans le sous-dossier `pokedex-sessions` du dossier des sessions : redémarrer un conteneur dont `/tmp` est en mémoire déconnecte tout le monde.
+- **Données gardées** : le nom d'utilisateur, l'empreinte du mot de passe et les équipes. Un mot de passe perdu ne peut pas être récupéré.
+- **Essais de mot de passe** : après 10 mots de passe faux pour un même nom, la connexion à ce nom attend la fin d'une période de 10 minutes. Quelqu'un qui connaît un nom peut donc le bloquer un moment ; les appareils déjà connectés ne sont pas touchés.
+- **À prévoir en ligne** : ce frein ne porte que sur un nom à la fois, et rien ne limite les inscriptions ni les enregistrements. Une règle de limitation devant le serveur (proxy, pare-feu applicatif) doit couvrir `register.php`, `login.php`, `account.php`, `logout.php`, `save-team.php`, `delete-team.php` et `api/team.php`.
+
+Le compte MySQL de l'application a besoin de `SELECT` sur la base, `INSERT` et `DELETE` sur `team` et `account`, et `INSERT` sur `team_member`.
+
+Une base neuve a déjà la table `account`. Sur une base importée avant les comptes, pour garder ses équipes, exécuter une fois :
+
+```sql
+CREATE TABLE account (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(20) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE team
+  ADD account_id INT UNSIGNED NULL,
+  ADD FOREIGN KEY (account_id) REFERENCES account (id) ON DELETE CASCADE;
+```
+
+Les équipes enregistrées avant restent dans la base, mais aucun compte ne les voit.
+
+Le `compose.yaml` du dépôt sert au développement (phpMyAdmin, mot de passe root connu, `tests/` accessible) : même avec les comptes, il ne doit pas être exposé sur Internet. `tests/cleanup.php` répond 404 quand les comptes sont activés.
+
 ## Les tests
 
-`tests.html`, ouvert par le serveur, lance les tests des étapes de mardi et de mercredi dans le navigateur. Il crée des équipes nommées « [test] … » et les supprime ensuite. Le score attendu est de 28 sur 28 avec Docker.
+`tests.html`, ouvert par le serveur, lance les tests des étapes de mardi et de mercredi dans le navigateur (comptes désactivés : avec eux, enregistrer une équipe demande une connexion). Il crée des équipes nommées « [test] … » et les supprime ensuite. Le score attendu est de 28 sur 28 avec Docker.
 
 ## La vitrine web
 
@@ -68,11 +102,15 @@ partials/            l'en-tête et le pied de page communs
 config.example.php   modèle de config.php (identifiants de la base)
 config.docker.php    les réglages de la base dans Docker
 database/            pokedex.sql (la base) et le Dockerfile de l'image de base de données
-src/                 les fonctions PHP : base, Pokémon, équipe
+src/                 les fonctions PHP : base, Pokémon, équipe, comptes, sessions
 api/                 les adresses appelées par le JavaScript, qui répondent du JSON
 save-team.php        enregistrer l'équipe
 my-teams.php         les équipes enregistrées
 delete-team.php      supprimer une équipe
+register.php         créer un compte (avec POKEDEX_ACCOUNTS=1)
+login.php            se connecter
+logout.php           se déconnecter
+account.php          mon compte, et sa suppression
 js/                  le JavaScript, branché sur api/
 tests.html, tests/   les tests (tests/cleanup.php efface les équipes « [test] »)
 compose.yaml         les conteneurs du projet
