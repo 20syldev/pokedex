@@ -1,6 +1,6 @@
 # Pokédex de poche, vitrine web
 
-Vitrine statique du Pokédex de poche, déployée sur GitHub Pages : <https://20syldev.github.io/pokedex/>.
+Vitrine statique du Pokédex de poche, déployée sur GitHub Pages : <https://dex.sylvain.sh/>.
 Direction visuelle « Dex signé » : coque rouge de Pokédex, papier crème, Poppins, carte de dresseur
 signée par l’auteur. Pensée d’abord pour le pouce (mobile), vérifiée WCAG 2.2 AA.
 
@@ -26,7 +26,7 @@ signée par l’auteur. Pensée d’abord pour le pouce (mobile), vérifiée WCA
 
 Variables d’environnement :
 
-- `NEXT_PUBLIC_BASE_PATH` : préfixe du site (`/pokedex` en CI, vide en local)
+- `NEXT_PUBLIC_BASE_PATH` : préfixe du site, vide par défaut (à renseigner si le site est servi sous un sous-dossier)
 - `NEXT_DIST_DIR` : dossier de sortie de Next (`.next` par défaut), utile pour lancer plusieurs
   serveurs de développement en parallèle (`NEXT_DIST_DIR=.next-core npm run dev`)
 
@@ -75,8 +75,8 @@ L’état du joueur (équipe, collection, pièces, réglages) reste dans le `loc
 
 ## Déploiement
 
-Le workflow `.github/workflows/pages.yml` construit `web/` avec `NEXT_PUBLIC_BASE_PATH=/pokedex`
-puis publie `web/out` sur GitHub Pages à chaque push sur `master` (ou à la main).
+Le workflow `.github/workflows/pages.yml` construit `web/`
+puis publie `web/out` sur GitHub Pages, sous le domaine `dex.sylvain.sh`, à chaque push sur `master` (ou à la main).
 
 ## Crédits
 
