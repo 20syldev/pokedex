@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/rarity.php';
 
-// Rarities from the most common to the rarest, this whole draw is web/lib/boosters.ts in PHP: change both together
+// Rarities from the most common to the rarest, this whole draw is lib/boosters.ts of the showcase in PHP: change both together
 const RARITIES = ['common', 'uncommon', 'rare', 'ultra'];
 
 // Relative weight of each rarity for one card, the weights add up to 100
