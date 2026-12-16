@@ -29,10 +29,10 @@ interface GameCardProps {
  */
 export function GameCard({ href, title, description, icon: Icon, cta, children }: GameCardProps) {
     return (
-        <li className="relative grid content-start gap-3 rounded-3xl border bg-card p-5 shadow-card transition-shadow has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring motion-safe:hover:shadow-lift">
+        <li className="lift group relative grid content-start gap-3 rounded-3xl border bg-card p-5 shadow-card transition-[translate,scale,border-color] has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring hover:border-primary-text">
             <span
                 aria-hidden="true"
-                className="grid size-16 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-key"
+                className="grid size-16 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-key transition-[rotate,scale] duration-200 group-hover:tilt group-hover:zoom-art group-has-focus-visible:tilt"
             >
                 <Icon className="size-8" />
             </span>
@@ -51,7 +51,7 @@ export function GameCard({ href, title, description, icon: Icon, cta, children }
                 className="mt-1 inline-flex items-center gap-1 font-bold text-primary-text"
             >
                 {cta}
-                <ChevronRight className="size-5" />
+                <ChevronRight className="size-5 transition-[translate] group-hover:nudge-right group-has-focus-visible:nudge-right" />
             </span>
         </li>
     );

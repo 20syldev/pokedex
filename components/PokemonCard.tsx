@@ -50,7 +50,7 @@ export function PokemonCard({
             href={href ?? `/pokemon/${id}/`}
             data-type={types[0]}
             className={cn(
-                "group dex-tint @container relative flex min-h-38 flex-col items-center overflow-hidden rounded-2xl border shadow-card transition-[transform,box-shadow] duration-150 active:scale-[0.98] motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-lift",
+                "group lift dex-tint @container relative flex min-h-38 flex-col items-center overflow-hidden rounded-2xl border shadow-card transition-[translate,scale,border-color] hover:border-type-text",
                 className,
             )}
         >
@@ -89,12 +89,14 @@ export function PokemonCard({
                 name={name}
                 decorative
                 priority={priority}
-                className="mt-7 size-20 drop-shadow-md @min-[9rem]:size-24"
+                className="mt-7 size-20 drop-shadow-md transition-[scale] duration-200 group-hover:zoom-art group-focus-visible:zoom-art @min-[9rem]:size-24"
             />
             <span
                 className={cn(
-                    "mt-auto flex min-h-11 w-full items-center justify-center border-t px-1.5 py-1.5 text-center text-sm leading-tight font-semibold",
-                    inTeam ? "border-primary bg-primary text-primary-foreground" : "bg-secondary",
+                    "mt-auto flex min-h-11 w-full items-center justify-center border-t px-1.5 py-1.5 text-center text-sm leading-tight font-semibold transition-colors",
+                    inTeam
+                        ? "border-primary bg-primary text-primary-foreground group-hover:bg-primary-hover"
+                        : "bg-secondary group-hover:bg-secondary-hover group-active:bg-secondary-press",
                 )}
             >
                 <span className="min-w-0 [overflow-wrap:break-word]">

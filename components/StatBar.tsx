@@ -44,7 +44,7 @@ export function StatBar({ label, value, max = 160, type, className }: StatBarPro
                 <span
                     style={{ "--stat": `${percent}%` } as CSSProperties}
                     className={cn(
-                        "block h-full w-(--stat) rounded-full",
+                        "fill-in block h-full w-(--stat) rounded-full",
                         type ? "bg-type-text" : "bg-primary-text",
                     )}
                 />

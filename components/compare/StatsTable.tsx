@@ -52,7 +52,10 @@ export function StatsTable({ entries, slots }: StatsTableProps) {
                 {rows.map((row) => (
                     <tr
                         key={row.key}
-                        className={cn("border-b", row.key === "total" && "border-b-2")}
+                        className={cn(
+                            "border-b transition-colors hover:bg-muted",
+                            row.key === "total" && "border-b-2",
+                        )}
                     >
                         <th
                             scope="row"

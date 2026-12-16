@@ -241,7 +241,7 @@ export function TeamView() {
                         appareil que si vous l’adoptez.
                         <Link
                             href="/equipe/"
-                            className="flex min-h-11 w-fit items-center font-semibold underline underline-offset-4"
+                            className="flex min-h-11 w-fit items-center font-semibold underline underline-offset-4 hover:text-primary-text active:opacity-70"
                         >
                             Voir mon équipe
                         </Link>

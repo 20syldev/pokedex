@@ -120,14 +120,14 @@ export function PokemonPicker({
                             <button
                                 type="button"
                                 onClick={() => handleSelect(pokemon.id)}
-                                className="flex min-h-14 w-full items-center gap-3 rounded-xl border bg-card px-2 text-left transition-colors hover:bg-secondary"
+                                className="press group flex min-h-14 w-full items-center gap-3 rounded-xl border bg-card px-2 text-left focus-visible:-outline-offset-3 hover:border-primary-text hover:bg-secondary active:bg-secondary-press"
                             >
                                 <PokemonImage
                                     id={pokemon.id}
                                     name={pokemon.name}
                                     variant="sprite"
                                     decorative
-                                    className="size-12"
+                                    className="size-12 transition-[scale] group-hover:zoom-art group-focus-visible:zoom-art"
                                 />
                                 <span className="grid min-w-0">
                                     <span className="font-semibold">{pokemon.name}</span>

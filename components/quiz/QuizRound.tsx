@@ -162,12 +162,12 @@ export function QuizRound({
                 >
                     {result ? (
                         result.outcome === "correct" ? (
-                            <CircleCheck aria-hidden="true" className="size-6 shrink-0" />
+                            <CircleCheck aria-hidden="true" className="pop size-6 shrink-0" />
                         ) : (
-                            <CircleX aria-hidden="true" className="size-6 shrink-0" />
+                            <CircleX aria-hidden="true" className="pop size-6 shrink-0" />
                         )
                     ) : null}
-                    <span>
+                    <span key={result?.outcome ?? "open"} className="enter">
                         {message}
                         {streakNote}
                     </span>
@@ -194,7 +194,7 @@ export function QuizRound({
             <div
                 role="group"
                 aria-label="Qui est ce Pokémon ?"
-                className="grid gap-2 sm:grid-cols-2"
+                className="enter-list grid gap-2 sm:grid-cols-2"
             >
                 {options.map((option, position) => {
                     const isAnswer = option.id === answer.id;
@@ -208,12 +208,12 @@ export function QuizRound({
                             aria-keyshortcuts={KEYS[position]}
                             onClick={() => onAnswer(option.id)}
                             className={cn(
-                                "flex min-h-13 w-full items-center gap-3 rounded-2xl border-2 bg-card px-4 py-1.5 text-left text-base font-semibold text-card-foreground shadow-key transition-[background-color,transform] enabled:hover:bg-secondary enabled:active:translate-y-0.5 enabled:active:shadow-none",
-                                revealed && isAnswer && "border-success bg-success/10",
+                                "flex min-h-13 w-full items-center gap-3 rounded-2xl border-2 bg-card px-4 py-1.5 text-left text-base font-semibold text-card-foreground shadow-key transition-[background-color,border-color,translate] enabled:key enabled:hover:border-primary-text enabled:hover:bg-secondary enabled:active:bg-secondary-press",
+                                revealed && isAnswer && "pop border-success bg-success/10",
                                 revealed &&
                                     isPicked &&
                                     !isAnswer &&
-                                    "border-destructive-text bg-destructive/10",
+                                    "shake border-destructive-text bg-destructive/10",
                                 revealed && !isAnswer && !isPicked && "text-muted-foreground",
                             )}
                         >

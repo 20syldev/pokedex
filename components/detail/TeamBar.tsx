@@ -85,7 +85,7 @@ export function TeamBar({ id, name }: TeamBarProps) {
                 aria-disabled={blocked || undefined}
                 aria-describedby={blocked ? explanationId : undefined}
                 onClick={onPress}
-                className={cn("short:min-h-11", blocked && "opacity-60")}
+                className={cn("short:min-h-11", blocked && "cursor-not-allowed opacity-60")}
             >
                 {inTeam ? <Minus aria-hidden="true" /> : <Plus aria-hidden="true" />}
                 {inTeam ? "Retirer de l’équipe" : "Ajouter à l’équipe"}
@@ -96,7 +96,7 @@ export function TeamBar({ id, name }: TeamBarProps) {
                     ajouter {name}.{" "}
                     <Link
                         href="/equipe"
-                        className="inline-flex min-h-11 items-center font-bold text-primary-text underline underline-offset-4"
+                        className="inline-flex min-h-11 items-center font-bold text-primary-text underline underline-offset-4 hover:text-foreground active:opacity-70"
                     >
                         Gérer l’équipe
                     </Link>

@@ -162,14 +162,14 @@ export function Summary({ entries }: SummaryProps) {
                 </span>
             </p>
             <details className="group rounded-2xl border bg-card shadow-card open:pb-3">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 font-bold [&::-webkit-details-marker]:hidden">
+                <summary className="press flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-4 font-bold hover:bg-secondary active:bg-secondary-press [&::-webkit-details-marker]:hidden">
                     Détail par génération et par type
                     <ChevronDown
                         aria-hidden="true"
-                        className="size-5 transition-transform group-open:rotate-180"
+                        className="size-5 transition-[rotate] duration-200 group-open:rotate-180"
                     />
                 </summary>
-                <div className="px-3 pt-2">
+                <div className="px-3 pt-2 group-open:enter">
                     <Tabs defaultValue="generation">
                         <TabsList className="w-full">
                             <TabsTrigger value="generation">Par génération</TabsTrigger>

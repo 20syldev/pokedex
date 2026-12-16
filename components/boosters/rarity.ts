@@ -9,8 +9,7 @@ export interface RarityStyle {
     haloClass: string;
 }
 
-// Icon, icon color and card frame of each rarity. The label is always written next to the icon,
-// so the rarity is never carried by color or shape alone.
+// Icon, color and frame of each rarity, never the only cue since the label is always written
 export const RARITY_STYLES: Record<Rarity, RarityStyle> = {
     common: {
         icon: Circle,

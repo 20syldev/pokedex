@@ -50,11 +50,14 @@ export function ActiveFilters({ entries, onChange, onEmptied }: ActiveFiltersPro
                         <button
                             type="button"
                             onClick={() => remove(entry, index)}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-foreground bg-secondary py-1 pr-3 pl-4 text-sm font-semibold hover:bg-muted"
+                            className="press group inline-flex min-h-11 animate-in items-center gap-1.5 rounded-full border-2 border-foreground bg-secondary py-1 pr-3 pl-4 text-sm font-semibold zoom-in-90 fade-in-0 hover:border-primary-text hover:bg-muted active:bg-secondary-press"
                         >
                             {entry.label}
                             <span className="sr-only">, retirer ce filtre</span>
-                            <X aria-hidden="true" className="size-4" />
+                            <X
+                                aria-hidden="true"
+                                className="size-4 transition-[rotate] group-hover:turn"
+                            />
                         </button>
                     </li>
                 ))}

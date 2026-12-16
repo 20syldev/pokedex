@@ -59,7 +59,7 @@ export function RadioCards<T extends string>({
                         <label
                             key={option.value}
                             className={cn(
-                                "group/radio relative flex cursor-pointer items-center gap-3 rounded-2xl border-2 bg-card px-3.5 transition-colors has-checked:border-primary-text has-checked:bg-secondary has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring hover:bg-secondary",
+                                "press group/radio relative flex cursor-pointer items-center gap-3 rounded-2xl border-2 bg-card px-3.5 transition-[background-color,border-color,translate,scale] has-checked:border-primary-text has-checked:bg-secondary has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring hover:border-primary-text/60 hover:bg-secondary active:bg-secondary-press",
                                 stacked ? "min-h-14 py-2.5" : "min-h-11 py-1.5",
                             )}
                         >
@@ -81,7 +81,7 @@ export function RadioCards<T extends string>({
                                 {stacked ? (
                                     <Circle className="size-5 text-input group-has-checked/radio:hidden" />
                                 ) : null}
-                                <CircleCheck className="hidden size-5 text-primary-text group-has-checked/radio:block" />
+                                <CircleCheck className="hidden size-5 text-primary-text group-has-checked/radio:block group-has-checked/radio:pop" />
                             </span>
                             {Icon ? <Icon aria-hidden="true" className="size-5 shrink-0" /> : null}
                             <span className="min-w-0 flex-1">

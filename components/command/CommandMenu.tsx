@@ -38,7 +38,7 @@ interface CommandMenuProps {
 
 // Shared look of every entry: 48 px tall at least, a visible outline on the highlighted one
 const ITEM_CLASS =
-    "flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl px-3 py-1.5 data-[selected=true]:bg-secondary data-[selected=true]:outline-2 data-[selected=true]:outline-offset-[-2px] data-[selected=true]:outline-foreground";
+    "press group flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl px-3 py-1.5 transition-[background-color,translate,scale] active:bg-secondary-press data-[selected=true]:bg-secondary data-[selected=true]:outline-2 data-[selected=true]:outline-offset-[-2px] data-[selected=true]:outline-foreground";
 
 // Number of Pokemon listed at most, the list stays short enough for a phone screen
 const MAX_POKEMON = 8;
@@ -128,14 +128,14 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                     autoCapitalize="off"
                     spellCheck={false}
                     aria-label="Rechercher un Pokémon ou une page"
-                    className="h-12 w-full rounded-full border-[1.5px] border-input bg-card pr-14 pl-12 text-base font-medium placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+                    className="h-12 w-full rounded-full border-[1.5px] border-input bg-card pr-14 pl-12 text-base font-medium hover:border-foreground placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
                 />
                 <button
                     type="button"
                     onClick={onNavigate}
-                    className="absolute top-3 right-3 grid size-12 place-items-center rounded-full hover:bg-secondary"
+                    className="press group absolute top-3 right-3 grid size-12 place-items-center rounded-full hover:bg-secondary active:bg-secondary-press"
                 >
-                    <X aria-hidden="true" className="size-5" />
+                    <X aria-hidden="true" className="size-5 transition-[rotate] group-hover:turn" />
                     <span className="sr-only">Fermer</span>
                 </button>
             </div>
@@ -186,7 +186,10 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                                 onSelect={() => go(page.href)}
                                 className={ITEM_CLASS}
                             >
-                                <page.icon aria-hidden="true" className="size-5 shrink-0" />
+                                <page.icon
+                                    aria-hidden="true"
+                                    className="size-5 shrink-0 transition-[translate] group-data-[selected=true]:nudge-right"
+                                />
                                 <span className="font-semibold">{page.label}</span>
                             </Command.Item>
                         ))}
@@ -196,7 +199,10 @@ export function CommandMenu({ onNavigate }: CommandMenuProps) {
                                 onSelect={() => go(`/pokemon/${randomId()}/`)}
                                 className={ITEM_CLASS}
                             >
-                                <Shuffle aria-hidden="true" className="size-5 shrink-0" />
+                                <Shuffle
+                                    aria-hidden="true"
+                                    className="size-5 shrink-0 transition-[translate] group-data-[selected=true]:nudge-right"
+                                />
                                 <span className="font-semibold">Un Pokémon au hasard</span>
                             </Command.Item>
                         ) : null}

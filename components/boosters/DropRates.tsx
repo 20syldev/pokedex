@@ -79,7 +79,10 @@ export function DropRates({ pool, state, total }: DropRatesProps) {
                     </thead>
                     <tbody>
                         {shares.map((share) => (
-                            <tr key={share.rarity} className="border-b">
+                            <tr
+                                key={share.rarity}
+                                className="border-b transition-colors hover:bg-muted"
+                            >
                                 <th scope="row" className="py-2 pr-2 text-left font-normal">
                                     <RarityBadge rarity={share.rarity} />
                                 </th>

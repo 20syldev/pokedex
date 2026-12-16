@@ -43,14 +43,14 @@ export function CompareSlot({
 
     if (!pokemon) {
         return (
-            <li>
+            <li key="empty" className="enter">
                 <button
                     id={`compare-pick-${slot}`}
                     type="button"
                     onClick={onPick}
-                    className="flex h-full min-h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed bg-card p-4 text-center transition-colors hover:bg-secondary"
+                    className="press group flex h-full min-h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed bg-card p-4 text-center hover:border-primary-text hover:bg-secondary active:bg-secondary-press"
                 >
-                    <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary-text">
+                    <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary-text transition-[background-color,scale,rotate] group-hover:bg-card group-hover:turn group-hover:zoom-art group-focus-visible:turn">
                         <Plus className="size-6" aria-hidden="true" />
                     </span>
                     <span className="text-base font-semibold">Choisir le Pokémon {letter}</span>
@@ -70,8 +70,9 @@ export function CompareSlot({
 
     return (
         <li
+            key="filled"
             data-type={pokemon.types[0]}
-            className="dex-tint grid content-start gap-3 rounded-2xl border p-3 shadow-card"
+            className="dex-tint enter grid content-start gap-3 rounded-2xl border p-3 shadow-card"
         >
             <div className="flex items-center gap-2 text-sm font-bold">
                 <SeriesMarker slot={slot} />
@@ -88,7 +89,7 @@ export function CompareSlot({
                     <h3 className="text-lg leading-tight font-extrabold [overflow-wrap:anywhere]">
                         <Link
                             href={`/pokemon/${pokemon.id}/`}
-                            className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                            className="inline-flex min-h-11 items-center underline-offset-4 hover:text-primary-text hover:underline active:opacity-70"
                         >
                             {pokemon.name}
                             <span className="sr-only">, numéro {pokemon.id}</span>

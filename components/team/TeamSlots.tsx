@@ -45,9 +45,9 @@ function EmptySlot({ index }: EmptySlotProps) {
         <li>
             <Link
                 href="/"
-                className="flex h-full min-h-60 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed bg-card p-3 text-center transition-colors hover:bg-secondary"
+                className="press group flex h-full min-h-60 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed bg-card p-3 text-center hover:border-primary-text hover:bg-secondary active:bg-secondary-press"
             >
-                <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary-text">
+                <span className="grid size-11 place-items-center rounded-full bg-secondary text-primary-text transition-[background-color,scale,rotate] group-hover:bg-card group-hover:turn group-hover:zoom-art group-focus-visible:turn">
                     <Plus className="size-6" aria-hidden="true" />
                 </span>
                 <span className="text-sm font-semibold">Emplacement libre</span>
@@ -78,16 +78,16 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
     const first = index === 0;
     const last = index === count - 1;
     const buttonClass =
-        "h-11 w-full rounded-none px-0 first:rounded-bl-2xl last:rounded-br-2xl aria-disabled:opacity-40 aria-disabled:pointer-events-none";
+        "group h-11 w-full rounded-none px-0 focus-visible:-outline-offset-4 first:rounded-bl-2xl last:rounded-br-2xl aria-disabled:opacity-40 aria-disabled:pointer-events-none";
 
     return (
         <li
             data-type={member.types[0]}
-            className="dex-tint flex flex-col overflow-hidden rounded-2xl border shadow-card"
+            className="dex-tint enter flex flex-col overflow-hidden rounded-2xl border shadow-card transition-colors hover:border-type-text"
         >
             <Link
                 href={`/pokemon/${member.id}/`}
-                className="relative flex flex-1 flex-col items-center gap-1 px-2 pt-3 text-center outline-offset-[-3px]"
+                className="press group relative flex flex-1 flex-col items-center gap-1 px-2 pt-3 text-center outline-offset-[-3px]"
             >
                 <span
                     aria-hidden="true"
@@ -105,7 +105,7 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
                     id={member.id}
                     name={member.name}
                     decorative
-                    className="mt-4 size-24"
+                    className="mt-4 size-24 transition-[scale] duration-200 group-hover:zoom-art group-focus-visible:zoom-art"
                 />
                 <span className="text-sm leading-tight font-semibold [overflow-wrap:break-word]">
                     {member.name}
@@ -132,7 +132,10 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
                         }}
                         className={buttonClass}
                     >
-                        <ChevronLeft className="size-5" aria-hidden="true" />
+                        <ChevronLeft
+                            className="size-5 transition-[translate] group-hover:nudge-left"
+                            aria-hidden="true"
+                        />
                     </Button>
                     <Button
                         id={`team-move-right-${member.id}`}
@@ -145,16 +148,22 @@ function FilledSlot({ member, index, count, readOnly, onMove, onRemove }: Filled
                         }}
                         className={buttonClass}
                     >
-                        <ChevronRight className="size-5" aria-hidden="true" />
+                        <ChevronRight
+                            className="size-5 transition-[translate] group-hover:nudge-right"
+                            aria-hidden="true"
+                        />
                     </Button>
                     <Button
                         type="button"
                         variant="ghost"
                         aria-label={`Retirer ${member.name} de l’équipe`}
                         onClick={() => onRemove(member, index)}
-                        className={cn(buttonClass, "text-destructive-text")}
+                        className={cn(buttonClass, "text-destructive-text hover:bg-destructive/10")}
                     >
-                        <X className="size-5" aria-hidden="true" />
+                        <X
+                            className="size-5 transition-[rotate] group-hover:turn"
+                            aria-hidden="true"
+                        />
                     </Button>
                 </div>
             )}

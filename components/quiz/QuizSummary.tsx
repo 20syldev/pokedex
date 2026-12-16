@@ -84,7 +84,7 @@ export function QuizSummary({
                 >
                     Partie terminée : {progress.correct} sur {total}
                 </h2>
-                <p aria-hidden="true" className="text-5xl font-extrabold tabular-nums">
+                <p aria-hidden="true" className="pop text-5xl font-extrabold tabular-nums">
                     {progress.correct}
                     <span className="text-2xl text-muted-foreground"> / {total}</span>
                 </p>
@@ -146,7 +146,7 @@ export function QuizSummary({
                 <p className="text-sm text-muted-foreground">
                     Ils sont tous marqués comme vus dans votre collection.
                 </p>
-                <ol className="grid gap-2 sm:grid-cols-2">
+                <ol className="enter-list grid gap-2 sm:grid-cols-2">
                     {questions.map((question, position) => {
                         const answer = answers[position];
                         const correct = answer?.outcome === "correct";
@@ -155,14 +155,14 @@ export function QuizSummary({
                             <li key={question.answer.id}>
                                 <Link
                                     href={`/pokemon/${question.answer.id}/`}
-                                    className="flex min-h-14 items-center gap-3 rounded-2xl border bg-card px-3 py-1.5 hover:bg-secondary"
+                                    className="press group flex min-h-14 items-center gap-3 rounded-2xl border bg-card px-3 py-1.5 hover:border-primary-text hover:bg-secondary active:bg-secondary-press"
                                 >
                                     <PokemonImage
                                         id={question.answer.id}
                                         name={question.answer.name}
                                         variant="sprite"
                                         decorative
-                                        className="size-12"
+                                        className="size-12 transition-[scale] group-hover:zoom-art group-focus-visible:zoom-art"
                                     />
                                     <span className="min-w-0 flex-1">
                                         <span className="block leading-tight font-semibold">

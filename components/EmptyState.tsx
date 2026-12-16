@@ -31,11 +31,11 @@ export function EmptyState({ icon: Icon, title, description, action, className }
         <section
             aria-labelledby={titleId}
             className={cn(
-                "grid justify-items-center gap-3 rounded-3xl border-2 border-dashed bg-card px-5 py-8 text-center",
+                "enter grid justify-items-center gap-3 rounded-3xl border-2 border-dashed bg-card px-5 py-8 text-center",
                 className,
             )}
         >
-            <span className="grid size-14 place-items-center rounded-full bg-secondary text-primary-text">
+            <span className="pop grid size-14 place-items-center rounded-full bg-secondary text-primary-text">
                 <Icon className="size-7" aria-hidden="true" />
             </span>
             <h2 id={titleId} className="text-xl font-bold">

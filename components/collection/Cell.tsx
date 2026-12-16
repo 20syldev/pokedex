@@ -39,7 +39,7 @@ export function Cell({ entry, status, copies }: CellProps) {
             href={`/pokemon/${id}/`}
             data-type={types[0]}
             className={cn(
-                "relative flex min-h-44 w-full flex-col items-center gap-1 rounded-2xl border p-2 pt-7 text-center shadow-card transition-[transform,box-shadow] active:scale-[0.98] motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-lift",
+                "group lift relative flex min-h-44 w-full flex-col items-center gap-1 rounded-2xl border p-2 pt-7 text-center shadow-card transition-[translate,scale,border-color] hover:border-type-text",
                 status === "caught" ? "dex-tint" : "bg-card",
                 status === "unseen" && "border-dashed",
             )}
@@ -55,7 +55,7 @@ export function Cell({ entry, status, copies }: CellProps) {
                 name={name}
                 decorative
                 className={cn(
-                    "size-20",
+                    "size-20 transition-[scale] duration-200 group-hover:zoom-art group-focus-visible:zoom-art",
                     status === "unseen" && "opacity-30 brightness-0 dark:invert",
                 )}
             />

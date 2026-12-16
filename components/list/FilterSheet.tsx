@@ -58,8 +58,9 @@ export function FilterSheet({
             {active > 0 ? (
                 <>
                     <span
+                        key={active}
                         aria-hidden="true"
-                        className="absolute -top-1.5 -right-1.5 grid min-w-6 place-items-center rounded-full bg-primary px-1.5 text-xs leading-6 font-bold text-primary-foreground"
+                        className="pop absolute -top-1.5 -right-1.5 grid min-w-6 place-items-center rounded-full bg-primary px-1.5 text-xs leading-6 font-bold text-primary-foreground"
                     >
                         {active}
                     </span>
@@ -91,7 +92,7 @@ export function FilterSheet({
                         sideOffset={10}
                         collisionPadding={16}
                         aria-label="Filtres et tri"
-                        className="z-50 flex max-h-(--radix-popover-content-available-height) w-[min(36rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border-2 bg-popover text-popover-foreground shadow-lift data-[state=open]:motion-safe:animate-in data-[state=open]:motion-safe:fade-in-0"
+                        className="z-50 flex max-h-(--radix-popover-content-available-height) w-[min(36rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border-2 bg-popover text-popover-foreground shadow-lift data-[state=closed]:motion-safe:animate-out data-[state=closed]:motion-safe:fade-out-0 data-[state=closed]:motion-safe:zoom-out-95 data-[state=open]:motion-safe:animate-in data-[state=open]:motion-safe:fade-in-0 data-[state=open]:motion-safe:zoom-in-95 data-[state=open]:motion-safe:slide-in-from-top-2"
                     >
                         {header}
                         <FilterPanel

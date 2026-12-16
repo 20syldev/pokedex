@@ -22,7 +22,7 @@ export function StickyBar({ children, className }: StickyBarProps) {
         <div
             data-bar=""
             className={cn(
-                "sticky bottom-dock z-10 -mx-3 grid gap-2 border-t bg-card px-3 py-3 shadow-card lg:static lg:mx-0 lg:border-t-0 lg:bg-transparent lg:p-0 lg:shadow-none",
+                "sticky bottom-dock z-10 -mx-3 grid animate-in gap-2 border-t bg-card px-3 py-3 shadow-card duration-200 fade-in-0 slide-in-from-bottom-4 lg:static lg:mx-0 lg:border-t-0 lg:bg-transparent lg:p-0 lg:shadow-none",
                 className,
             )}
         >

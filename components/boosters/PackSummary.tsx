@@ -31,7 +31,7 @@ export function PackSummary({ cards, caught, total }: PackSummaryProps) {
     return (
         <div className="grid gap-5">
             <p className="text-lg font-bold">{summaryText(newCount, cards.length - newCount)}</p>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <ul className="enter-list grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {cards.map((card) => (
                     <li key={card.entry.id} className="min-w-0">
                         <BoosterCard card={card} size="compact" className="h-full" />
@@ -49,7 +49,7 @@ export function PackSummary({ cards, caught, total }: PackSummaryProps) {
                 >
                     <span
                         style={{ "--progress": `${share * 100}%` } as CSSProperties}
-                        className="block h-full w-(--progress) min-w-1 rounded-full bg-primary-text"
+                        className="fill-in block h-full w-(--progress) min-w-1 rounded-full bg-primary-text"
                     />
                 </span>
             </div>

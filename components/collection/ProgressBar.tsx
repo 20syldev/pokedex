@@ -51,12 +51,12 @@ export function ProgressBar({
             {under !== undefined ? (
                 <span
                     style={{ "--under": `${share(under)}%` } as CSSProperties}
-                    className="absolute inset-y-0 left-0 w-(--under) rounded-full bg-primary-text/35"
+                    className="fill-in absolute inset-y-0 left-0 w-(--under) rounded-full bg-primary-text/35"
                 />
             ) : null}
             <span
                 style={{ "--value": `${share(value)}%` } as CSSProperties}
-                className="absolute inset-y-0 left-0 w-(--value) rounded-full bg-primary-text"
+                className="fill-in absolute inset-y-0 left-0 w-(--value) rounded-full bg-primary-text"
             />
         </div>
     );

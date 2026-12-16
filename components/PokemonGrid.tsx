@@ -29,7 +29,7 @@ export function PokemonGrid({ pokemon, priorityCount = 0, className }: PokemonGr
     return (
         <ul
             className={cn(
-                "grid grid-cols-2 gap-2.5 min-[380px]:grid-cols-3 md:grid-cols-4 md:gap-3 lg:grid-cols-5 xl:grid-cols-6",
+                "enter-list grid grid-cols-2 gap-2.5 min-[380px]:grid-cols-3 md:grid-cols-4 md:gap-3 lg:grid-cols-5 xl:grid-cols-6",
                 className,
             )}
         >

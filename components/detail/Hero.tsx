@@ -38,14 +38,20 @@ function Neighbour({ pokemon, direction }: NeighbourProps) {
             href={`/pokemon/${pokemon.id}/`}
             rel={isPrevious ? "prev" : "next"}
             className={cn(
-                "flex min-h-14 min-w-0 items-center gap-1.5 rounded-full border-2 border-on-type/70 bg-on-type/15 py-1.5 hover:bg-on-type/25",
+                "press group flex min-h-14 min-w-0 items-center gap-1.5 rounded-full border-2 border-on-type/70 bg-on-type/15 py-1.5 hover:border-on-type hover:bg-on-type/25 active:bg-on-type/35",
                 isPrevious ? "justify-start pr-3 pl-2" : "flex-row-reverse justify-start pr-2 pl-3",
             )}
         >
             {isPrevious ? (
-                <ChevronLeft aria-hidden="true" className="size-6 shrink-0" />
+                <ChevronLeft
+                    aria-hidden="true"
+                    className="size-6 shrink-0 transition-[translate] group-hover:nudge-left group-focus-visible:nudge-left"
+                />
             ) : (
-                <ChevronRight aria-hidden="true" className="size-6 shrink-0" />
+                <ChevronRight
+                    aria-hidden="true"
+                    className="size-6 shrink-0 transition-[translate] group-hover:nudge-right group-focus-visible:nudge-right"
+                />
             )}
             <span className={cn("grid min-w-0 leading-tight", !isPrevious && "text-right")}>
                 <span className="sr-only">{isPrevious ? "Précédent : " : "Suivant : "}</span>
@@ -91,9 +97,12 @@ export function Hero({ pokemon, previous, next, className }: HeroProps) {
             <div className="relative flex items-center justify-between gap-3">
                 <Link
                     href="/"
-                    className="grid size-11 place-items-center rounded-full border-2 border-on-type/70 bg-on-type/15 hover:bg-on-type/25"
+                    className="press group grid size-11 place-items-center rounded-full border-2 border-on-type/70 bg-on-type/15 hover:border-on-type hover:bg-on-type/25 active:bg-on-type/35"
                 >
-                    <ArrowLeft aria-hidden="true" className="size-5" />
+                    <ArrowLeft
+                        aria-hidden="true"
+                        className="size-5 transition-[translate] group-hover:nudge-left group-focus-visible:nudge-left"
+                    />
                     <span className="sr-only">Retour au Pokédex</span>
                 </Link>
                 <p className="inline-flex min-h-8 items-center rounded-full border-2 border-on-type/70 bg-on-type/15 px-3 text-base font-extrabold tabular-nums">
@@ -115,7 +124,7 @@ export function Hero({ pokemon, previous, next, className }: HeroProps) {
                     id={pokemon.id}
                     name={pokemon.name}
                     priority
-                    className="size-56 drop-shadow-2xl min-[400px]:size-64 lg:size-72"
+                    className="size-56 animate-in drop-shadow-2xl duration-200 zoom-in-90 min-[400px]:size-64 lg:size-72"
                 />
             </div>
 

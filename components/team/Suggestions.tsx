@@ -57,7 +57,7 @@ export function Suggestions({ members }: SuggestionsProps) {
                             ? " Elle est complète : retirez un membre pour en ajouter un autre."
                             : ""}
                     </p>
-                    <ul className="grid gap-3 md:grid-cols-3">
+                    <ul className="enter-list grid gap-3 md:grid-cols-3">
                         {picks.map(({ pokemon, resists, hits }) => (
                             <li
                                 key={pokemon.id}
@@ -74,7 +74,7 @@ export function Suggestions({ members }: SuggestionsProps) {
                                     <div className="grid min-w-0 gap-1">
                                         <Link
                                             href={`/pokemon/${pokemon.id}/`}
-                                            className="touch-target inline-flex items-center text-base font-bold underline-offset-4 hover:underline"
+                                            className="touch-target inline-flex items-center text-base font-bold underline-offset-4 hover:text-primary-text hover:underline active:opacity-70"
                                         >
                                             {pokemon.name}
                                             <span className="sr-only">, numéro {pokemon.id}</span>

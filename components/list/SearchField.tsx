@@ -42,7 +42,7 @@ export function SearchField({ id, value, onChange }: SearchFieldProps) {
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
                 className={cn(
-                    "h-12 w-full min-w-0 rounded-full border-[1.5px] border-input bg-card pl-12 text-base font-medium shadow-xs placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden",
+                    "h-12 w-full min-w-0 rounded-full border-[1.5px] border-input bg-card pl-12 text-base font-medium shadow-xs hover:border-foreground placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden",
                     value === "" ? "pr-4" : "pr-12",
                 )}
             />
@@ -53,7 +53,7 @@ export function SearchField({ id, value, onChange }: SearchFieldProps) {
                         onChange("");
                         inputRef.current?.focus();
                     }}
-                    className="absolute top-0 right-0 grid size-12 place-items-center rounded-full text-foreground hover:bg-secondary"
+                    className="press absolute top-0 right-0 grid size-12 animate-in place-items-center rounded-full text-foreground zoom-in-75 fade-in-0 hover:bg-secondary active:bg-secondary-press"
                 >
                     <X aria-hidden="true" className="size-5" />
                     <span className="sr-only">Effacer la recherche</span>

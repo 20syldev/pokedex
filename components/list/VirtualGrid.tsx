@@ -135,7 +135,7 @@ export function PokemonVirtualGrid({ pokemon, label }: VirtualGridProps) {
             }}
             onBlur={() => setFocusedRow(null)}
             style={{ "--total": `${virtualizer.getTotalSize()}px` } as CSSProperties}
-            className="relative h-(--total) w-full"
+            className="relative h-(--total) w-full animate-in duration-200 fade-in-0"
         >
             {rows.map((row) => {
                 const start = row.index * columns;

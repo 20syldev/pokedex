@@ -51,7 +51,7 @@ export function TabBar({ placement }: TabBarProps) {
             className={cn(
                 bottom
                     ? "fixed inset-x-0 bottom-0 z-40 border-t-2 bg-card px-safe pb-safe shadow-dock lg:hidden"
-                    : "hidden justify-self-center lg:block",
+                    : "hidden justify-self-center lg:col-span-full lg:row-start-2 lg:mt-2 lg:block xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:mt-0",
             )}
         >
             <ul
@@ -71,13 +71,13 @@ export function TabBar({ placement }: TabBarProps) {
                                 href={item.href}
                                 aria-current={isNavActive(pathname, item) ? "page" : undefined}
                                 className={cn(
-                                    "relative flex items-center justify-center font-semibold transition-colors",
+                                    "press group relative flex items-center justify-center font-semibold",
                                     bottom
-                                        ? "min-h-14 flex-col gap-0.5 rounded-xl px-0.5 text-[0.6875rem] short:min-h-11 short:flex-row short:gap-2 tracking-tight outline-offset-[-3px] min-[360px]:text-xs hover:bg-secondary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:shadow-key"
-                                        : "min-h-11 gap-2 rounded-full px-5 text-sm font-bold text-shell-foreground hover:bg-white/15 aria-[current=page]:bg-white aria-[current=page]:text-ink aria-[current=page]:shadow-key",
+                                        ? "min-h-14 flex-col gap-0.5 rounded-xl px-0.5 text-[0.6875rem] short:min-h-11 short:flex-row short:gap-2 tracking-tight outline-offset-[-3px] min-[360px]:text-xs hover:bg-secondary active:bg-secondary-press aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:shadow-key aria-[current=page]:active:bg-primary-press"
+                                        : "min-h-11 gap-2 rounded-full px-5 text-sm font-bold text-shell-foreground hover:bg-white/15 active:bg-white/25 aria-[current=page]:bg-white aria-[current=page]:text-ink aria-[current=page]:shadow-key aria-[current=page]:active:bg-white/90",
                                 )}
                             >
-                                <span className="relative">
+                                <span className="relative transition-[scale] group-hover:zoom-art group-aria-[current=page]:pop">
                                     <Icon className="size-6 lg:size-5" aria-hidden="true" />
                                     {showCount && bottom ? (
                                         <span

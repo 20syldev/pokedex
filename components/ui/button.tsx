@@ -4,20 +4,20 @@ import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-center text-sm font-semibold transition-[color,background-color,filter,transform,box-shadow] duration-150 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-center text-sm font-semibold transition-[color,background-color,border-color,opacity,translate,scale] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-key hover:brightness-90 active:translate-y-0.5 active:shadow-none",
+          "key bg-primary text-primary-foreground shadow-key hover:bg-primary-hover active:bg-primary-press aria-disabled:hover:bg-primary aria-disabled:active:bg-primary",
         destructive:
-          "bg-destructive text-destructive-foreground hover:brightness-90",
+          "key bg-destructive text-destructive-foreground shadow-key hover:bg-destructive-hover active:bg-destructive-press",
         outline:
-          "border-2 border-primary-text bg-card text-primary-text hover:bg-secondary",
+          "press border-2 border-primary-text bg-card text-primary-text hover:bg-secondary active:border-primary active:bg-primary active:text-primary-foreground aria-disabled:hover:bg-card aria-disabled:active:border-primary-text aria-disabled:active:bg-card aria-disabled:active:text-primary-text",
         secondary:
-          "border border-input bg-secondary text-secondary-foreground hover:brightness-95",
-        ghost: "text-foreground hover:bg-secondary",
-        link: "text-primary-text underline underline-offset-4 hover:no-underline",
+          "press border border-input bg-secondary text-secondary-foreground hover:bg-secondary-hover active:bg-secondary-press aria-disabled:hover:bg-secondary aria-disabled:active:bg-secondary",
+        ghost: "press text-foreground hover:bg-secondary active:bg-secondary active:inset-ring-2 active:inset-ring-input",
+        link: "text-primary-text underline underline-offset-4 hover:no-underline active:opacity-70",
       },
       size: {
         default: "min-h-11 px-5 py-2 has-[>svg]:px-4",

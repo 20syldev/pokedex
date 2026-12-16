@@ -48,7 +48,7 @@ export function Grid({ entries, visible, pageSize, onShowMore }: GridProps) {
         <div className="grid gap-4">
             <ul
                 ref={listRef}
-                className="grid grid-cols-2 gap-2.5 min-[380px]:grid-cols-3 md:grid-cols-4 md:gap-3 lg:grid-cols-5 xl:grid-cols-6"
+                className="enter-list grid grid-cols-2 gap-2.5 min-[380px]:grid-cols-3 md:grid-cols-4 md:gap-3 lg:grid-cols-5 xl:grid-cols-6"
             >
                 {entries.slice(0, visible).map((entry) => (
                     <li key={entry.id} className="flex">

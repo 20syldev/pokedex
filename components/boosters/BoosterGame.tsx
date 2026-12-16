@@ -236,8 +236,9 @@ export function BoosterGame({ entries }: BoosterGameProps) {
                                 <span
                                     key={card.entry.id}
                                     className={cn(
-                                        "size-3 rounded-full border-2 border-primary-text",
+                                        "size-3 rounded-full border-2 border-primary-text transition-[background-color,scale] duration-200",
                                         position <= index && "bg-primary-text",
+                                        position === index && "scale-125",
                                     )}
                                 />
                             ))}

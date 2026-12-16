@@ -53,7 +53,10 @@ export function DefenseTable({ rows, dangerTypes }: DefenseTableProps) {
                     {rows.map((row) => (
                         <tr
                             key={row.type}
-                            className={cn("border-b", row.danger && "bg-destructive/10 font-bold")}
+                            className={cn(
+                                "border-b transition-colors",
+                                row.danger ? "bg-destructive/10 font-bold" : "hover:bg-muted",
+                            )}
                         >
                             <th scope="row" className="py-1.5 pr-1 pl-1 text-left font-normal">
                                 <TypeBadge type={row.type} />

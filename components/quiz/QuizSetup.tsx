@@ -59,7 +59,7 @@ export function QuizSetup({ onStart }: QuizSetupProps) {
             />
             <label
                 htmlFor={timerId}
-                className="flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border-2 bg-card px-3.5 py-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring"
+                className="press flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border-2 bg-card px-3.5 py-3 transition-[background-color,border-color,translate,scale] has-checked:border-primary-text has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring hover:border-primary-text/60 hover:bg-secondary active:bg-secondary-press"
             >
                 <input
                     id={timerId}

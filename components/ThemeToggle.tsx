@@ -35,10 +35,16 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
                     variant="outline"
                     size="icon-lg"
                     aria-label="Choisir le thème"
-                    className={cn("shrink-0", className)}
+                    className={cn("group shrink-0", className)}
                 >
-                    <Sun className="size-5 dark:hidden" aria-hidden="true" />
-                    <Moon className="hidden size-5 dark:block" aria-hidden="true" />
+                    <Sun
+                        className="size-5 transition-[rotate] group-hover:turn dark:hidden"
+                        aria-hidden="true"
+                    />
+                    <Moon
+                        className="hidden size-5 transition-[rotate] group-hover:tilt dark:block"
+                        aria-hidden="true"
+                    />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

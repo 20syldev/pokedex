@@ -186,7 +186,7 @@ export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPane
                                         sort: event.target.value as ListSortKey,
                                     }))
                                 }
-                                className="h-12 w-full appearance-none rounded-xl border-[1.5px] border-input bg-card pr-11 pl-4 text-base font-medium"
+                                className="peer h-12 w-full appearance-none rounded-xl border-[1.5px] border-input bg-card pr-11 pl-4 text-base font-medium hover:border-foreground hover:bg-secondary active:bg-secondary-press"
                             >
                                 {SORT_OPTIONS.map((option) => (
                                     <option key={option.key} value={option.key}>
@@ -196,7 +196,7 @@ export function FilterPanel({ state, onChange, resultCount, onDone }: FilterPane
                             </select>
                             <ChevronDown
                                 aria-hidden="true"
-                                className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2"
+                                className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 transition-colors peer-hover:text-primary-text peer-focus:text-primary-text"
                             />
                         </div>
                     </div>

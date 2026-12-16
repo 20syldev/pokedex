@@ -47,7 +47,10 @@ export function CoinsPanel() {
                     <h2 id="coins-title" className="text-sm font-semibold text-muted-foreground">
                         Votre solde
                     </h2>
-                    <p className="text-3xl leading-tight font-extrabold tabular-nums">
+                    <p
+                        key={ready ? collection.coins : "loading"}
+                        className="pop origin-left text-3xl leading-tight font-extrabold tabular-nums"
+                    >
                         {ready ? formatCount(collection.coins) : "…"}{" "}
                         <span className="text-base font-semibold">pièces</span>
                     </p>

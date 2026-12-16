@@ -49,12 +49,13 @@ export function ChoiceChip({
             />
             <span
                 className={cn(
-                    "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-input bg-card px-4 text-sm font-semibold transition-colors select-none hover:bg-secondary",
+                    "press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-input bg-card px-4 text-sm font-semibold transition-[color,background-color,border-color,translate,scale] select-none hover:border-foreground hover:bg-secondary active:bg-secondary-press",
                     "peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background",
+                    "peer-checked:hover:border-primary-text peer-checked:hover:bg-foreground peer-checked:active:bg-foreground",
                     type &&
-                        "peer-checked:border-foreground peer-checked:bg-type peer-checked:text-on-type",
+                        "peer-checked:border-foreground peer-checked:bg-type peer-checked:text-on-type peer-checked:hover:bg-type peer-checked:active:bg-type",
                     "peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
-                    "[&>svg]:hidden peer-checked:[&>i]:hidden peer-checked:[&>svg]:block",
+                    "[&>svg]:hidden peer-checked:[&>i]:hidden peer-checked:[&>svg]:block peer-checked:[&>svg]:pop",
                 )}
             >
                 <Check className="size-4" aria-hidden="true" />

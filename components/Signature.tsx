@@ -18,15 +18,21 @@ export function Signature({ className }: SignatureProps) {
     return (
         <a
             href={AUTHOR.url}
+            target="_blank"
+            rel="noopener"
             className={cn(
-                "inline-flex touch-target items-center gap-1.5 text-xs font-medium underline-offset-4 hover:underline",
+                "group inline-flex touch-target items-center gap-1.5 text-xs font-medium underline-offset-4 hover:underline active:opacity-70",
                 className,
             )}
         >
             <span>
                 Conçu par <strong className="font-bold underline">{AUTHOR.name}</strong>
             </span>
-            <ExternalLink className="size-3.5" aria-hidden="true" />
+            <span className="sr-only">(nouvel onglet)</span>
+            <ExternalLink
+                className="size-3.5 transition-[translate] group-hover:nudge-away"
+                aria-hidden="true"
+            />
         </a>
     );
 }
