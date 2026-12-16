@@ -48,13 +48,6 @@
     --chart-4: #417c23;
     --chart-5: #7037ff;
 
-    --trainer-face-from: #ffe6ee;
-    --trainer-face-to: #ebe6ff;
-    --trainer-panel: #fffbf6;
-    --trainer-ink: #2c1b33;
-    --trainer-soft: #65486e;
-    --trainer-rule: #e3c6dc;
-
     --shell-top: #dc0a2d;
     --shell-mid: #c9092a;
     --shell-bottom: #ae061f;
@@ -124,13 +117,6 @@
     --chart-4: #74cb48;
     --chart-5: #a98bff;
 
-    --trainer-face-from: #3b2231;
-    --trainer-face-to: #28213f;
-    --trainer-panel: #2e1e31;
-    --trainer-ink: #fdf0f7;
-    --trainer-soft: #d9c0dc;
-    --trainer-rule: #5a3d57;
-
     --shell-top: #b3071f;
     --shell-mid: #9c061b;
     --shell-bottom: #820517;
@@ -168,13 +154,6 @@
 
 @theme static {
     --color-ink: #1d1a1c;
-
-    /* Colors of the author logo, used by the trainer card */
-    --color-logo-pink: #fa97a8;
-    --color-logo-mauve: #efa1d4;
-    --color-logo-lilac: #bdb0e7;
-    --color-logo-cream: #ffeca0;
-    --color-logo-ink: #2c1b33;
 
     --color-type-bug: #a7b723;
     --color-type-dark: #75574c;
@@ -259,13 +238,6 @@
     --color-destructive-press: color-mix(in srgb, var(--destructive) 74%, #000);
     --color-secondary-hover: color-mix(in srgb, var(--secondary) 95%, var(--foreground));
     --color-secondary-press: color-mix(in srgb, var(--secondary) 93%, var(--foreground));
-
-    --color-trainer-face-from: var(--trainer-face-from);
-    --color-trainer-face-to: var(--trainer-face-to);
-    --color-trainer-panel: var(--trainer-panel);
-    --color-trainer-ink: var(--trainer-ink);
-    --color-trainer-soft: var(--trainer-soft);
-    --color-trainer-rule: var(--trainer-rule);
 
     --color-type: var(--type);
     --color-on-type: var(--on-type);
@@ -881,10 +853,6 @@
     translate: calc(2px * var(--motion)) calc(-2px * var(--motion));
 }
 
-@utility hop {
-    translate: 0 calc(-4px * var(--motion));
-}
-
 @utility zoom-art {
     scale: calc(1 + 0.08 * var(--motion));
 }
@@ -974,49 +942,6 @@
 @utility fill-in {
     transform-origin: left;
     animation: dex-fill 240ms var(--ease-dex) backwards;
-}
-
-/* Trainer card: pastel frame, face and a light that crosses it under the pointer */
-@utility trainer-frame {
-    padding: 4px;
-    background: linear-gradient(
-        135deg,
-        var(--color-logo-pink),
-        var(--color-logo-mauve) 50%,
-        var(--color-logo-lilac)
-    );
-
-    @media (forced-colors: active) {
-        border: 2px solid CanvasText;
-        padding: 0;
-    }
-}
-
-@utility trainer-face {
-    background: linear-gradient(135deg, var(--trainer-face-from), var(--trainer-face-to));
-    color: var(--trainer-ink);
-}
-
-@utility trainer-sheen {
-    position: absolute;
-    inset-block: 0;
-    left: 0;
-    width: 45%;
-    pointer-events: none;
-    background: linear-gradient(105deg, transparent, rgb(255 255 255 / 0.3), transparent);
-    translate: -110% 0;
-    transition: translate 0s;
-
-    @media (hover: hover) {
-        :where(.trainer-card):hover & {
-            translate: 330% 0;
-            transition: translate calc(700ms * var(--motion)) var(--ease-dex);
-        }
-    }
-
-    @media (forced-colors: active) {
-        display: none;
-    }
 }
 
 /* Toast buttons, drawn by sonner: feedback and a larger hit area */

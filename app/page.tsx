@@ -16,7 +16,7 @@ export const metadata: Metadata = {
  * Home page: the full Pokedex with search, filters and sort.
  *
  * The explorer reads the URL query on the client, so it sits in a Suspense boundary and the static
- * export ships the skeleton as the first paint. The full trainer card is rendered by the footer
+ * export ships the skeleton as the first paint. The full author card is rendered by the footer
  * on this route only.
  */
 export default function Home() {
