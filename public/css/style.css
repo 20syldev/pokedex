@@ -1373,6 +1373,14 @@ button.link-row { border: 0; background: none; }
 .credits-sign .author-logo { width: 40px; height: 40px; }
 .credits-sign strong { font-weight: 700; }
 .credits-sign .i { width: 16px; height: 16px; color: var(--ink); }
+.credits-links { display: flex; justify-content: center; padding: 8px 16px 12px; }
+.credits-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 0.8125rem; text-underline-offset: 4px; }
+
+/* ---------- Privacy page (privacy.php): the column and the cards of the account pages ---------- */
+.policy { overflow-wrap: break-word; }
+.policy ul { display: grid; gap: 8px; padding-left: 1.25rem; list-style: disc; }
+.policy code { font-size: 0.875em; overflow-wrap: anywhere; }
+.policy a { border-radius: 6px; color: var(--accent); font-weight: 600; text-underline-offset: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* ---------- Animations ---------- */
 @keyframes float { 50% { transform: translateY(-6px); } }
@@ -1674,14 +1682,14 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
 .link-row { position: relative; isolation: isolate; padding-top: 10px; padding-bottom: 10px; }
 .link-row::before { content: ""; position: absolute; z-index: -1; inset: 6px 2px; border-radius: 8px; }
 @media (hover: hover) {
-  .credits a:hover { background: var(--red); box-shadow: 0 0 0 2px var(--red); color: #ffffff; text-decoration-color: transparent; }
+  .credits a:hover, .policy a:hover { background: var(--red); box-shadow: 0 0 0 2px var(--red); color: #ffffff; text-decoration-color: transparent; }
   .link-row:hover { color: #ffffff; text-decoration-color: transparent; }
   .link-row:hover::before { background: var(--red); }
 }
-.credits a:focus-visible { background: var(--red); box-shadow: 0 0 0 2px var(--red); color: #ffffff; text-decoration-color: transparent; }
+.credits a:focus-visible, .policy a:focus-visible { background: var(--red); box-shadow: 0 0 0 2px var(--red); color: #ffffff; text-decoration-color: transparent; }
 .link-row:focus-visible { color: #ffffff; text-decoration-color: transparent; }
 .link-row:focus-visible::before { background: var(--red); }
-.credits a:active { background: var(--red-deep); box-shadow: 0 0 0 2px var(--red-deep); color: #ffffff; text-decoration-color: transparent; }
+.credits a:active, .policy a:active { background: var(--red-deep); box-shadow: 0 0 0 2px var(--red-deep); color: #ffffff; text-decoration-color: transparent; }
 .link-row:active { color: #ffffff; text-decoration-color: transparent; }
 .link-row:active::before { background: var(--red-deep); }
 
@@ -1760,15 +1768,15 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
   .language[aria-current]::before { background: Highlight; }
   .legal-open circle { fill: none; }
   .author, .credits-sign a { border: 1px solid CanvasText; }
-  .credits a, .link-row { text-decoration-color: currentColor !important; }
+  .credits a, .policy a, .link-row { text-decoration-color: currentColor !important; }
 }
 @media (forced-colors: active) and (hover: hover) {
   .dock-link:hover, .glass:not(:disabled):hover, .filters-button:hover, button.card:hover, .button:not(:disabled):hover,
   .slot-pick:hover, .slot-remove:hover::before { border-color: Highlight; }
-  .link-row:hover, .credits a:hover { text-decoration-thickness: 3px; }
+  .link-row:hover, .credits a:hover, .policy a:hover { text-decoration-thickness: 3px; }
 }
 @media (forced-colors: active) {
-  .link-row:focus-visible, .credits a:focus-visible { text-decoration-thickness: 3px; }
+  .link-row:focus-visible, .credits a:focus-visible, .policy a:focus-visible { text-decoration-thickness: 3px; }
 }
 
 /* ---------- Print: just the content ---------- */

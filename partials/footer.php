@@ -7,6 +7,7 @@
     </div>
 
     <footer class="credits">
+      <p class="credits-links"><a href="privacy"<?= $pageTitle === t('title.privacy') ? ' aria-current="page"' : '' ?>><?= te('title.privacy') ?></a></p>
       <!-- No script needed: command opens a modal dialog, popovertarget is the fallback of older browsers. -->
       <button type="button" class="legal-open" commandfor="legal" command="show-modal" popovertarget="legal" aria-haspopup="dialog" aria-label="<?= te('legal.title') ?>">
         <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 11v6M12 7.5h.01"></path></svg>

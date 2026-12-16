@@ -19,8 +19,8 @@ RewriteCond %{THE_REQUEST} "^(GET|HEAD) ([^? ]*/)my-teams\.php[? ]"
 RewriteRule ^my-teams\.php$ %{ENV:SCHEME}://%{HTTP_HOST}%2teams [R=301,L]
 
 RewriteCond %{HTTP_ACCEPT} text/html
-RewriteCond %{THE_REQUEST} "^(GET|HEAD) ([^? ]*/)(catalog|compare|register|login|account)\.php[? ]"
-RewriteRule ^(catalog|compare|register|login|account)\.php$ %{ENV:SCHEME}://%{HTTP_HOST}%2$1 [R=301,L]
+RewriteCond %{THE_REQUEST} "^(GET|HEAD) ([^? ]*/)(catalog|compare|register|login|account|privacy)\.php[? ]"
+RewriteRule ^(catalog|compare|register|login|account|privacy)\.php$ %{ENV:SCHEME}://%{HTTP_HOST}%2$1 [R=301,L]
 
 # A browser must not keep a move: a script gets another answer at the same address, and an older version of the
 # application has no short address
@@ -29,4 +29,4 @@ RewriteRule ^(catalog|compare|register|login|account)\.php$ %{ENV:SCHEME}://%{HT
 </IfModule>
 
 RewriteRule ^teams$ my-teams.php [L]
-RewriteRule ^(catalog|compare|register|login|account)$ $1.php [L]
+RewriteRule ^(catalog|compare|register|login|account|privacy)$ $1.php [L]

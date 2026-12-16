@@ -8,6 +8,7 @@ const SHORT_ADDRESSES = [
     '/register' => '/register.php',
     '/login' => '/login.php',
     '/account' => '/account.php',
+    '/privacy' => '/privacy.php',
 ];
 
 $path = (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);

@@ -10,8 +10,8 @@ header('Content-Type: text/javascript; charset=utf-8');
 header('Cache-Control: no-cache');
 header('Vary: Cookie');
 
-// The texts of the administration stay on the server: nothing tells a visitor that the page exists
-$messages = array_filter(dictionary(), fn (string $key) => !str_starts_with($key, 'admin.'), ARRAY_FILTER_USE_KEY);
+// Only PHP reads the administration and privacy page texts, and nothing tells a visitor that an administration exists
+$messages = array_filter(dictionary(), fn (string $key) => !str_starts_with($key, 'admin.') && !str_starts_with($key, 'policy.'), ARRAY_FILTER_USE_KEY);
 $language = language();
 
 echo 'window.I18N = ', json_encode(compact('language', 'messages'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG), ";\n";

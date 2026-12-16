@@ -70,6 +70,7 @@ php database/full/generate.php <dossier data de la vitrine>
 | `/compare` | la comparaison, `?a=6&b=9` | `compare.php` |
 | `/teams` | les équipes enregistrées | `my-teams.php` |
 | `/catalog` | la première page PHP | `catalog.php` |
+| `/privacy` | la page confidentialité, liée en bas de chaque page | `privacy.php` |
 | `/register`, `/login`, `/account` | les comptes | `register.php`, `login.php`, `account.php` |
 
 Un navigateur qui demande une ancienne adresse est renvoyé vers la nouvelle (301), avec sa requête : les liens partagés restent bons. Un script (`fetch`, `curl`) reçoit encore le fichier `.php`, comme l'attendent les tests du cours ; `index.html`, lui, est renvoyé dans tous les cas. Derrière un tunnel ou un proxy qui termine le HTTPS et l'annonce par `X-Forwarded-Proto`, la redirection reste en `https`.
@@ -225,6 +226,7 @@ public/                  la racine du site
   register.php           créer un compte (avec POKEDEX_ACCOUNTS=1)
   login.php, logout.php  se connecter et se déconnecter
   account.php            mon compte, sa suppression, et l'administration
+  privacy.php            la page confidentialité
   .htaccess              les adresses courtes
   api/                   les adresses appelées par le JavaScript, qui répondent du JSON
   dex-api/               le back-end de la vitrine : comptes, parties et équipes en JSON
@@ -232,7 +234,7 @@ public/                  la racine du site
   js/, css/              le JavaScript, la feuille de style et les polices
   tests.html, tests/     les tests (tests/cleanup.php efface les équipes « [test] »)
 src/                     les fonctions PHP : base, Pokémon, équipe, types, analyse, comparaison, comptes, sessions, boosters
-partials/                les morceaux de page communs : en-tête, pied de page, administration, données gardées
+partials/                les morceaux de page communs : en-tête, pied de page, administration, résumé des données gardées
 database/                pokedex.sql (la base) et le Dockerfile de l'image de base de données
 database/full/           les Pokémon après le 151e, et les scripts qui écrivent ces données et les textes anglais
 lang/                    les textes en français et en anglais, les données anglaises des Pokémon, check.php
@@ -257,7 +259,7 @@ L'habillage est celui de la direction « Dex signé » : une coque de Pokédex r
 - **Ce qui a changé** : `public/css/style.css` est entièrement réécrit (thème clair et sombre selon le système, mouvement réduit, couleurs forcées), les polices sont auto-hébergées dans `public/css/fonts/` (aucune requête vers Google Fonts), les pages `index.html`, `my-teams.php` et `partials/*.php` reçoivent un balisage additif (lien d'évitement, repères, barre d'onglets, crédits), et deux petits scripts s'ajoutent sans toucher aux autres : `public/js/ux.js` (annonces pour les lecteurs d'écran, focus à l'ouverture d'une fiche, bouton « retour » du téléphone qui ferme la fiche ouverte, bouton « Choisir un Pokémon » dans les emplacements libres) et `public/js/teams.js` (confirmation avant de supprimer une équipe).
 - **Ce qui n'a pas changé** : les `id`, les classes et la structure que `public/js/*.js` fabriquent et que les tests interrogent. `tests.html` donne le même résultat qu'avant.
 - **Mobile** : barre d'onglets collée en bas de l'écran (Pokédex, Mon équipe, Comparer, Mes équipes), bouton « Ajouter à l'équipe » collé au-dessus, cibles tactiles d'au moins 44 px, champs à 16 px, zones sûres (`env(safe-area-inset-*)`) et `dvh`. Sur grand écran, la barre passe en haut.
-- **Les crédits** : un bouton « i » en bas à droite de chaque page (`index.html` et `partials/footer.php`, sans JavaScript) ouvre le panneau « Crédits et mentions » : le design adapté de Ricardo Schiniegoski (CC BY 4.0), PokéAPI, les licences des polices et des icônes, la mention de marque Nintendo, Game Freak et The Pokémon Company, ce que le site garde d'un compte et la signature « Conçu par Sylvain L. » qui renvoie vers sylvain.sh. Ne les retire pas en modifiant ce panneau, et garde les deux copies identiques.
+- **Les crédits** : un bouton « i » en bas à droite de chaque page (`index.html` et `partials/footer.php`, sans JavaScript) ouvre le panneau « Crédits et mentions » : le design adapté de Ricardo Schiniegoski (CC BY 4.0), PokéAPI, les licences des polices et des icônes, la mention de marque Nintendo, Game Freak et The Pokémon Company, un résumé de ce que le site garde d'un compte et la signature « Conçu par Sylvain L. » qui renvoie vers sylvain.sh. Ne les retire pas en modifiant ce panneau, et garde les deux copies identiques. Au-dessus, le même pied de page renvoie vers `/privacy` ; ses textes (`policy.*`) décrivent pokedex.sylvain.sh et sont à revoir, avec la date de `public/privacy.php`, quand les durées ou les services changent.
 
 ## Crédits
 
