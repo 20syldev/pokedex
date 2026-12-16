@@ -76,6 +76,10 @@ jobs:
           curl -fsS -o /dev/null http://127.0.0.1:8080/my-teams.php
           curl -fsS "http://127.0.0.1:8080/api/pokemon.php?id=25" | grep -q Pikachu
           curl -fsS http://127.0.0.1:8080/api/pokemons.php | jq -e 'length == 151' > /dev/null
+          # only public/ is served: the code and the settings next to it have no address
+          for path in config.php src/db.php partials/header.php docker/config.docker.php; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080/$path")" = 404
+          done
           # accounts are off by default: the back end of the showcase answers that it does not exist
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/dex-api/me.php)" = 404
 
