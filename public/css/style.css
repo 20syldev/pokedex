@@ -981,6 +981,7 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
+  white-space: nowrap;
 }
 /* The whole empty slot is clickable, so the button must not be transformed */
 .slot-pick::after { content: ""; position: absolute; inset: 0; border-radius: 16px; cursor: pointer; }

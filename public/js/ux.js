@@ -99,7 +99,7 @@
       const pick = document.createElement('button');
       pick.type = 'button';
       pick.className = 'slot-pick';
-      pick.textContent = t('team.pick');
+      pick.textContent = t('team.choose');
       pick.setAttribute('aria-label', t('team.pickAt', { index: index + 1, total: slots.length }));
       slot.append(pick);
     });

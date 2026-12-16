@@ -122,6 +122,7 @@
     "team.addNamed": "Add {name} to the team",
     "team.emptySlot": "Empty slot",
     "team.pick": "Choose a Pokémon",
+    "team.choose": "Choose",
     "team.pickAt": "Choose a Pokémon, slot {index} of {total}",
     "team.saveTitle": "Save",
     "team.name": "Team name",

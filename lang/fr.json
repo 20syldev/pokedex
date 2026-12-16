@@ -122,6 +122,7 @@
     "team.addNamed": "Ajouter {name} à l'équipe",
     "team.emptySlot": "Emplacement libre",
     "team.pick": "Choisir un Pokémon",
+    "team.choose": "Choisir",
     "team.pickAt": "Choisir un Pokémon, emplacement {index} sur {total}",
     "team.saveTitle": "Enregistrer",
     "team.name": "Nom de l'équipe",
