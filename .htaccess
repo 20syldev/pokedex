@@ -1,0 +1,5 @@
+# For XAMPP, MAMP or an Apache where this whole folder is reachable (htdocs/pokedex): only public/ is served, and the
+# addresses stay the same without "public" in them. An Apache whose DocumentRoot is public/ does not need this file.
+RewriteEngine On
+RewriteRule ^public(/|$) - [L]
+RewriteRule ^(.*)$ public/$1 [L]

@@ -28,7 +28,7 @@ services:
     volumes:
       # Development only: the code of this folder replaces the copy inside the image.
       - ./:/var/www/html/
-      - ./config.docker.php:/var/www/html/config.php:ro
+      - ./docker/config.docker.php:/var/www/html/config.php:ro
     depends_on:
       db:
         condition: service_healthy
