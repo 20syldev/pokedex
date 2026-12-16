@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/i18n.php';
+
 // Letter and dash pattern of each compared slot, so no series relies on its color alone
 const SERIES = [['letter' => 'A', 'dash' => ''], ['letter' => 'B', 'dash' => '7 4'], ['letter' => 'C', 'dash' => '2 4']];
 
@@ -21,47 +23,36 @@ function bestIndexes(array $values): array
 }
 
 /**
- * One-line French verdict on speed, bulk and attack power.
+ * One-line verdict on speed, bulk and attack power.
  *
  * @param entries - Compared Pokemon, as built by toPokemon()
  * @returns The sentence
  */
 function compareVerdict(array $entries): string
 {
+    // Stats each dimension adds up, indexed by the name of its texts ("verdict.speed.two"...)
     $dimensions = [
-        [['speed'], 'est plus rapide', 'est le plus rapide', 'sont à égalité en vitesse'],
-        [['hp', 'defense', 'special-defense'], 'est plus résistant', 'est le plus résistant', 'sont à égalité en résistance'],
-        [['attack', 'special-attack'], 'frappe plus fort', 'frappe le plus fort', 'sont à égalité en puissance'],
+        'speed' => ['speed'],
+        'bulk' => ['hp', 'defense', 'special-defense'],
+        'power' => ['attack', 'special-attack'],
     ];
     $clauses = [];
-    foreach ($dimensions as [$keys, $two, $many, $tie]) {
+    foreach ($dimensions as $dimension => $keys) {
         $scores = array_map(function (array $entry) use ($keys) {
             $values = array_column($entry['stats'], 'value', 'key');
             return array_sum(array_intersect_key($values, array_flip($keys)));
         }, $entries);
         $winners = array_map(fn (int $index) => $entries[$index]['name'], bestIndexes($scores));
         if (count($winners) === 1) {
-            $clauses[] = $winners[0] . ' ' . (count($entries) === 2 ? $two : $many);
+            $clauses[] = t("verdict.$dimension." . (count($entries) === 2 ? 'two' : 'many'), ['name' => $winners[0]]);
         } elseif ($winners !== []) {
-            $clauses[] = joinWords($winners) . ' ' . $tie;
+            $clauses[] = t("verdict.$dimension.tie", ['names' => joinWords($winners)]);
         }
     }
     if ($clauses === []) {
-        return 'Ces Pokémon sont à égalité en vitesse, en résistance et en puissance.';
+        return t('verdict.level');
     }
     return joinWords($clauses) . '.';
-}
-
-/**
- * Joins words in a French sentence: "A", "A et B", "A, B et C".
- *
- * @param words - At least one
- * @returns The enumeration
- */
-function joinWords(array $words): string
-{
-    $last = array_pop($words);
-    return $words === [] ? $last : implode(', ', $words) . " et $last";
 }
 
 /**
@@ -108,7 +99,7 @@ function radarSvg(array $entries): string
     foreach ([0.25, 0.5, 0.75, 1] as $ring) {
         $svg .= '<polygon class="radar-grid" points="' . $polygon(array_map(fn (int $axis) => radarPoint($axis, $outer * $ring), range(0, 5))) . '"/>';
     }
-    $labels = ['PV', 'Attaque', 'Défense', 'Att. spé.', 'Déf. spé.', 'Vitesse'];
+    $labels = array_map(fn (string $stat) => te("stat.axis.$stat"), ['hp', 'attack', 'defense', 'special_attack', 'special_defense', 'speed']);
     foreach ($labels as $axis => $label) {
         [$x, $y] = radarPoint($axis, $outer);
         $svg .= "<line class=\"radar-grid\" x1=\"160\" y1=\"135\" x2=\"$x\" y2=\"$y\"/>";

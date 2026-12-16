@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/session.php';
 
 const TEAMS_PER_ACCOUNT = 20;
@@ -273,6 +274,8 @@ function pageAddress(string $page, array $query): string
  */
 function requireFormSession(string $page): void
 {
+    // Before any redirect: a first visit through a shared ?lang= link must not lose the parameter
+    applyLanguageRequest();
     resumeSession();
 
     // "s" says the visitor is back from there: still without a session, the browser refuses cookies

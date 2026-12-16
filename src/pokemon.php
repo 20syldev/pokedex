@@ -3,19 +3,14 @@
 // Niveaux : ★ facile, ★★ moyen, ★★★ difficile. Fais les TODO dans l'ordre de leurs numéros (le TODO 1 est dans src/db.php, le TODO 5 dans api/pokemon.php).
 // toPokemon() et ses petites fonctions sont fournies : c'est le toPokemon() de lundi, écrit en PHP.
 
+require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/rarity.php';
 
 // Last id of each generation, in order
 const GENERATION_LAST_IDS = [151, 251, 386, 493, 649, 721, 809, 905, 1025];
 
-const STAT_LABELS = [
-    'hp' => 'PV',
-    'attack' => 'ATQ',
-    'defense' => 'DÉF',
-    'special_attack' => 'ATQ SPÉ',
-    'special_defense' => 'DÉF SPÉ',
-    'speed' => 'VIT',
-];
+// The six base stats in the order of the sheet, their short names are the "stat.short." texts of lang/*.json
+const STAT_COLUMNS = ['hp', 'attack', 'defense', 'special_attack', 'special_defense', 'speed'];
 
 /**
  * Fourni : 7 donne "007".
@@ -30,7 +25,8 @@ function formatNumber(int $id): string
  */
 function formatMeasure(float $value, string $unit): string
 {
-    return number_format($value, 1, ',', ' ') . ' ' . $unit;
+    [$decimal, $thousands] = language() === 'fr' ? [',', ' '] : ['.', ','];
+    return number_format($value, 1, $decimal, $thousands) . ' ' . $unit;
 }
 
 /**
@@ -73,15 +69,15 @@ function evolutionStage(int $id): int
 function toPokemon(array $row, array $types, array $abilities): array
 {
     $stats = [];
-    foreach (STAT_LABELS as $column => $label) {
+    foreach (STAT_COLUMNS as $column) {
         $stats[] = [
             'key' => str_replace('_', '-', $column),
-            'label' => $label,
+            'label' => t("stat.short.$column"),
             'value' => (int) $row[$column],
         ];
     }
 
-    return [
+    return localizePokemon([
         'id' => (int) $row['id'],
         'number' => formatNumber((int) $row['id']),
         'name' => $row['name'],
@@ -96,7 +92,7 @@ function toPokemon(array $row, array $types, array $abilities): array
         'legendary' => in_array((int) $row['id'], LEGENDARY_IDS, true),
         'baby' => in_array((int) $row['id'], BABY_IDS, true),
         'stage' => evolutionStage((int) $row['id']),
-    ];
+    ]);
 }
 
 /**

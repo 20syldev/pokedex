@@ -24,19 +24,20 @@ foreach ($wanted as $id) {
 }
 $entries = array_map(fn (int $id) => $byId[$id], array_filter($chosen));
 
-$pageTitle = 'Comparer';
+$pageTitle = t('title.compare');
 $pageScripts = ['js/data.js', 'js/compare.js'];
 require __DIR__ . '/../partials/header.php';
 ?>
 <div class="stack compare" data-chosen="<?= htmlspecialchars(implode(',', array_map('intval', $chosen))) ?>">
-  <h2 class="box-title">Pokémon à comparer</h2>
+  <h2 class="box-title"><?= te('compare.heading') ?></h2>
   <ul class="compare-slots">
     <?php foreach (SERIES as $slot => ['letter' => $letter]): ?>
       <?php if ($chosen[$slot] === null): ?>
         <li class="compare-empty">
           <button type="button" class="pick-empty" id="pick-<?= $slot ?>" data-pick="<?= $slot ?>" aria-haspopup="dialog">
-            Choisir le Pokémon <?= $letter ?>
-            <?php if ($slot === 2): ?><span class="hint">Facultatif</span><?php endif; ?>
+            <?= te('compare.choose', ['letter' => $letter]) ?>
+
+            <?php if ($slot === 2): ?><span class="hint"><?= te('compare.optional') ?></span><?php endif; ?>
           </button>
         </li>
       <?php else: $pokemon = $byId[$chosen[$slot]]; ?>
@@ -45,9 +46,9 @@ require __DIR__ . '/../partials/header.php';
           <div class="compare-id">
             <img src="<?= htmlspecialchars($pokemon['image']) ?>" alt="" width="96" height="96">
             <div>
-              <h3 class="compare-name"><a class="link-row" href="./#pokemon-<?= $pokemon['id'] ?>"><?= htmlspecialchars($pokemon['name']) ?><span class="visually-hidden">, voir sa fiche</span></a></h3>
+              <h3 class="compare-name"><a class="link-row" href="./#pokemon-<?= $pokemon['id'] ?>"><?= htmlspecialchars($pokemon['name']) ?><span class="visually-hidden"><?= te('compare.seeSheet') ?></span></a></h3>
               <p class="compare-number">#<?= $pokemon['number'] ?></p>
-              <ul class="compare-types" aria-label="Types">
+              <ul class="compare-types" aria-label="<?= te('detail.types') ?>">
                 <?php foreach ($pokemon['types'] as $type): ?>
                   <li class="type-pill" data-type="<?= htmlspecialchars($type['key']) ?>"><?= htmlspecialchars($type['label']) ?></li>
                 <?php endforeach; ?>
@@ -55,23 +56,23 @@ require __DIR__ . '/../partials/header.php';
             </div>
           </div>
           <dl class="compare-facts">
-            <div><dt>Taille</dt><dd><?= $pokemon['height'] ?></dd></div>
-            <div><dt>Poids</dt><dd><?= $pokemon['weight'] ?></dd></div>
+            <div><dt><?= te('detail.height') ?></dt><dd><?= $pokemon['height'] ?></dd></div>
+            <div><dt><?= te('detail.weight') ?></dt><dd><?= $pokemon['weight'] ?></dd></div>
           </dl>
-          <p class="compare-label">Faiblesses</p>
+          <p class="compare-label"><?= te('compare.weaknesses') ?></p>
           <?php $weak = typeWeaknesses(array_column($pokemon['types'], 'key')); ?>
           <?php if ($weak === []): ?>
-            <p class="compare-none">Aucune faiblesse</p>
+            <p class="compare-none"><?= te('compare.noWeakness') ?></p>
           <?php else: ?>
             <ul class="compare-weak">
               <?php foreach ($weak as $type => $value): ?>
-                <li><span class="type-pill" data-type="<?= $type ?>"><?= TYPE_NAMES[$type] ?></span> <strong>×<?= $value ?></strong></li>
+                <li><span class="type-pill" data-type="<?= $type ?>"><?= te("type.$type") ?></span> <strong>×<?= $value ?></strong></li>
               <?php endforeach; ?>
             </ul>
           <?php endif; ?>
           <div class="compare-actions">
-            <button type="button" class="button button-outline button-small" id="change-<?= $slot ?>" data-pick="<?= $slot ?>" aria-haspopup="dialog" aria-label="Changer le Pokémon <?= $letter ?>, actuellement <?= htmlspecialchars($pokemon['name']) ?>">Changer</button>
-            <a class="button button-outline button-small" href="<?= htmlspecialchars(compareUrl(array_replace($chosen, [$slot => null]))) ?>#pick-<?= $slot ?>" aria-label="Retirer le Pokémon <?= $letter ?>, <?= htmlspecialchars($pokemon['name']) ?>">Retirer</a>
+            <button type="button" class="button button-outline button-small" id="change-<?= $slot ?>" data-pick="<?= $slot ?>" aria-haspopup="dialog" aria-label="<?= te('compare.changeNamed', ['letter' => $letter, 'name' => $pokemon['name']]) ?>"><?= te('compare.change') ?></button>
+            <a class="button button-outline button-small" href="<?= htmlspecialchars(compareUrl(array_replace($chosen, [$slot => null]))) ?>#pick-<?= $slot ?>" aria-label="<?= te('compare.removeNamed', ['letter' => $letter, 'name' => $pokemon['name']]) ?>"><?= te('compare.remove') ?></a>
           </div>
         </li>
       <?php endif; ?>
@@ -80,33 +81,33 @@ require __DIR__ . '/../partials/header.php';
 
   <?php if (count($entries) < 2): ?>
     <div class="card-box">
-      <h2 class="box-title">Choisissez deux Pokémon</h2>
-      <p class="hint">Le radar, le tableau des statistiques et le verdict apparaissent dès que deux Pokémon sont choisis. L'adresse de la page garde votre comparaison.</p>
+      <h2 class="box-title"><?= te('compare.pickTwo') ?></h2>
+      <p class="hint"><?= te('compare.pickTwoHint') ?></p>
     </div>
   <?php else: ?>
     <div class="card-box">
-      <h2 class="box-title">Verdict</h2>
+      <h2 class="box-title"><?= te('compare.verdict') ?></h2>
       <p class="compare-verdict"><?= htmlspecialchars(compareVerdict(array_values($entries))) ?></p>
-      <button type="button" id="share" class="button">Partager</button>
+      <button type="button" id="share" class="button"><?= te('compare.share') ?></button>
       <p id="share-status" class="hint" role="status"></p>
     </div>
 
     <div class="card-box compare-stats">
-      <h2 class="box-title">Statistiques</h2>
+      <h2 class="box-title"><?= te('compare.stats') ?></h2>
       <div>
         <?= radarSvg($entries) ?>
         <ul class="legend">
           <?php foreach ($entries as $slot => $entry): ?>
-            <li><?= seriesMarker($slot) ?> <?= SERIES[$slot]['letter'] ?> : <?= htmlspecialchars($entry['name']) ?></li>
+            <li><?= seriesMarker($slot) ?> <?= te('compare.legend', ['letter' => SERIES[$slot]['letter'], 'name' => $entry['name']]) ?></li>
           <?php endforeach; ?>
         </ul>
       </div>
       <div class="table-box">
       <table class="data-table compare-table">
-        <caption class="visually-hidden">Statistiques de base comparées, la meilleure valeur de chaque ligne est signalée</caption>
+        <caption class="visually-hidden"><?= te('compare.caption') ?></caption>
         <thead>
           <tr>
-            <th scope="col">Statistique</th>
+            <th scope="col"><?= te('compare.stat') ?></th>
             <?php foreach ($entries as $slot => $entry): ?>
               <th scope="col"><?= seriesMarker($slot) ?><span class="head-letter"><?= SERIES[$slot]['letter'] ?><span class="visually-hidden"> : </span></span><span class="head-name"><?= htmlspecialchars($entry['name']) ?></span></th>
             <?php endforeach; ?>
@@ -114,7 +115,8 @@ require __DIR__ . '/../partials/header.php';
         </thead>
         <tbody>
           <?php
-          $labels = ['Points de vie', 'Attaque', 'Défense', 'Attaque spéciale', 'Défense spéciale', 'Vitesse', 'Total'];
+          $labels = array_map(fn (string $stat) => te("stat.long.$stat"), STAT_COLUMNS);
+          $labels[] = te('compare.total');
           $columns = array_values(array_map(function (array $entry) {
               $values = array_column($entry['stats'], 'value');
               return [...$values, array_sum($values)];
@@ -126,7 +128,7 @@ require __DIR__ . '/../partials/header.php';
               <th scope="row"><?= $label ?></th>
               <?php foreach ($values as $index => $value): ?>
                 <?php if (in_array($index, $best, true)): ?>
-                  <td class="best"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 20h8"></path></svg><?= $value ?><span class="visually-hidden"> (meilleure valeur)</span></td>
+                  <td class="best"><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 14v4M8 20h8"></path></svg><?= $value ?><span class="visually-hidden"><?= te('compare.best') ?></span></td>
                 <?php else: ?>
                   <td><?= $value ?></td>
                 <?php endif; ?>
@@ -142,14 +144,14 @@ require __DIR__ . '/../partials/header.php';
 
 <dialog id="picker" class="drawer" aria-labelledby="picker-title">
   <div class="drawer-head">
-    <h2 id="picker-title" class="box-title">Choisir un Pokémon</h2>
-    <button type="button" class="drawer-close" aria-label="Fermer">
+    <h2 id="picker-title" class="box-title"><?= te('team.pick') ?></h2>
+    <button type="button" class="drawer-close" aria-label="<?= te('common.close') ?>">
       <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
     </button>
   </div>
   <div class="drawer-body">
-    <label class="picker-label" for="picker-search">Nom ou numéro</label>
-    <input id="picker-search" class="picker-search" type="search" placeholder="Ex. : Pikachu ou 25" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <label class="picker-label" for="picker-search"><?= te('picker.label') ?></label>
+    <input id="picker-search" class="picker-search" type="search" placeholder="<?= te('search.placeholder') ?>" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
     <p id="picker-status" class="hint" role="status"></p>
     <ul id="picker-list" class="picker-list"></ul>
   </div>

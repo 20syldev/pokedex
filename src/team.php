@@ -2,6 +2,8 @@
 // Étape 6 : les règles de l'équipe, vérifiées par le serveur. Ce sont les règles de lundi, en PHP.
 // Niveaux : ★ facile, ★★ moyen. Fais les TODO dans l'ordre de leurs numéros (les TODO 1 et 2 sont dans api/team.php).
 
+require_once __DIR__ . '/i18n.php';
+
 const TEAM_MAX = 6;
 
 /**
@@ -54,20 +56,21 @@ function addToTeam(PDO $db, int $id): array
 {
     $name = findPokemonName($db, $id);
     if ($name === null) {
-        return ['ok' => false, 'message' => "Ce Pokémon n'existe pas."];
+        return ['ok' => false, 'message' => t('team.unknown')];
     }
+    $name = localizedName($id, $name);
 
     $team = getTeam();
     if (in_array($id, $team, true)) {
-        return ['ok' => false, 'message' => "$name est déjà dans votre équipe."];
+        return ['ok' => false, 'message' => t('team.already', ['name' => $name])];
     }
     if (count($team) >= TEAM_MAX) {
-        return ['ok' => false, 'message' => 'Équipe complète (' . TEAM_MAX . '/' . TEAM_MAX . ') : retirez un Pokémon depuis Mon équipe.'];
+        return ['ok' => false, 'message' => t('team.full', ['max' => TEAM_MAX])];
     }
 
     $team[] = $id;
     $_SESSION['team'] = $team;
-    return ['ok' => true, 'message' => "$name rejoint votre équipe !"];
+    return ['ok' => true, 'message' => t('team.joined', ['name' => $name])];
 }
 
 /**

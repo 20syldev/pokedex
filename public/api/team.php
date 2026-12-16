@@ -32,7 +32,7 @@ $write = $_SERVER['REQUEST_METHOD'] !== 'GET';
 
 // With accounts, a change comes by dex-api/site/team.php, and reading creates no session
 if ($write && accountsEnabled() && !defined('FORM_ENDPOINT')) {
-    sendJson(['message' => 'La page a changé : rechargez-la, puis recommencez.'], 403);
+    sendJson(['message' => t('api.pageChanged')], 403);
 }
 if ($write || !accountsEnabled()) {
     openSession();
@@ -57,4 +57,4 @@ if ($action === 'remove') {
     sendJson(['team' => getTeam()] + teamAccount());
 }
 
-sendJson(['message' => 'Action inconnue : utilisez add ou remove.'], 400);
+sendJson(['message' => t('api.unknownAction')], 400);

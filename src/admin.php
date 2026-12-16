@@ -65,16 +65,3 @@ function removeAccount(PDO $db, int $id, int $adminId): bool
     dropAccountSessions($id);
     return true;
 }
-
-/**
- * Writes a count with its French noun, plural from two.
- *
- * @param count - Number of things
- * @param singular - Words used for zero or one
- * @param plural - Words used from two
- * @returns The number followed by the words
- */
-function countLabel(int $count, string $singular, string $plural): string
-{
-    return $count . ' ' . ($count > 1 ? $plural : $singular);
-}

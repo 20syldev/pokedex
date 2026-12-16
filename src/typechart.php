@@ -1,26 +1,10 @@
 <?php
 
-// The 18 types with their French name, in the order every list shows them
-const TYPE_NAMES = [
-    'normal' => 'Normal',
-    'fire' => 'Feu',
-    'water' => 'Eau',
-    'electric' => 'Électrik',
-    'grass' => 'Plante',
-    'ice' => 'Glace',
-    'fighting' => 'Combat',
-    'poison' => 'Poison',
-    'ground' => 'Sol',
-    'flying' => 'Vol',
-    'psychic' => 'Psy',
-    'bug' => 'Insecte',
-    'rock' => 'Roche',
-    'ghost' => 'Spectre',
-    'dragon' => 'Dragon',
-    'dark' => 'Ténèbres',
-    'steel' => 'Acier',
-    'fairy' => 'Fée',
-];
+require_once __DIR__ . '/i18n.php';
+
+// The 18 types in the order every list shows them, their names are the "type." texts of lang/*.json
+const TYPES = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground', 'flying',
+    'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
 
 // Chart of generation 6 and later, attacker then defender, neutral (x1) entries left out
 const TYPE_CHART = [
@@ -77,7 +61,7 @@ function typeMultiplier(string $attack, array $defenders): float
 function typeWeaknesses(array $defenders): array
 {
     $weak = [];
-    foreach (array_keys(TYPE_NAMES) as $type) {
+    foreach (TYPES as $type) {
         $value = typeMultiplier($type, $defenders);
         if ($value > 1) {
             $weak[$type] = $value;
@@ -88,7 +72,7 @@ function typeWeaknesses(array $defenders): array
 }
 
 /**
- * Joins French type names in a sentence: "Feu", "Feu et Eau", "Feu, Eau et Glace".
+ * Joins type names in a sentence: "Feu", "Feu et Eau", "Feu, Eau et Glace".
  *
  * @param types - Type keys, in the order to write them
  * @param limit - Names written before the rest is summed up as "et N autres"
@@ -96,11 +80,7 @@ function typeWeaknesses(array $defenders): array
  */
 function listTypes(array $types, int $limit = 18): string
 {
-    $names = array_map(fn (string $type) => TYPE_NAMES[$type], array_slice($types, 0, $limit));
+    $names = array_map(fn (string $type) => t("type.$type"), array_slice($types, 0, $limit));
     $hidden = count($types) - count($names);
-    if ($hidden > 0) {
-        return implode(', ', $names) . " et $hidden autre" . ($hidden > 1 ? 's' : '');
-    }
-    $last = array_pop($names);
-    return $names === [] ? (string) $last : implode(', ', $names) . " et $last";
+    return $hidden > 0 ? tn('analysis.more', $hidden, ['list' => implode(', ', $names)]) : joinWords($names);
 }

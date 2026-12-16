@@ -39,8 +39,8 @@ function statTotal(array $pokemon): int
 function defenseRows(array $members): array
 {
     $rows = [];
-    foreach (TYPE_NAMES as $type => $label) {
-        $row = ['type' => $type, 'label' => $label, 'weak' => 0, 'resist' => 0, 'immune' => 0];
+    foreach (TYPES as $type) {
+        $row = ['type' => $type, 'label' => t("type.$type"), 'weak' => 0, 'resist' => 0, 'immune' => 0];
         foreach ($members as $member) {
             $value = typeMultiplier($type, typeKeys($member));
             if ($value === 0.0) {
@@ -61,17 +61,15 @@ function defenseRows(array $members): array
  * Sentence that sums up the threats of a defensive table.
  *
  * @param rows - Rows of defenseRows()
- * @returns A French sentence
+ * @returns A sentence in the current language
  */
 function dangerSentence(array $rows): string
 {
     $types = array_column(array_filter($rows, fn (array $row) => $row['danger']), 'type');
     if ($types === []) {
-        return 'Aucun type ne touche ' . DANGER_THRESHOLD . ' membres ou plus à la fois.';
+        return t('analysis.noThreat', ['count' => DANGER_THRESHOLD]);
     }
-    $many = count($types) > 1;
-    return ($many ? 'Menaces : ' : 'Menace : ') . listTypes($types) . ($many ? ' touchent chacun' : ' touche')
-        . ' au moins ' . DANGER_THRESHOLD . " membres de l'équipe.";
+    return tn('analysis.threat', count($types), ['types' => listTypes($types), 'min' => DANGER_THRESHOLD]);
 }
 
 /**
@@ -83,7 +81,7 @@ function dangerSentence(array $rows): string
 function uncoveredTypes(array $members): array
 {
     $own = array_merge(...array_map('typeKeys', $members));
-    return array_values(array_filter(array_keys(TYPE_NAMES), function (string $target) use ($own) {
+    return array_values(array_filter(TYPES, function (string $target) use ($own) {
         foreach ($own as $attack) {
             if (typeMultiplier($attack, [$target]) > 1) {
                 return false;
@@ -101,7 +99,7 @@ function uncoveredTypes(array $members): array
  * @param members - Team members, none gives no suggestion
  * @param pool - Candidates, normally every Pokemon
  * @param limit - Number of suggestions wanted
- * @returns Best first, each with the "id" and a French "reason"
+ * @returns Best first, each with the "id" and a "reason" in the current language
  */
 function suggestPatches(array $members, array $pool, int $limit = 3): array
 {
@@ -157,8 +155,8 @@ function suggestPatches(array $members, array $pool, int $limit = 3): array
         if (isset($picked[$entry['types']])) {
             continue;
         }
-        $reason = $entry['resists'] === [] ? '' : 'Résiste à ' . listTypes($entry['resists'], 4) . '. ';
-        $reason .= $entry['hits'] === [] ? '' : 'Touche ' . listTypes($entry['hits'], 4) . ' en coup super efficace.';
+        $reason = $entry['resists'] === [] ? '' : t('suggest.resists', ['types' => listTypes($entry['resists'], 4)]) . ' ';
+        $reason .= $entry['hits'] === [] ? '' : t('suggest.hits', ['types' => listTypes($entry['hits'], 4)]);
         $picked[$entry['types']] = ['id' => $entry['id'], 'reason' => trim($reason)];
         if (count($picked) >= $limit) {
             break;

@@ -8,12 +8,12 @@ require __DIR__ . '/../../src/pokemon.php';
 
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 if ($id === false) {
-    sendJson(['error' => 'Identifiant invalide.'], 400);
+    sendJson(['error' => t('api.badId')], 400);
 }
 
 $pokemon = findPokemon(getDb(), $id);
 if ($pokemon === null) {
-    sendJson(['error' => 'Pokémon introuvable.'], 404);
+    sendJson(['error' => t('api.notFound')], 404);
 }
 
 sendJson($pokemon);
