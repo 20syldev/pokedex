@@ -62,6 +62,8 @@ function createCard(pokemon) {
 
   const image = document.createElement('img');
   image.className = 'card-image';
+  // Only the pictures near the screen: 151 requests at once to GitHub could be refused for a whole class
+  image.loading = 'lazy';
   image.src = pokemon.image;
   image.alt = '';
   image.width = 72;
