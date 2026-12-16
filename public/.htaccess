@@ -2,19 +2,25 @@
 # folder; the Docker image includes it in its settings (docker/apache.conf). It needs mod_rewrite.
 RewriteEngine On
 
+# The scheme the visitor used, for the moves below: a tunnel or a proxy that ends TLS asks in HTTP and says so
+RewriteRule ^ - [E=SCHEME:http]
+RewriteCond %{HTTPS} =on [OR]
+RewriteCond %{HTTP:X-Forwarded-Proto} =https
+RewriteRule ^ - [E=SCHEME:https]
+
 # The old addresses move for good to the short ones. THE_REQUEST is what the visitor asked, so "/" serving index.html
 # is not redirected, and %2 keeps the subfolder of XAMPP.
 RewriteCond %{THE_REQUEST} "^(GET|HEAD) ([^? ]*/)index\.html[? ]"
-RewriteRule ^index\.html$ %2 [R=301,L]
+RewriteRule ^index\.html$ %{ENV:SCHEME}://%{HTTP_HOST}%2 [R=301,L]
 
 # Only a browser is moved: a script (fetch, curl) asks for "*/*" and keeps the files of the course, which the tests call.
 RewriteCond %{HTTP_ACCEPT} text/html
 RewriteCond %{THE_REQUEST} "^(GET|HEAD) ([^? ]*/)my-teams\.php[? ]"
-RewriteRule ^my-teams\.php$ %2teams [R=301,L]
+RewriteRule ^my-teams\.php$ %{ENV:SCHEME}://%{HTTP_HOST}%2teams [R=301,L]
 
 RewriteCond %{HTTP_ACCEPT} text/html
 RewriteCond %{THE_REQUEST} "^(GET|HEAD) ([^? ]*/)(catalog|compare|register|login|account)\.php[? ]"
-RewriteRule ^(catalog|compare|register|login|account)\.php$ %2$1 [R=301,L]
+RewriteRule ^(catalog|compare|register|login|account)\.php$ %{ENV:SCHEME}://%{HTTP_HOST}%2$1 [R=301,L]
 
 # A browser must not keep a move: a script gets another answer at the same address, and an older version of the
 # application has no short address

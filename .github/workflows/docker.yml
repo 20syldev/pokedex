@@ -78,6 +78,8 @@ jobs:
           curl -fsS -o /dev/null http://127.0.0.1:8080/teams
           curl -fsS -o /dev/null http://127.0.0.1:8080/compare
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: text/html' http://127.0.0.1:8080/my-teams.php)" = 301
+          # behind a tunnel that ends TLS, the move must not send the browser back to http
+          test "$(curl -s -o /dev/null -w '%{redirect_url}' -H 'Accept: text/html' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8080/my-teams.php)" = https://127.0.0.1:8080/teams
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/.htaccess)" = 403
           curl -fsS "http://127.0.0.1:8080/api/pokemon.php?id=25" | grep -q Pikachu
           curl -fsS http://127.0.0.1:8080/api/pokemons.php | jq -e 'length == 151' > /dev/null

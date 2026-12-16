@@ -72,7 +72,7 @@ php database/full/generate.php <dossier data de la vitrine>
 | `/catalog` | la première page PHP | `catalog.php` |
 | `/register`, `/login`, `/account` | les comptes | `register.php`, `login.php`, `account.php` |
 
-Un navigateur qui demande une ancienne adresse est renvoyé vers la nouvelle (301), avec sa requête : les liens partagés restent bons. Un script (`fetch`, `curl`) reçoit encore le fichier `.php`, comme l'attendent les tests du cours ; `index.html`, lui, est renvoyé dans tous les cas.
+Un navigateur qui demande une ancienne adresse est renvoyé vers la nouvelle (301), avec sa requête : les liens partagés restent bons. Un script (`fetch`, `curl`) reçoit encore le fichier `.php`, comme l'attendent les tests du cours ; `index.html`, lui, est renvoyé dans tous les cas. Derrière un tunnel ou un proxy qui termine le HTTPS et l'annonce par `X-Forwarded-Proto`, la redirection reste en `https`.
 
 ## Les filtres, la comparaison et l'analyse d'équipe
 
