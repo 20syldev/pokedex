@@ -8,7 +8,7 @@ import {
     useState,
 } from "react";
 
-import { centerOn, clampCamera, type Point, type Size, type View } from "@/lib/camera";
+import { centerOn, clampCamera, markOffset, type Point, type Size, type View } from "@/lib/camera";
 
 interface Drag {
     pointer: number;
@@ -29,19 +29,21 @@ const FRICTION = 0.92;
 /**
  * Moves a view over a larger world with drag, swipe and glide, and from code.
  *
- * The position is written to the CSS properties --cam-x and --cam-y of the root element, so a drag
- * repaints without a React render, and view is only updated once the movement settles. A move from
- * code sets data-glide on the root for a CSS transition. A press that travelled counts as a drag,
- * its click is swallowed.
+ * The position is written straight to the translate of the world element and of the mark of the
+ * view on the plan, so a drag moves them without a React render and without restyling what they
+ * hold, and view is only updated once the movement settles. A move from code sets data-glide on the
+ * root for a CSS transition. A press that travelled counts as a drag, its click is swallowed.
  *
  * @param world - Size of the world
  * @param start - Point in the middle of the view when it opens
  * @param still - True when motion is reduced, a swipe then stops with the finger
- * @returns rootRef for the element carrying the properties, viewportRef and handlers for the draggable window, view (null before the first measure), showAt(point) centering it, panBy(x, y) and size()
+ * @returns rootRef for the element carrying data-glide, viewportRef and handlers for the draggable window, worldRef and markRef for the two elements that move, view (null before the first measure), showAt(point) centering it and panBy(x, y)
  */
 export function useCamera(world: Size, start: Point, still: boolean) {
     const rootRef = useRef<HTMLDivElement>(null);
     const viewportRef = useRef<HTMLDivElement>(null);
+    const worldRef = useRef<HTMLDivElement>(null);
+    const markRef = useRef<HTMLSpanElement>(null);
     const camera = useRef<Point | null>(null);
     const box = useRef<Size>({ width: 0, height: 0 });
     const drag = useRef<Drag | null>(null);
@@ -59,8 +61,13 @@ export function useCamera(world: Size, start: Point, still: boolean) {
 
             camera.current = position;
             root.toggleAttribute("data-glide", glide);
-            root.style.setProperty("--cam-x", String(position.x));
-            root.style.setProperty("--cam-y", String(position.y));
+            if (worldRef.current) {
+                worldRef.current.style.translate = `${-position.x}px ${-position.y}px`;
+            }
+
+            if (markRef.current) {
+                markRef.current.style.translate = markOffset(position, box.current, world);
+            }
         },
         [world],
     );
@@ -216,8 +223,6 @@ export function useCamera(world: Size, start: Point, still: boolean) {
         event.stopPropagation();
     }, []);
 
-    const size = useCallback(() => box.current, []);
-
     const handlers = useMemo(
         () => ({
             onPointerDown,
@@ -229,5 +234,5 @@ export function useCamera(world: Size, start: Point, still: boolean) {
         [onPointerDown, onPointerMove, onPointerUp, onClickCapture],
     );
 
-    return { rootRef, viewportRef, handlers, view, showAt, panBy, size };
+    return { rootRef, viewportRef, worldRef, markRef, handlers, view, showAt, panBy };
 }

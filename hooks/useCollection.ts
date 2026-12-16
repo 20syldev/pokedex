@@ -54,7 +54,7 @@ export const collectionStore = createLayeredStore(localCollectionStore, {
  * guests only since the server does these itself. Until ready is true every value is the empty
  * default.
  *
- * @returns seen, caught (id to number of copies), coins, lastDaily, counts, dailyAvailable, ready, isCaught(id), isSeen(id), markSeen(ids), addCaught(id) telling whether it is new, addCaughtMany(ids) returning the new ids, addCoins(n), spendCoins(n) telling whether it worked and claimDaily() resolving to the coins granted or to a French message
+ * @returns seen, caught (id to number of copies), coins, lastDaily, counts, dailyAvailable, ready, isCaught(id), isSeen(id), markSeen(ids), addCaught(id) telling whether it is new, addCaughtMany(ids) returning the new ids, addCoins(n), spendCoins(n) telling whether it worked and claimDaily() resolving to the coins granted or to an error code
  */
 export function useCollection() {
     const state = usePersistentStore(collectionStore);

@@ -70,7 +70,7 @@ function serverOpening(pack: ServerPack, pool: BoosterPool): BoosterOpening {
  * A call made while a draw is still running gets the same promise, so one press never pays twice.
  * Until ready is true the values are the empty defaults.
  *
- * @returns state (pity counter and packs opened), ready, price, canAfford, untilPity and open(pool, rng) resolving to the opened cards, or to null when the balance is too low, and rejected with a French message when the server draw fails
+ * @returns state (pity counter and packs opened), ready, price, canAfford, untilPity and open(pool, rng) resolving to the opened cards, or to null when the balance is too low, and rejected with the error code as cause when the server draw fails
  */
 export function useBoosters() {
     const state = usePersistentStore(boosterStore);
@@ -87,7 +87,7 @@ export function useBoosters() {
                 if (account.isMember()) {
                     const answer = await account.openBooster(BOOSTER_PRICE);
 
-                    if (!answer.ok) throw new Error(answer.message);
+                    if (!answer.ok) throw new Error(answer.code, { cause: answer.code });
 
                     return serverOpening(answer.pack, pool);
                 }
