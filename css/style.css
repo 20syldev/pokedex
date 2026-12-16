@@ -1225,13 +1225,13 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 /* ---------- Transitions ---------- */
 .dock-link, .dock-link .i, .dock-count, .glass, .glass .i, .sort-button, .sort-button::before, .search, .search .i,
 .type-filters button, .card, .card-image, .card-name, .card-number, .slot, .slot-image, .slot-remove, .slot-remove::before,
-.slot-empty::before, .slot-pick, .button, .button .i, .link-row, .credits a, .byline strong, .team-form input,
-.trainer, .photo {
-  transition-property: transform, opacity, color, background-color, border-color, box-shadow, text-decoration-color, filter;
+.slot-empty::before, .slot-pick, .button, .button .i, .link-row, .link-row::before, .credits a, .credits a *,
+.credits-sign a, .credits-sign a *, .byline strong, .team-form input, .trainer, .photo {
+  transition-property: transform, opacity, color, background-color, border-color, box-shadow, text-decoration-color, text-decoration-thickness, filter;
   transition-duration: var(--t);
   transition-timing-function: var(--ease);
 }
-.dock-link:active, .glass:active, .sort-button:active, .card:active, .button:active, .link-row:active,
+.dock-link:active, .glass:active, .sort-button:active, .card:active, .button:active, .link-row:active, .link-row:active::before,
 .type-filters button:active, .slot-remove:active::before { transition-duration: var(--t-press); }
 .skip-link { transition: transform var(--t) var(--ease); }
 
