@@ -188,6 +188,8 @@ Pour essayer en local : ajouter `POKEDEX_ACCOUNTS: "1"` et `POKEDEX_API_ORIGINS:
 
 `tests.html`, ouvert par le serveur, lance les tests des étapes de mardi et de mercredi dans le navigateur (comptes désactivés : avec eux, enregistrer une équipe demande une connexion). Il crée des équipes nommées « [test] … » et les supprime ensuite. Le score attendu est de 28 sur 28 avec Docker. `php lang/check.php` contrôle à part les textes des deux langues.
 
+Avec les comptes, `bash .github/scripts/accounts.sh http://localhost:8080` déroule une visite complète contre une application démarrée avec `POKEDEX_ACCOUNTS=1` et `POKEDEX_API_ORIGINS=https://dex.sylvain.sh` (inscription, équipe enregistrée puis supprimée, `/dex-api/`, origine forgée refusée) ; elle crée un compte et le supprime à la fin. Il faut `curl` et `jq`.
+
 ## La vitrine web
 
 Next.js (export statique), React 19, TypeScript strict, Tailwind CSS v4 et shadcn/ui, avec un thème clair, sombre ou système. Les données des 1 025 Pokémon viennent de [PokéAPI](https://pokeapi.co/) et sont stockées dans le dépôt, donc le site marche sans réseau côté serveur.
@@ -204,7 +206,7 @@ Les scripts, la structure et les pages sont décrits dans [`web/README.md`](web/
 
 | Workflow | Quand | Ce qu'il fait |
 | --- | --- | --- |
-| [`check.yml`](.github/workflows/check.yml) | à chaque push sur `master` ou `design`, et sur les pull requests | Contrôles de la vitrine (types, lint, mise en forme, tests, contrastes, build), syntaxe de tous les fichiers PHP, textes complets en français et en anglais, construction de l'image Docker |
+| [`check.yml`](.github/workflows/check.yml) | à chaque push sur `master` ou `design`, et sur les pull requests | Contrôles de la vitrine (types, lint, mise en forme, tests, contrastes, build), syntaxe de tous les fichiers PHP, textes complets en français et en anglais, construction de l'image Docker, puis une visite avec les comptes activés (`.github/scripts/accounts.sh`) |
 | [`docker.yml`](.github/workflows/docker.yml) | à chaque push sur `master` | Construit l'image de l'application, l'interroge avec une base jetable (et vérifie que rien hors de `public/` ne répond), puis la publie sur GHCR |
 | [`pages.yml`](.github/workflows/pages.yml) | à chaque push sur `master` | Construit la vitrine et la déploie sur GitHub Pages |
 

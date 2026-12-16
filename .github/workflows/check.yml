@@ -35,6 +35,37 @@ jobs:
       - name: config.php ne doit jamais être suivi par git
         run: test -z "$(git ls-files config.php)"
 
+  accounts:
+    name: Comptes et /dex-api/
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Démarrer l'application avec les comptes
+        run: |
+          docker build --tag pokedex:ci .
+          docker network create pokedex
+          docker run -d --name db --network pokedex -e MARIADB_ROOT_PASSWORD=ci-only \
+            -v "$PWD/database/pokedex.sql:/docker-entrypoint-initdb.d/pokedex.sql:ro" mariadb:11.4
+          docker run -d --name app --network pokedex -p 127.0.0.1:8080:80 -e DB_HOST=db -e DB_PASSWORD=ci-only \
+            -e POKEDEX_ACCOUNTS=1 -e POKEDEX_API_ORIGINS=https://dex.sylvain.sh pokedex:ci
+          # PHP may answer 200 with an error while the database starts: the name of the first Pokemon is waited for
+          for i in $(seq 1 60); do
+            curl -s "http://127.0.0.1:8080/api/pokemon.php?id=1" | grep -q Bulbizarre && break
+            sleep 2
+          done
+
+      - name: Inscription, équipe, /dex-api/ et origine forgée
+        run: |
+          since=$(date +%s)
+          bash .github/scripts/accounts.sh http://127.0.0.1:8080
+          # no PHP error or warning during the walk
+          test -z "$(docker logs --since "$since" app 2>&1 | grep -E 'PHP (Warning|Notice|Deprecated|Fatal error|Parse error)')"
+
+      - name: Journal de l'application
+        if: failure()
+        run: docker logs app
+
   docker:
     name: Image Docker
     runs-on: ubuntu-latest
