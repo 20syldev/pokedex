@@ -1,4 +1,5 @@
-/* Pokédex stylesheet: the "Dex signé" design (a red Pokédex shell, cream paper, Poppins).
+/* Pokédex stylesheet: the "Dex signé" design (a red Pokédex shell, cream paper, Bricolage
+   Grotesque for titles and Outfit for text).
    Mobile first: the base rules are the 320 px layout, the media queries only add room.
    The class names and ids are the contract of the HTML pages and of js/*.js (and of the
    course tests): this file restyles them, it does not rename anything.
@@ -7,12 +8,9 @@
    44 px touch targets, 3 px focus rings, contrast tokens checked per theme, reflow at 320 px,
    no fixed heights on text, reduced motion, forced colors. */
 
-/* ---------- Fonts: Poppins, self-hosted (SIL Open Font License, see css/fonts/OFL.txt) ---------- */
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/poppins-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/poppins-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/poppins-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/poppins-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/poppins-latin-800-normal.woff2") format("woff2"); }
+/* ---------- Fonts: variable, self-hosted (SIL Open Font License, see css/fonts/*-OFL.txt) ---------- */
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2"); }
+@font-face { font-family: "Outfit"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/outfit-latin-wght-normal.woff2") format("woff2"); }
 
 /* ---------- Tokens ---------- */
 :root {
@@ -57,13 +55,14 @@
   --on-type: #ffffff;
   --type-deep: #6b6568;
 
-  --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: "Bricolage Grotesque", var(--font);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --t-press: 120ms; /* pressed keys answer at once */
   --t: 200ms; /* hover, focus, selection */
 
-  /* Author logo, an inline 176 px WebP used by the author card and the signature */
-  --logo: url("data:image/webp;base64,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");
+  /* Author logo, an inline 288 px WebP used by the author card and the signature */
+  --logo: url("data:image/webp;base64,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");
 
   /* Height of the sticky tab bar on phones (read by scroll-padding and by the sticky detail actions).
      js/ux.js writes the measured height in --dock-size: with enlarged text the bar grows and the
@@ -127,6 +126,39 @@
   [data-type] { --type-deep: color-mix(in srgb, var(--type) 55%, #ffffff); }
 }
 
+/* ---------- Type icons: a disc before the written name, decorative ---------- */
+/* Lucide shapes (ISC) and an own dragon head, dark symbol on the light discs */
+[data-type="bug"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20v-9'/%3E%3Cpath d='M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z'/%3E%3Cpath d='M14.12 3.88 16 2'/%3E%3Cpath d='M21 21a4 4 0 0 0-3.81-4'/%3E%3Cpath d='M21 5a4 4 0 0 1-3.55 3.97'/%3E%3Cpath d='M22 13h-4'/%3E%3Cpath d='M3 21a4 4 0 0 1 3.81-4'/%3E%3Cpath d='M3 5a4 4 0 0 0 3.55 3.97'/%3E%3Cpath d='M6 13H2'/%3E%3Cpath d='m8 2 1.88 1.88'/%3E%3Cpath d='M9 7.13V6a3 3 0 1 1 6 0v1.13'/%3E%3C/svg%3E"); }
+[data-type="dark"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401'/%3E%3C/svg%3E"); }
+[data-type="dragon"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4l5 3h6l5-3-1 7-3 4-4 5-4-5-3-4z'/%3E%3Cpath d='M9.5 11.5l1 .8M14.5 11.5l-1 .8'/%3E%3C/svg%3E"); }
+[data-type="electric"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1a1c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z'/%3E%3C/svg%3E"); }
+[data-type="fairy"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1a1c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z'/%3E%3Cpath d='M20 2v4'/%3E%3Cpath d='M22 4h-4'/%3E%3Ccircle cx='4' cy='20' r='2'/%3E%3C/svg%3E"); }
+[data-type="fighting"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.035 17.012a3 3 0 0 0-3-3l-.311-.002a.72.72 0 0 1-.505-1.229l1.195-1.195A2 2 0 0 1 10.828 11H12a2 2 0 0 0 0-4H9.243a3 3 0 0 0-2.122.879l-2.707 2.707A4.83 4.83 0 0 0 3 14a8 8 0 0 0 8 8h2a8 8 0 0 0 8-8V7a2 2 0 1 0-4 0v2a2 2 0 1 0 4 0'/%3E%3Cpath d='M13.888 9.662A2 2 0 0 0 17 8V5a2 2 0 1 0-4 0'/%3E%3Cpath d='M9 5a2 2 0 1 0-4 0v5'/%3E%3Cpath d='M9 7V4a2 2 0 1 1 4 0v3.268'/%3E%3C/svg%3E"); }
+[data-type="fire"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4'/%3E%3C/svg%3E"); }
+[data-type="flying"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z'/%3E%3Cpath d='M16 8 2 22'/%3E%3Cpath d='M17.488 15H9'/%3E%3C/svg%3E"); }
+[data-type="ghost"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 10v1'/%3E%3Cpath d='M7.528 20.472a1.6 1.6 0 0 1 2.277 0l1.057 1.056a1.6 1.6 0 0 0 2.276 0l1.057-1.056a1.6 1.6 0 0 1 2.277 0l1.114 1.114a1.4 1.4 0 0 0 2.414-1V10a8 8 0 0 0-16 0v10.586a1.4 1.4 0 0 0 2.414 1z'/%3E%3Cpath d='M9 10v1'/%3E%3C/svg%3E"); }
+[data-type="grass"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20'/%3E%3Cpath d='M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13'/%3E%3C/svg%3E"); }
+[data-type="ground"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1a1c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z'/%3E%3C/svg%3E"); }
+[data-type="ice"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1a1c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m10 20-1.25-2.5L6 18'/%3E%3Cpath d='M10 4 8.75 6.5 6 6'/%3E%3Cpath d='m14 20 1.25-2.5L18 18'/%3E%3Cpath d='m14 4 1.25 2.5L18 6'/%3E%3Cpath d='m17 21-3-6h-4'/%3E%3Cpath d='m17 3-3 6 1.5 3'/%3E%3Cpath d='M2 12h6.5L10 9'/%3E%3Cpath d='m20 10-1.5 2 1.5 2'/%3E%3Cpath d='M22 12h-6.5L14 15'/%3E%3Cpath d='m4 10 1.5 2L4 14'/%3E%3Cpath d='m7 21 3-6-1.5-3'/%3E%3Cpath d='m7 3 3 6h4'/%3E%3C/svg%3E"); }
+[data-type="normal"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E"); }
+[data-type="poison"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12.5 17-.5-1-.5 1z'/%3E%3Cpath d='M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z'/%3E%3Ccircle cx='15' cy='12' r='1'/%3E%3Ccircle cx='9' cy='12' r='1'/%3E%3C/svg%3E"); }
+[data-type="psychic"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
+[data-type="rock"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.5 3 8 9l4 13 4-13-2.5-6'/%3E%3Cpath d='M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z'/%3E%3Cpath d='M2 9h20'/%3E%3C/svg%3E"); }
+[data-type="steel"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1a1c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3C/svg%3E"); }
+[data-type="water"] { --type-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7'/%3E%3C/svg%3E"); }
+.type-pill[data-type]::before,
+.choice[data-type] .choice-face::before,
+.filter-chip[data-type]::before {
+  content: "";
+  flex: none;
+  width: 1.667em;
+  height: 1.667em;
+  border: 1.5px solid #ffffff;
+  border-radius: 50%;
+  background: var(--type-icon) center / 68% no-repeat, var(--type);
+  forced-color-adjust: none;
+}
+
 /* ---------- Scrollbar: a red thumb, 3:1 at least against the page in both themes ---------- */
 ::-webkit-scrollbar { width: 14px; height: 14px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -169,6 +201,7 @@ body {
 }
 
 h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+h1, h2, h3 { font-family: var(--font-title); }
 ul { list-style: none; }
 a { color: inherit; }
 img { display: block; max-width: 100%; }
@@ -244,14 +277,31 @@ button { cursor: pointer; }
   color: #ffffff;
   --focus: #ffffff;
 }
-/* Equal columns: three tabs, or four with the account tab (POKEDEX_ACCOUNTS=1). */
+/* Equal columns: four tabs, or five with the account tab (POKEDEX_ACCOUNTS=1). */
 .dock-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
-/* Four tabs and enlarged text: two rows once four columns get too narrow for the labels */
+/* A label never wraps nor breaks: it gets shorter on a narrow bar, then the tabs take several rows */
 .dock { container: dock / inline-size; }
+.dock-label { white-space: nowrap; }
+.dock-short { display: none; }
+@container dock (max-width: 19.5rem) {
+  .dock-long { display: none; }
+  .dock-short { display: inline; }
+}
+@container dock (max-width: 24rem) {
+  .dock-list:has(> li:nth-child(5)) .dock-long { display: none; }
+  .dock-list:has(> li:nth-child(5)) .dock-short { display: inline; }
+}
+/* Enlarged text: four tabs make two rows of two, five take as many rows as their whole labels need */
 @container dock (max-width: 18.5rem) {
   .dock-list:has(> li:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dock-list:has(> li:nth-child(5)) { display: flex; flex-wrap: wrap; }
+  .dock-list:has(> li:nth-child(5)) > li { flex: 1 0 auto; }
 }
-.dock-list:has(> li:nth-child(4)) .dock-label { max-width: 100%; overflow-wrap: anywhere; }
+/* Five tabs on a narrow phone: every pixel goes to the labels */
+@container dock (max-width: 22rem) {
+  .dock-list:has(> li:nth-child(5)) { gap: 2px; }
+  .dock-list:has(> li:nth-child(5)) .dock-link { padding-inline: 0; letter-spacing: -0.01em; }
+}
 .dock-link {
   position: relative;
   display: flex;
@@ -338,8 +388,9 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
 .byline::before { content: ""; flex: none; width: 22px; height: 22px; margin-right: 2px; border-radius: 50%; background: var(--logo) center / cover no-repeat; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); }
 .byline strong { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
-.brandrow { display: flex; align-items: center; gap: 12px; }
-.brand-text { flex: 1; min-width: 0; }
+/* Enlarged text: the title takes a row of its own before one of its words would be cut */
+.brandrow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.brand-text { flex: 1 1 8em; min-width: 0; }
 .brand-name {
   font-size: 1.875rem;
   line-height: 1.1;
@@ -427,8 +478,23 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
 }
 .search input::placeholder { color: #5f5a5d; opacity: 1; }
 
-/* The visible text of the sort button is its own accessible name (aria-label, set by js/pokedex.js). */
-.sort-button {
+.search-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #1d1a1c;
+  --focus: #1d1a1c;
+}
+
+/* Opens the filters and the sort, with the number of filters in force */
+.filters-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -439,29 +505,20 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
   border-radius: 24px;
   background: rgba(0, 0, 0, 0.24);
   color: #ffffff;
-  font-size: 0; /* hides the "#" or "A" written by the script */
-}
-.sort-button::before {
-  content: "";
-  width: 18px;
-  height: 18px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-.sort-button::after { content: attr(aria-label); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; }
-
-/* Step 2 bonus: type filters (hidden until the script fills them). */
-.type-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.type-filters button {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 2px solid transparent;
-  border-radius: 22px;
-  background: var(--type);
-  color: var(--on-type);
   font-size: 0.8125rem;
   font-weight: 700;
+  letter-spacing: 0.02em;
 }
-.type-filters button[aria-pressed="true"] { border-color: #ffffff; box-shadow: 0 0 0 2px #1d1a1c inset; }
+.filters-button:disabled { opacity: 0.6; cursor: default; }
+.filters-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #ffffff;
+  color: var(--red-deep);
+  line-height: 22px;
+  text-align: center;
+}
 
 /* ---------- Cream panel ---------- */
 .panel {
@@ -545,6 +602,9 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
+
+/* Off screen cards are skipped by the browser, they keep their height */
+.grid button.card { content-visibility: auto; contain-intrinsic-height: auto 134px; }
 
 /* Step 3: a card whose Pokémon is in the team. Not the color alone (WCAG 1.4.1): a badge with a
    Poké Ball, and the words "dans l'équipe" for screen readers (added by js/ux.js). */
@@ -659,8 +719,9 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
 .type-pill {
   display: inline-flex;
   align-items: center;
-  min-height: 26px;
-  padding: 1px 14px;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 12px 2px 3px;
   border-radius: 13px;
   background: var(--type);
   color: var(--on-type);
@@ -778,18 +839,6 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
   text-underline-offset: 4px;
 }
 
-/* Rounded red highlight behind a hovered, focused or pressed link */
-.link-row { position: relative; isolation: isolate; padding-top: 10px; padding-bottom: 10px; }
-.link-row::before { content: ""; position: absolute; z-index: -1; inset: 6px 2px; border-radius: 8px; }
-@media (hover: hover) {
-  .link-row:hover { color: #ffffff; text-decoration-color: transparent; }
-  .link-row:hover::before { background: var(--red); }
-}
-.link-row:focus-visible { color: #ffffff; text-decoration-color: transparent; }
-.link-row:focus-visible::before { background: var(--red); }
-.link-row:active { color: #ffffff; text-decoration-color: transparent; }
-.link-row:active::before { background: var(--red-deep); }
-
 /* ---------- Team page ---------- */
 .stack { display: grid; gap: 14px; align-content: start; }
 
@@ -808,11 +857,15 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
   background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--type) 24%, var(--paper)) 0%, var(--paper) 78%);
   box-shadow: var(--shadow-card);
 }
+/* Enlarged text on a narrow screen: one slot per line, or the type pill would not fit (1.4.4) */
+@media (max-width: 19.9rem) {
+  .slots { grid-template-columns: minmax(0, 1fr); }
+}
 .slot-image { width: 76px; height: 76px; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.2)); }
 .slot-text { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
 .slot-number { position: absolute; top: 14px; left: 14px; font-size: 0.75rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .slot-name { margin-top: 2px; font-size: 0.9375rem; font-weight: 700; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
-.slot-type { min-height: 22px; padding: 0 10px; }
+.slot-type { min-height: 26px; padding: 1px 9px 1px 2px; }
 /* The remove button has a 46 px hit area; the visible circle is 28 px. */
 .slot-remove {
   position: absolute;
@@ -993,6 +1046,218 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
 .saved-team-delete { display: flex; justify-content: flex-end; padding-top: 12px; border-top: 1px dashed var(--line); }
 .saved-team-delete .button { min-height: 44px; padding: 0 18px; font-size: 0.8125rem; }
 
+/* ---------- Filter and comparison dialogs: a bottom sheet on phones, a side panel on large screens ---------- */
+.drawer {
+  width: 100%;
+  max-width: 40rem;
+  max-height: 90vh;
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  --focus: var(--ink);
+}
+.drawer[open] { display: flex; flex-direction: column; }
+.drawer::backdrop { background: rgba(0, 0, 0, 0.55); }
+html:has(dialog[open]) { overflow: hidden; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.drawer-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--field); border-radius: 50%; background: none; }
+.drawer-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; min-height: 0; padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
+.drawer-foot { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); }
+.drawer-foot .button { flex: 1 1 auto; min-height: 48px; padding: 6px 16px; font-size: 0.9375rem; }
+.drawer fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.drawer legend { margin-bottom: 10px; padding: 0; font-family: var(--font-title); font-size: 0.9375rem; font-weight: 700; }
+#filters-match { margin-top: 14px; }
+#filters-match legend { font-family: var(--font); font-size: 0.8125rem; color: var(--muted); }
+/* Very short screens (landscape, 400% zoom): the whole panel scrolls, the foot no longer holds its place */
+@media (max-height: 30rem) {
+  .drawer { overflow-y: auto; }
+  .drawer-head, .drawer-foot { flex: none; }
+  .drawer-body { flex: none; overflow: visible; }
+}
+
+/* Chips: a native checkbox or radio button covers each one, the face shows its state */
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { position: relative; display: inline-flex; max-width: 100%; }
+.choice-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 2px solid var(--field);
+  border-radius: 22px;
+  background: var(--paper);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.choice[data-type] .choice-face { padding-left: 8px; }
+.choice-input:focus-visible + .choice-face { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* Checked: an inverted fill, and a tick in place of the type icon; the chip keeps its width */
+.choice-input:checked + .choice-face { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.choice[data-type] .choice-input:checked + .choice-face { border-color: var(--ink); background: var(--type); color: var(--on-type); }
+.choice[data-type] .choice-input:checked + .choice-face::before {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1a1c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 68% no-repeat, #ffffff;
+}
+
+/* ---------- Active filters and empty list ---------- */
+.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.active-filters ul { display: contents; }
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  background: var(--paper);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: left;
+}
+.filter-chip[data-type] { padding-left: 8px; }
+.filter-chip::after {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+button.link-row { border: 0; background: none; }
+.list-reset { text-align: center; }
+.list-reset .button:not([hidden]) { margin-bottom: 12px; }
+
+/* ---------- Tables of the team analysis and of the comparison ---------- */
+.data-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.8125rem; }
+.data-table th, .data-table td { padding: 6px 2px; border-bottom: 1px solid var(--line); text-align: center; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.data-table thead th { border-bottom-width: 2px; font-size: 0.75rem; line-height: 1.25; vertical-align: bottom; hyphens: auto; }
+.data-table tr > th:first-child { width: 32%; text-align: left; }
+.data-table tbody th { font-weight: 600; }
+.defense tr > th:first-child { width: 40%; }
+.defense tr.danger { background: var(--tag-bg); color: var(--tag-fg); font-weight: 700; }
+.defense tr.danger .type-pill { color: var(--on-type); }
+.danger-label { display: flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 0.75rem; font-weight: 700; }
+.danger-label::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20zM12 10v4M12 17v.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20zM12 10v4M12 17v.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  forced-color-adjust: none;
+}
+.data-table .type-pill { max-width: 100%; overflow-wrap: anywhere; }
+/* Narrow table: the headers turn upright, and compared Pokemon go by their letter, named in the legend above */
+.table-box { container-type: inline-size; min-width: 0; }
+.head-letter { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@container (max-width: 20rem) {
+  .defense thead th:not(:first-child) { writing-mode: vertical-rl; rotate: 180deg; text-align: left; vertical-align: middle; }
+  .compare-table thead .head-letter { position: static; width: auto; height: auto; clip: auto; }
+  .compare-table thead .head-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* ---------- Team analysis ---------- */
+.analysis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.defense-summary { font-size: 0.8125rem; }
+.suggestions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; container-type: inline-size; }
+.suggestion {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--type) 22%, var(--paper)) 0%, var(--paper) 75%);
+}
+.suggestion img { width: 72px; height: 72px; }
+.suggestion-name { justify-content: flex-start; padding-left: 6px; padding-right: 6px; margin-left: -6px; font-size: 0.9375rem; text-align: left; border: 0; background: none; overflow-wrap: anywhere; }
+.suggestion-types { display: flex; flex-wrap: wrap; gap: 4px; }
+.suggestion p, .suggestion .button { grid-column: 1 / -1; }
+.suggestion p { font-size: 0.8125rem; overflow-wrap: anywhere; }
+.suggestion > div { min-width: 0; }
+.suggestion .type-pill { max-width: 100%; overflow-wrap: anywhere; }
+/* Enlarged text on a narrow screen: the picture above the name */
+@container (max-width: 14rem) {
+  .suggestion { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .suggestion .button { justify-self: stretch; }
+}
+.button-small { min-height: 44px; padding: 4px 16px; font-size: 0.8125rem; }
+
+/* ---------- Comparison (compare.php) and its picker ---------- */
+:root { --series-a: #b3071f; --series-b: #1f5fd0; --series-c: #1c7438; }
+@media (prefers-color-scheme: dark) {
+  :root { --series-a: #ff8a99; --series-b: #8fb6ff; --series-c: #74d394; }
+}
+.series-0 { --series: var(--series-a); }
+.series-1 { --series: var(--series-b); }
+.series-2 { --series: var(--series-c); }
+.compare { grid-template-columns: minmax(0, 1fr); }
+.compare-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 12px; }
+.compare-empty { display: grid; }
+.pick-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-height: 130px;
+  padding: 16px;
+  border: 2px dashed var(--dash);
+  border-radius: 16px;
+  background: var(--paper);
+  font-weight: 700;
+  text-align: center;
+}
+.compare-letter { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; font-weight: 700; }
+.compare-id { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.compare-id > div { flex: 1 1 8rem; min-width: 0; }
+.compare-id img { width: 96px; height: 96px; }
+.compare-name { font-size: 1.125rem; line-height: 1.25; overflow-wrap: anywhere; }
+.compare-name .link-row { margin-left: -8px; padding-left: 8px; padding-right: 8px; font-size: inherit; text-align: left; }
+.compare-number, .compare-label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.compare-types { display: flex; flex-wrap: wrap; gap: 4px; }
+.compare-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.compare-facts dt { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.compare-facts dd { font-weight: 700; }
+.compare-weak { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.compare-weak li { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; }
+.compare-none, .compare-verdict { font-weight: 600; }
+.compare-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.compare-actions .button { flex: 1 1 7rem; }
+.compare-card { display: flex; flex-direction: column; }
+.marker { flex: none; }
+.marker line { stroke: var(--series); stroke-width: 3; stroke-linecap: round; }
+.radar { display: block; width: 100%; max-width: 30rem; height: auto; margin: 0 auto; }
+.radar text { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.radar-grid { fill: none; stroke: var(--line); }
+.radar-series { fill: var(--series); fill-opacity: 0.12; stroke: var(--series); stroke-width: 2.5; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-size: 0.8125rem; font-weight: 600; }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.data-table thead .marker { display: block; margin: 0 auto 2px; }
+.compare-table thead th:not(:first-child) { text-align: center; }
+.data-table td.best { background: var(--cream); font-weight: 800; }
+.data-table td.best .i { display: inline-block; width: 16px; height: 16px; margin-right: 4px; vertical-align: -2px; color: var(--accent); }
+.picker-label { font-size: 0.8125rem; font-weight: 600; margin-bottom: -14px; }
+.picker-search { width: 100%; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--field); border-radius: 12px; background: var(--paper); color: var(--ink); font-size: 1rem; }
+.picker-list { display: grid; gap: 6px; }
+.picker-result { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); text-align: left; }
+.picker-result img { width: 48px; height: 48px; }
+.picker-result > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.picker-result span span { font-size: 0.75rem; color: var(--muted); }
+/* The picker keeps its height while the results change */
+#picker[open] { height: 90vh; height: 90dvh; }
+
 /* ---------- Author card (list page), signature pill (other pages) and credits ---------- */
 .author {
   display: grid;
@@ -1057,7 +1322,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 @keyframes view-enter-back { from { opacity: 0; transform: scale(0.98); } }
 
 /* The cards arrive one after the other on first load only (class added by js/main.js). */
-.grid-enter > li { animation: fade-up 260ms var(--ease) backwards; }
+.grid-enter > li:nth-child(-n + 24) { animation: fade-up 260ms var(--ease) backwards; }
 .grid-enter > li:nth-child(n + 2) { animation-delay: 30ms; }
 .grid-enter > li:nth-child(n + 6) { animation-delay: 90ms; }
 .grid-enter > li:nth-child(n + 12) { animation-delay: 150ms; }
@@ -1075,6 +1340,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .brandrow { gap: 14px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr)); gap: 12px; }
   .card { min-height: 160px; }
+  .grid button.card { contain-intrinsic-height: auto 160px; }
   .card-image { width: 96px; height: 96px; }
   .toolbar { grid-template-columns: minmax(0, 460px) auto; align-items: end; }
   .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -1100,7 +1366,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 /* Desktop: the tab bar moves to the top (as tabs in the red header), the detail splits in two columns. */
 @media (min-width: 1024px) {
   :root { --dock-h: 0px; --actions-h: 0px; }
-  html { scroll-padding-top: 88px; scroll-padding-bottom: 24px; }
+  html { scroll-padding-top: max(88px, calc(var(--dock-size, 0px) + 16px)); scroll-padding-bottom: 24px; }
 
   .dock {
     order: -1;
@@ -1110,7 +1376,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
     background: var(--shell-top);
     box-shadow: none;
   }
-  .dock-list { display: flex; justify-content: center; gap: 6px; width: fit-content; margin: 0 auto; padding: 4px; border-radius: 28px; background: rgba(0, 0, 0, 0.22); }
+  .dock-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: fit-content; margin: 0 auto; padding: 4px; border-radius: 28px; background: rgba(0, 0, 0, 0.22); }
   .dock-link { flex-direction: row; gap: 8px; width: auto; min-height: 44px; padding: 0 20px; border-radius: 22px; font-size: 0.8125rem; }
   .dock-count { position: static; min-width: 0; padding: 0 8px; }
 
@@ -1124,6 +1390,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .panel { padding: 26px 28px 30px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 164px), 1fr)); gap: 14px; }
   .card { min-height: 190px; }
+  .grid button.card { contain-intrinsic-height: auto 190px; }
   .card-image { width: 112px; height: 112px; margin-top: 18px; }
   .card-name { padding: 8px 6px 10px; font-size: 0.9375rem; }
   .card-number { top: 9px; right: 12px; font-size: 0.8125rem; }
@@ -1164,7 +1431,12 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .slot-name { font-size: 1.0625rem; }
   /* Team: the six slots across the top, the summary and the save form side by side below. */
   .team { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .team > .slots, .team > .visually-hidden, .team > .team-saved-link { grid-column: 1 / -1; }
+  .team > .slots, .team > .visually-hidden, .team > .team-saved-link, .team > .analysis { grid-column: 1 / -1; }
+  .analysis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .compare-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .compare-stats > h2 { grid-column: 1 / -1; }
+  .drawer { height: 100%; max-height: 100%; max-width: 30rem; margin: 0 0 0 auto; border-radius: 24px 0 0 24px; }
+  #picker[open] { height: 100%; }
   .saved-teams { gap: 18px; }
   .saved-team { padding: 22px; }
 
@@ -1175,16 +1447,16 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 /* Motion and interaction states: only transform, opacity and colors, so nothing shifts */
 
 /* ---------- Transitions ---------- */
-.dock-link, .dock-link .i, .dock-count, .glass, .glass .i, .sort-button, .sort-button::before, .search, .search .i,
-.type-filters button, .card, .card-image, .card-name, .card-number, .slot, .slot-image, .slot-remove, .slot-remove::before,
-.slot-empty::before, .slot-pick, .button, .button .i, .link-row, .link-row::before, .credits a, .credits a *,
-.credits-sign a, .credits-sign a *, .byline strong, .team-form input {
+.dock-link, .dock-link .i, .dock-count, .glass, .glass .i, .filters-button, .filters-button .i, .search, .search .i,
+.search-clear, .choice-face, .filter-chip, .drawer-close, .picker-result, .pick-empty, .card, .card-image, .card-name, .card-number, .slot, .slot-image, .slot-remove, .slot-remove::before,
+.slot-empty::before, .slot-pick, .button, .button .i, .link-row, .link-row::before, .credits a, .credits a *, .credits-sign a, .credits-sign a *, .byline strong,
+.team-form input {
   transition-property: transform, opacity, color, background-color, border-color, box-shadow, text-decoration-color, text-decoration-thickness, filter;
   transition-duration: var(--t);
   transition-timing-function: var(--ease);
 }
-.dock-link:active, .glass:active, .sort-button:active, .card:active, .button:active, .link-row:active, .link-row:active::before,
-.type-filters button:active, .slot-remove:active::before { transition-duration: var(--t-press); }
+.dock-link:active, .glass:active, .filters-button:active, .card:active, .button:active, .link-row:active,
+.choice:active .choice-face, .filter-chip:active, .slot-remove:active::before { transition-duration: var(--t-press); }
 .skip-link { transition: transform var(--t) var(--ease); }
 
 /* Translucent halo behind the signature, like the other pills */
@@ -1206,13 +1478,12 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 .view-detail:is([data-type="bug"], [data-type="electric"], [data-type="fairy"], [data-type="grass"], [data-type="ground"], [data-type="ice"], [data-type="steel"]) { --veil-hover: rgba(255, 255, 255, 0.64); --veil-active: rgba(255, 255, 255, 0.8); }
 
 /* Physical keys on the shell */
-.sort-button { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.26); }
-/* Sorted by name: the two arrows swap sides */
-.sort-button[aria-label="Trier par numéro"]::before { transform: scaleX(-1); }
+.filters-button { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.26); }
 
 /* The search field is white, so its clear cross must not use the dark theme drawing */
 .search input { color-scheme: light; }
-.search input::-webkit-search-cancel-button { cursor: pointer; }
+/* The clear button replaces the small cross of the browser */
+.search input::-webkit-search-cancel-button { display: none; }
 
 /* ---------- Hover: mouse and trackpad only ---------- */
 @media (hover: hover) {
@@ -1224,10 +1495,11 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .byline:hover strong { text-decoration-thickness: 2px; }
 
 
-  .sort-button:hover { border-color: #ffffff; background: rgba(0, 0, 0, 0.36); }
+  .filters-button:not(:disabled):hover { border-color: #ffffff; background: rgba(0, 0, 0, 0.36); }
+  .search-clear:hover, .drawer-close:hover { background: var(--cream-2); }
+  .search-clear:hover { background: #ebe3d6; }
+  .choice:hover .choice-face, .filter-chip:hover, .picker-result:hover, .pick-empty:hover { border-color: var(--accent); }
   .search:hover { box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.25), 0 0 0 3px rgba(255, 255, 255, 0.42); }
-  .search input::-webkit-search-cancel-button:hover { opacity: 0.7; }
-  .type-filters button:hover { box-shadow: inset 0 0 0 2px var(--on-type); }
 
   /* Only the list cards react, the catalog cards are static */
   button.card:hover { border-color: var(--type-deep); box-shadow: var(--shadow-card-hover); }
@@ -1239,8 +1511,6 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .button-outline:not(:disabled):hover { background: var(--tag-bg); color: var(--tag-fg); filter: none; }
   .button-ink:not(:disabled):hover { background: color-mix(in srgb, var(--ink-btn-bg) 80%, var(--ink-btn-fg)); filter: none; }
 
-  .credits a:hover { color: var(--accent); text-decoration-thickness: 2px; }
-  .credits .credits-sign a:hover { box-shadow: var(--shadow-card-hover); color: var(--muted); }
 
   .slot:not(.slot-empty):hover { border-color: var(--type-deep); box-shadow: var(--shadow-card-hover); }
   .slot-remove:hover { color: #ffffff; }
@@ -1254,9 +1524,8 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .dock-link:hover .i { transform: translateY(-2px); }
-  .glass:not(:disabled):hover .i { transform: translateX(-2px); }
-  #detail-next:not(:disabled):hover .i { transform: translateX(2px); }
-  .sort-button:hover { transform: translateY(-1px); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.26); }
+  .glass:not(:disabled):hover .i { transform: scale(1.15); }
+  .filters-button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.26); }
   button.card:hover { transform: translateY(-4px); }
   button.card:hover .card-image { transform: translateY(-2px) scale(1.09) rotate(-2deg); }
   .button:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 5px 0 #8f0519, 0 14px 20px -8px rgba(179, 7, 31, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
@@ -1286,20 +1555,12 @@ button.card:focus-visible { border-color: var(--type-deep); box-shadow: var(--sh
 .dock-link:not([aria-current="page"]):active { background: rgba(0, 0, 0, 0.34); }
 .dock-link[aria-current="page"]:active { background: #fde8eb; }
 .byline:active::after { opacity: 1; }
-.sort-button:active { background: rgba(0, 0, 0, 0.48); box-shadow: 0 0 0 rgba(0, 0, 0, 0.26); }
-.type-filters button:active { filter: brightness(0.86); }
+.filters-button:not(:disabled):active { background: rgba(0, 0, 0, 0.48); box-shadow: 0 0 0 rgba(0, 0, 0, 0.26); }
+.choice:active .choice-face, .filter-chip:active, .picker-result:active, .pick-empty:active { filter: brightness(0.9); }
 button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22); filter: brightness(0.95); }
 .button:not(:disabled):active { filter: brightness(0.85); box-shadow: 0 1px 0 #8f0519, inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 .button-outline:not(:disabled):active { background: var(--tag-bg); color: var(--tag-fg); filter: brightness(0.94); box-shadow: 0 1px 0 var(--red-dark); }
 .button-ink:not(:disabled):active { filter: brightness(0.9); box-shadow: 0 1px 0 #000000; }
-.credits a:active { background: var(--tag-bg); color: var(--tag-fg); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .credits-sign a:hover { transform: translateY(-2px); }
-  .credits-sign a:hover .i { transform: translate(2px, -2px); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .credits-sign a:active { transform: scale(0.97); }
-}
 .slot-remove:active { color: #ffffff; }
 .slot-remove:active::before { border-color: var(--red-deep); background: var(--red-deep); }
 .slot-empty:has(.slot-pick:active) { background: color-mix(in srgb, var(--accent) 18%, transparent); }
@@ -1307,14 +1568,44 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
   .dock-link:active { transform: scale(0.94); }
   .byline:active::after { transform: scale(0.95); }
   .glass:not(:disabled):active { transform: scale(0.9); }
-  .sort-button:active { transform: translateY(3px); }
-  .type-filters button:active { transform: scale(0.95); }
+  .filters-button:not(:disabled):active { transform: translateY(3px); }
+  .choice:active .choice-face, .filter-chip:active { transform: scale(0.95); }
   button.card:active { transform: translateY(1px) scale(0.96); }
   button.card:active .card-image { transform: scale(0.98); }
   .button:not(:disabled):active { transform: translateY(3px); }
   .link-row:active { transform: scale(0.96); }
   .slot-remove:active::before { transform: scale(0.9); }
   .slot-empty:has(.slot-pick:active) { transform: scale(0.97); }
+}
+
+/* ---------- Text links: hover and keyboard focus fill a red block behind the text, without moving it ---------- */
+/* White on the red: 5.1:1, on the darker red of the press: 7.1:1 */
+.credits a { border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.link-row { position: relative; isolation: isolate; padding-top: 10px; padding-bottom: 10px; }
+.link-row::before { content: ""; position: absolute; z-index: -1; inset: 6px 2px; border-radius: 8px; }
+@media (hover: hover) {
+  .credits a:hover { background: var(--red); box-shadow: 0 0 0 2px var(--red); color: #ffffff; text-decoration-color: transparent; }
+  .link-row:hover { color: #ffffff; text-decoration-color: transparent; }
+  .link-row:hover::before { background: var(--red); }
+}
+.credits a:focus-visible { background: var(--red); box-shadow: 0 0 0 2px var(--red); color: #ffffff; text-decoration-color: transparent; }
+.link-row:focus-visible { color: #ffffff; text-decoration-color: transparent; }
+.link-row:focus-visible::before { background: var(--red); }
+.credits a:active { background: var(--red-deep); box-shadow: 0 0 0 2px var(--red-deep); color: #ffffff; text-decoration-color: transparent; }
+.link-row:active { color: #ffffff; text-decoration-color: transparent; }
+.link-row:active::before { background: var(--red-deep); }
+
+/* The signature pill keeps its own surface instead of the red block */
+@media (hover: hover) {
+  .credits .credits-sign a:hover { background: var(--paper); box-shadow: var(--shadow-card-hover); color: var(--muted); }
+}
+.credits .credits-sign a:focus-visible, .credits .credits-sign a:active { background: var(--paper); box-shadow: var(--shadow-card-hover); color: var(--muted); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .credits-sign a:hover { transform: translateY(-2px); }
+  .credits-sign a:hover .i { transform: translate(2px, -2px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .credits-sign a:active { transform: scale(0.97); }
 }
 
 /* ---------- Selected and state changes ---------- */
@@ -1350,7 +1641,8 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
 
 /* ---------- Forced colors (Windows high contrast): borders replace the backgrounds that vanish ---------- */
 @media (forced-colors: active) {
-  .skip-link, .button, .glass, .chip, .sort-button, .search, .dock-link,
+  .skip-link, .button, .glass, .chip, .filters-button, .search, .dock-link, .drawer, .choice-face, .filter-chip,
+  .picker-result, .pick-empty, .suggestion, .filters-count,
   .type-pill, .card, .slot, .slot-pick, .card-box, .saved-team, .saved-team-members li, .saved-team-count,
   .team-form input, .account-form input, .toast, .no-pill, .dock-count, .slot-remove::before, .slot-empty::before {
     border: 1px solid CanvasText;
@@ -1362,7 +1654,11 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
   .card-in-team { border: 3px solid Highlight; }
   .card-in-team::before { display: none; }
   .card-in-team .card-name { border-top: 3px solid Highlight; }
-  .sort-button::before { display: none; }
+  .choice-input:checked + .choice-face { padding: 3px 13px; border: 3px solid Highlight; }
+  .choice[data-type] .choice-input:checked + .choice-face { padding-left: 7px; }
+  .radar { display: none; }
+  .marker line { stroke: CanvasText; }
+  .data-table tr.danger th { border-left: 4px solid Highlight; }
   .stat-bar { border: 1px solid CanvasText; }
   .stat-fill { forced-color-adjust: none; background: Highlight; }
   .hero { border-bottom: 1px solid CanvasText; }
@@ -1370,16 +1666,20 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
   .search:focus-within { outline-color: Highlight; }
   .byline::after { display: none; }
   .author, .credits-sign a { border: 1px solid CanvasText; }
+  .credits a, .link-row { text-decoration-color: currentColor !important; }
 }
 @media (forced-colors: active) and (hover: hover) {
-  .dock-link:hover, .glass:not(:disabled):hover, .sort-button:hover, button.card:hover, .button:not(:disabled):hover,
+  .dock-link:hover, .glass:not(:disabled):hover, .filters-button:hover, button.card:hover, .button:not(:disabled):hover,
   .slot-pick:hover, .slot-remove:hover::before { border-color: Highlight; }
   .link-row:hover, .credits a:hover { text-decoration-thickness: 3px; }
+}
+@media (forced-colors: active) {
+  .link-row:focus-visible, .credits a:focus-visible { text-decoration-thickness: 3px; }
 }
 
 /* ---------- Print: just the content ---------- */
 @media print {
-  .dock, .skip-link, .glass, .sort-button, .detail-actions, .saved-team-delete { display: none !important; }
+  .dock, .skip-link, .glass, .filters-button, .drawer, .detail-actions, .saved-team-delete { display: none !important; }
   .shell, .hero { background: none !important; color: #000000 !important; box-shadow: none !important; }
   .panel, .sheet { box-shadow: none !important; }
 }

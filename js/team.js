@@ -85,7 +85,9 @@ function showAccount({ account, csrf, draftName }) {
     link = item.firstElementChild;
   }
   link.href = loggedIn ? 'account.php' : 'login.php';
-  link.querySelector('.dock-label').textContent = loggedIn ? 'Mon compte' : 'Connexion';
+  link.querySelector('.dock-label').innerHTML = loggedIn
+    ? '<span class="dock-long">Mon compte</span><span class="dock-short">Compte</span>'
+    : 'Connexion';
 
   const form = document.querySelector('#team-form');
   let token = form.querySelector('input[name="csrf"]');
@@ -143,7 +145,7 @@ function updateTeamButton(pokemon) {
   showDetailMessage('');
 
   if (isInTeam(pokemon.id)) {
-    button.textContent = "Dans l'équipe · Retirer";
+    button.textContent = "Retirer de l'équipe";
     button.classList.add('button-outline');
   } else if (team.length >= TEAM_MAX) {
     button.textContent = "Ajouter à l'équipe";
@@ -262,6 +264,145 @@ function renderTeam() {
 
   document.querySelector('#team-form button').disabled = team.length === 0;
   renderSummary(members);
+  renderAnalysis();
+}
+
+// Ids of the team the analysis on screen was made for, and the rank of the latest request
+let analysedTeam = '';
+let analysisRequest = 0;
+
+/**
+ * Shows the defensive table and the suggestions of the current team, computed by api/analysis.php.
+ */
+async function renderAnalysis() {
+  const key = team.join(',');
+  if (key === analysedTeam) return;
+  analysedTeam = key;
+  const request = ++analysisRequest;
+  const block = document.querySelector('#team-analysis');
+  if (key === '') {
+    block.hidden = true;
+    return;
+  }
+
+  let data;
+  try {
+    data = await fetchJson(`analysis.php?team=${key}`);
+  } catch (error) {
+    console.error(error);
+    analysedTeam = '';
+    block.hidden = true;
+    return;
+  }
+
+  // A later change of the team has its own request
+  if (request !== analysisRequest) return;
+
+  document.querySelector('#defense-summary').textContent = data.summary;
+  document.querySelector('#defense-rows').replaceChildren(...data.defense.map(createDefenseRow));
+
+  const full = team.length >= TEAM_MAX;
+  let intro = 'Ces Pokémon comblent le mieux les faiblesses de l\'équipe.';
+  if (full) intro += ' Elle est complète : retirez un membre pour en ajouter un autre.';
+  if (data.suggestions.length === 0) intro = 'Votre équipe est bien équilibrée : aucune suggestion ne comblerait une faiblesse marquée.';
+  document.querySelector('#suggestions-intro').textContent = intro;
+  document.querySelector('#suggestions').replaceChildren(
+    ...data.suggestions.map((suggestion) => createSuggestion(suggestion, full)),
+  );
+  block.hidden = false;
+}
+
+/**
+ * One attacking type of the defensive table.
+ *
+ * @param row - Row sent by api/analysis.php
+ * @returns The table row
+ */
+function createDefenseRow(row) {
+  const heading = document.createElement('th');
+  heading.scope = 'row';
+  const pill = document.createElement('span');
+  pill.className = 'type-pill';
+  pill.dataset.type = row.type;
+  pill.textContent = row.label;
+  heading.append(pill);
+  if (row.danger) {
+    const warning = document.createElement('span');
+    warning.className = 'danger-label';
+    warning.textContent = 'Menace';
+    heading.append(warning);
+  }
+
+  const line = document.createElement('tr');
+  line.classList.toggle('danger', row.danger);
+  line.append(heading);
+  for (const value of [row.weak, row.resist, row.immune]) {
+    const cell = document.createElement('td');
+    cell.textContent = value;
+    line.append(cell);
+  }
+  return line;
+}
+
+/**
+ * One suggested Pokemon, with a button to add it while the team has room.
+ *
+ * @param suggestion - "id" and "reason" sent by api/analysis.php
+ * @param full - True when the team has six members
+ * @returns The list item
+ */
+function createSuggestion({ id, reason }, full) {
+  const pokemon = allPokemons.find((item) => item.id === id);
+  const item = document.createElement('li');
+  item.className = 'suggestion';
+  item.dataset.type = pokemon.types[0]?.key ?? '';
+
+  const image = document.createElement('img');
+  image.src = pokemon.image;
+  image.alt = '';
+  image.width = 72;
+  image.height = 72;
+  image.loading = 'lazy';
+
+  const name = document.createElement('button');
+  name.type = 'button';
+  name.className = 'link-row suggestion-name';
+  name.textContent = pokemon.name;
+  name.setAttribute('aria-label', `${pokemon.name}, voir sa fiche`);
+  name.addEventListener('click', () => showDetail(id));
+
+  const types = document.createElement('span');
+  types.className = 'suggestion-types';
+  for (const type of pokemon.types) {
+    const pill = document.createElement('span');
+    pill.className = 'type-pill';
+    pill.dataset.type = type.key;
+    pill.textContent = type.label;
+    types.append(pill);
+  }
+
+  const text = document.createElement('div');
+  text.append(name, types);
+
+  const why = document.createElement('p');
+  why.textContent = reason;
+  item.append(image, text, why);
+
+  if (!full) {
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'button button-small';
+    add.textContent = 'Ajouter';
+    add.setAttribute('aria-label', `Ajouter ${pokemon.name} à l'équipe`);
+    add.addEventListener('click', async () => {
+      add.disabled = true;
+      await addToTeam(id);
+      renderTeam();
+      document.querySelector('#suggestions-title').focus();
+    });
+    item.append(add);
+  }
+  return item;
 }
 
 /** Branche les événements de l'équipe. */

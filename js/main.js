@@ -50,6 +50,7 @@ async function start() {
   list.classList.add('grid-enter');
   setTimeout(() => list.classList.remove('grid-enter'), 1000);
   refreshList();
+  document.dispatchEvent(new Event('pokedex:ready'));
 }
 
 start();

@@ -39,7 +39,6 @@
   // ---------- List: data-type on cards, "in team" flag for screen readers, results count ----------
 
   const metaElement = $('#list-meta');
-  const sortLabel = () => (criteria.sort === 'name' ? 'nom' : 'numéro');
   let metaTimer = 0;
 
   function updateMeta() {
@@ -47,7 +46,7 @@
     metaTimer = window.setTimeout(() => {
       const count = listElement.children.length;
       // With no result, #list-status already says it: do not announce twice.
-      metaElement.textContent = count === 0 ? '' : `${count} Pokémon · tri par ${sortLabel()}`;
+      metaElement.textContent = count === 0 ? '' : `${formatCount(count)} Pokémon, ${describeList()}`;
     }, 350);
   }
 
@@ -76,7 +75,6 @@
     decorateCards();
     updateMeta();
   }).observe(listElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  new MutationObserver(updateMeta).observe($('#sort'), { attributes: true, attributeFilter: ['aria-label'] });
 
   // ---------- Team: data-type on slots, announcements ----------
 
@@ -149,8 +147,8 @@
   }
 
   function syncTitle(name) {
-    if (name === 'detail' && currentPokemon) document.title = `${currentPokemon.name} · Pokédex`;
-    else if (name === 'team') document.title = 'Mon équipe · Pokédex';
+    if (name === 'detail' && currentPokemon) document.title = `${currentPokemon.name} | Pokédex`;
+    else if (name === 'team') document.title = 'Mon équipe | Pokédex';
     else document.title = 'Pokédex';
   }
 
@@ -245,4 +243,13 @@
     expectedView = 'team';
     showView('team');
   }
+
+  // compare.php links to a sheet as index.html#pokemon-25, which can open once the data is there
+  document.addEventListener('pokedex:ready', () => {
+    const id = Number(location.hash.match(/^#pokemon-(\d+)$/)?.[1]);
+    if (!allPokemons.some((pokemon) => pokemon.id === id)) return;
+    history.replaceState({ view: 'detail', id, depth: 0 }, '');
+    expectedView = 'detail';
+    showDetail(id);
+  });
 })();

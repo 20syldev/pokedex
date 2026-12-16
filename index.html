@@ -9,8 +9,8 @@
   <meta name="theme-color" content="#7a0418" media="(prefers-color-scheme: dark)">
   <title>Pokédex</title>
   <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="preload" href="css/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="css/fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="css/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="css/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <!-- Scripts run in order, after the HTML is parsed (defer). ux.js is purely additive (accessibility and focus). -->
   <script src="js/data.js" defer></script>
@@ -36,14 +36,20 @@
         <li>
           <button type="button" id="open-team" class="dock-link" data-nav="team">
             <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.7"></path></svg>
-            <span class="dock-label">Mon équipe</span>
+            <span class="dock-label"><span class="dock-long">Mon équipe</span><span class="dock-short">Équipe</span></span>
             <span class="dock-count"><span id="team-count">0</span>/6</span>
           </button>
         </li>
         <li>
+          <a class="dock-link" href="compare.php">
+            <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"></circle><circle cx="19" cy="18" r="3"></circle><path d="M12 6h5a2 2 0 0 1 2 2v7M12 18H7a2 2 0 0 1-2-2V9M15 9l-3-3 3-3M9 15l3 3-3 3"></path></svg>
+            <span class="dock-label">Comparer</span>
+          </a>
+        </li>
+        <li>
           <a class="dock-link" href="my-teams.php">
             <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
-            <span class="dock-label">Mes équipes</span>
+            <span class="dock-label"><span class="dock-long">Mes équipes</span><span class="dock-short">Équipes</span></span>
           </a>
         </li>
       </ul>
@@ -68,7 +74,7 @@
               </svg>
               <div class="brand-text">
                 <h1 id="list-title" class="brand-name">Pokédex</h1>
-                <p class="brand-sub">Kanto · 151 Pokémon</p>
+                <p class="brand-sub" data-dex="sub">Kanto, 151 Pokémon</p>
               </div>
             </div>
             <div class="toolbar" role="search">
@@ -77,19 +83,29 @@
                 <div class="search">
                   <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
                   <input id="search" type="search" placeholder="Ex. : Pikachu ou 25" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+                  <button type="button" id="search-clear" class="search-clear" aria-label="Effacer la recherche" hidden>
+                    <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                  </button>
                 </div>
               </div>
-              <!-- The visible text comes from the aria-label (see css/style.css), so the name always matches what is shown. -->
-              <button type="button" id="sort" class="sort-button" aria-label="Trier par nom" data-sort="number">#</button>
+              <!-- Opens the filters and the sort. Enabled once the Pokémon are loaded (js/pokedex.js). -->
+              <button type="button" id="filters-open" class="filters-button" aria-haspopup="dialog" aria-controls="filters" aria-label="Filtres" disabled>
+                <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4"></path></svg>
+                <span>Filtres</span>
+                <span id="filters-count" class="filters-count" aria-hidden="true" hidden></span>
+              </button>
             </div>
-            <!-- Step 2 bonus: type filters go here. -->
-            <div id="type-filters" class="type-filters" hidden></div>
           </header>
 
           <main class="panel" id="main-list">
+            <div id="active-filters" class="active-filters" role="group" aria-label="Filtres actifs" hidden>
+              <ul id="active-list"></ul>
+              <button type="button" id="filters-clear" class="link-row">Effacer les filtres</button>
+            </div>
             <p id="list-meta" class="meta" role="status"></p>
             <!-- Status messages: loading, network error, no result. -->
             <p id="list-status" class="status" role="status">Chargement des Pokémon…</p>
+            <p class="list-reset"><button type="button" id="list-reset" class="button" hidden>Tout réinitialiser</button></p>
             <ul id="pokemon-list" class="grid"></ul>
           </main>
         </div>
@@ -149,6 +165,8 @@
               <ul id="detail-stats" class="stats"></ul>
             </div>
 
+            <p class="team-saved-link"><a id="detail-compare" class="link-row" href="compare.php">Comparer ce Pokémon</a></p>
+
             <!-- Sticky above the tab bar on phones: the main action stays under the thumb. -->
             <div class="detail-actions">
               <p id="detail-message" class="toast" hidden></p>
@@ -185,6 +203,33 @@
               </div>
             </div>
 
+            <!-- Filled by js/team.js from api/analysis.php. -->
+            <div id="team-analysis" class="analysis" hidden>
+              <section class="card-box" aria-labelledby="defense-title">
+                <h2 id="defense-title" class="box-title">Défense par type</h2>
+                <p id="defense-summary" class="defense-summary"></p>
+                <div class="table-box">
+                <table class="data-table defense">
+                  <caption class="visually-hidden">Faiblesses et résistances de l'équipe face aux 18 types d'attaque</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Type d'attaque</th>
+                      <th scope="col">Faibles</th>
+                      <th scope="col">Résistent</th>
+                      <th scope="col">Immunisés</th>
+                    </tr>
+                  </thead>
+                  <tbody id="defense-rows"></tbody>
+                </table>
+                </div>
+              </section>
+              <section class="card-box" aria-labelledby="suggestions-title">
+                <h2 id="suggestions-title" class="box-title" tabindex="-1">Suggestions</h2>
+                <p id="suggestions-intro" class="hint"></p>
+                <ul id="suggestions" class="suggestions"></ul>
+              </section>
+            </div>
+
             <!-- A classic form: PHP handles it (step 7, save-team.php). -->
             <form id="team-form" class="team-form card-box" method="post" action="save-team.php">
               <h2 class="box-title">Enregistrer</h2>
@@ -206,6 +251,55 @@
       <p>Design adapté du <a href="https://www.figma.com/community/file/979132880663340794">Pokédex de Ricardo Schiniegoski</a> (CC BY 4.0). Données et illustrations&nbsp;: <a href="https://pokeapi.co/">PokéAPI</a>.</p>
       <p>Pokémon est une marque de Nintendo, Game Freak et The Pokémon Company. Ce projet est réalisé à des fins d'apprentissage uniquement.</p>
     </footer>
+
+    <!-- Filters and sort: a bottom sheet on phones, a side panel on large screens. -->
+    <dialog id="filters" class="drawer" aria-labelledby="filters-title">
+      <div class="drawer-head">
+        <h2 id="filters-title" class="box-title">Filtres et tri</h2>
+        <button type="button" class="drawer-close" aria-label="Fermer">
+          <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <fieldset>
+          <legend>Type</legend>
+          <div id="filters-types" class="choices"></div>
+          <fieldset id="filters-match" hidden>
+            <legend>Avec plusieurs types choisis</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" class="choice-input" name="match" value="any" checked><span class="choice-face">Au moins un des types</span></label>
+              <label class="choice"><input type="radio" class="choice-input" name="match" value="all"><span class="choice-face">Tous les types</span></label>
+            </div>
+          </fieldset>
+        </fieldset>
+        <fieldset>
+          <legend>Génération</legend>
+          <div id="filters-generations" class="choices"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Rareté</legend>
+          <div class="choices">
+            <label class="choice"><input type="checkbox" class="choice-input" name="legendary" value="1"><span class="choice-face">Légendaires et fabuleux</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Trier par</legend>
+          <div id="filters-sorts" class="choices"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Ordre du tri</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" class="choice-input" name="direction" value="asc" checked><span class="choice-face">Croissant</span></label>
+            <label class="choice"><input type="radio" class="choice-input" name="direction" value="desc"><span class="choice-face">Décroissant</span></label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" id="filters-reset" class="button button-outline">Réinitialiser</button>
+        <button type="button" id="filters-done" class="button">Afficher les Pokémon</button>
+      </div>
+      <p id="filters-status" class="visually-hidden" role="status"></p>
+    </dialog>
 
     <!-- Announces what changes without moving the focus (search results, team, messages). -->
     <div id="live" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>

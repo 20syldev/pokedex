@@ -20,6 +20,7 @@ let allPokemons = [];
  * setupList les met à jour, getVisiblePokemons s'en sert pour calculer la liste à afficher.
  */
 const criteria = {
+  ...DEFAULT_CRITERIA,
   query: '', // le texte tapé dans la recherche, "" au départ
   sort: 'number', // 'number' (par numéro) ou 'name' (par nom)
 };
@@ -31,7 +32,9 @@ let currentPokemon = null;
 const listElement = document.querySelector('#pokemon-list'); // la liste des cartes (<ul>)
 const listStatus = document.querySelector('#list-status'); // le message sous la liste
 const searchInput = document.querySelector('#search'); // le champ de recherche
-const sortButton = document.querySelector('#sort'); // le bouton de tri (# ou A)
+
+// Cards are built once, then only reordered: 1025 of them would be too slow to rebuild at each key
+const cards = new Map();
 
 /**
  * ★ createCard : la carte d'un Pokémon, prête à être ajoutée à la liste.
@@ -62,8 +65,8 @@ function createCard(pokemon) {
 
   const image = document.createElement('img');
   image.className = 'card-image';
-  // Only the pictures near the screen: 151 requests at once to GitHub could be refused for a whole class
   image.loading = 'lazy';
+  image.decoding = 'async';
   image.src = pokemon.image;
   image.alt = '';
   image.width = 72;
@@ -87,6 +90,22 @@ function createCard(pokemon) {
 }
 
 /**
+ * The card of a Pokemon, built the first time it is shown.
+ *
+ * @param pokemon - Pokemon sent by the API
+ * @returns Its list item, up to date with the team
+ */
+function cardFor(pokemon) {
+  let item = cards.get(pokemon.id);
+  if (!item) {
+    item = createCard(pokemon);
+    cards.set(pokemon.id, item);
+  }
+  item.firstElementChild.classList.toggle('card-in-team', isInTeam(pokemon.id));
+  return item;
+}
+
+/**
  * ★ renderList : affiche la liste de Pokémon qu'on lui donne, une carte par Pokémon.
  *
  * Reçoit : une liste de Pokémon propres (les 151, ou le résultat d'une recherche).
@@ -106,9 +125,11 @@ function renderList(pokemons) {
   listElement.replaceChildren();
 
   // 2. Une carte par Pokémon.
+  const fragment = document.createDocumentFragment();
   for (const pokemon of pokemons) {
-    listElement.append(createCard(pokemon));
+    fragment.append(cardFor(pokemon));
   }
+  listElement.append(fragment);
 
   // 3. Le message, seulement si aucun Pokémon ne correspond.
   if (pokemons.length === 0) {
@@ -145,32 +166,7 @@ function normalize(text) {
  * @returns {Pokemon[]}
  */
 function getVisiblePokemons() {
-  // 1. Ce que l'utilisateur a tapé, dans le même format que nos noms.
-  const query = normalize(criteria.query.trim());
-
-  // 2. Rien de tapé : on garde tout. Sinon, on garde ceux dont le nom contient la recherche.
-  let visible;
-  if (query === '') {
-    visible = allPokemons;
-  } else {
-    visible = allPokemons.filter((pokemon) => {
-      const nameMatches = normalize(pokemon.name).includes(query);
-      // Bonus : "25", "025" ou "#025" trouvent aussi Pikachu par son numéro.
-      const numberMatches = pokemon.number.includes(query.replace(/^#/, '').padStart(3, '0'));
-      return nameMatches || numberMatches;
-    });
-  }
-
-  // 3. Une copie, pour que le tri ne change pas l'ordre de allPokemons.
-  const sorted = visible.slice();
-
-  // 4. Le tri, selon le critère choisi.
-  if (criteria.sort === 'name') {
-    sorted.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-  } else {
-    sorted.sort((a, b) => a.id - b.id);
-  }
-  return sorted;
+  return queryPokemons(allPokemons, criteria);
 }
 
 /** Fourni : affiche la liste selon les critères actuels. */
@@ -196,27 +192,23 @@ function refreshList() {
  *   - elles affichent le Pokémon du numéro précédent ou suivant (le 006 et le 008 depuis le 007),
  *     quel que soit le tri ou la recherche ;
  *   - elles ont besoin de showDetail et de currentPokemon.
+ *
+ * Since the filter panel, listener 2 is setupFilters(): the sort is chosen there.
  */
 function setupList() {
   // 1. La recherche : à chaque lettre, on met à jour le critère puis on réaffiche.
+  let searchTimer = 0;
   searchInput.addEventListener('input', () => {
     criteria.query = searchInput.value;
-    refreshList();
+    window.clearTimeout(searchTimer);
+
+    // Rebuilding a thousand cards takes longer than a keystroke, the 151 of the course are drawn at once
+    if (allPokemons.length > 151) searchTimer = window.setTimeout(applyCriteria, 150);
+    else applyCriteria();
   });
 
-  // 2. Le tri : on bascule le critère, le texte et l'aria-label du bouton, puis on réaffiche.
-  sortButton.addEventListener('click', () => {
-    if (criteria.sort === 'number') {
-      criteria.sort = 'name';
-      sortButton.textContent = 'A';
-      sortButton.setAttribute('aria-label', 'Trier par numéro');
-    } else {
-      criteria.sort = 'number';
-      sortButton.textContent = '#';
-      sortButton.setAttribute('aria-label', 'Trier par nom');
-    }
-    refreshList();
-  });
+  // 2. Filters and sort: the panel behind the "Filtres" button.
+  setupFilters();
 
   // 3. Le clic sur une carte : un seul écouteur sur la liste pour les 151 cartes (délégation d'événements).
   listElement.addEventListener('click', (event) => {
@@ -326,6 +318,7 @@ function showDetail(id) {
   document.querySelector('#detail-height').textContent = pokemon.height;
   document.querySelector('#detail-abilities').textContent = pokemon.abilities.join('\n'); // une par ligne
   document.querySelector('#detail-description').textContent = pokemon.description;
+  document.querySelector('#detail-compare').href = `compare.php?a=${pokemon.id}`;
 
   // Les types : on vide, puis une pastille par type.
   const typesList = document.querySelector('#detail-types');
@@ -348,4 +341,306 @@ function showDetail(id) {
   // Fourni : le bouton de l'équipe (étape 3), puis l'affichage de la fiche.
   updateTeamButton(pokemon);
   showView('detail');
+}
+
+/* ---------- Filter panel, active filters and address ---------- */
+
+// Order of the type chips, the types absent from the loaded database are not offered
+const TYPE_ORDER = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'fighting', 'poison', 'ground', 'flying',
+  'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
+
+// Region each generation introduced, the first entry is generation 1
+const REGIONS = ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unys', 'Kalos', 'Alola', 'Galar', 'Paldea'];
+
+// Sort keys with their label and their name in the address, same names as the web showcase
+const SORTS = {
+  number: { label: 'Numéro', param: 'numero' },
+  name: { label: 'Nom', param: 'nom' },
+  total: { label: 'Total des statistiques', param: 'total' },
+  height: { label: 'Taille', param: 'taille' },
+  weight: { label: 'Poids', param: 'poids' },
+};
+
+const typeLabels = new Map();
+const filterDialog = document.querySelector('#filters');
+const filterButton = document.querySelector('#filters-open');
+
+/**
+ * Writes a count with a no-break space between thousands.
+ *
+ * @param count - A positive integer
+ * @returns "151", "1 025"
+ */
+function formatCount(count) {
+  return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+}
+
+/**
+ * Says how the list is ordered.
+ *
+ * @returns For example "tri par nom, de Z à A"
+ */
+function describeList() {
+  if (criteria.query.trim() !== '' && criteria.sort === 'number' && criteria.direction === 'asc') {
+    return 'classés par pertinence';
+  }
+  const ascending = criteria.direction === 'asc';
+  let order = ascending ? 'ordre croissant' : 'ordre décroissant';
+  if (criteria.sort === 'name') order = ascending ? 'de A à Z' : 'de Z à A';
+  return `tri par ${SORTS[criteria.sort].label.toLowerCase()}, ${order}`;
+}
+
+/**
+ * Lists the filters in force, the search and the sort excluded.
+ *
+ * @returns One entry per filter, with its label, its type if any and a function that removes it
+ */
+function activeFilters() {
+  const entries = criteria.types.map((key) => ({
+    label: typeLabels.get(key),
+    type: key,
+    remove: () => (criteria.types = criteria.types.filter((item) => item !== key)),
+  }));
+  for (const generation of criteria.generations) {
+    entries.push({
+      label: `Génération ${generation}, ${REGIONS[generation - 1]}`,
+      remove: () => (criteria.generations = criteria.generations.filter((item) => item !== generation)),
+    });
+  }
+  if (criteria.legendary) {
+    entries.push({ label: 'Légendaires et fabuleux', remove: () => (criteria.legendary = false) });
+  }
+  return entries;
+}
+
+/**
+ * Drops every filter and the sort, the search text stays.
+ */
+function clearFilters() {
+  Object.assign(criteria, DEFAULT_CRITERIA, { query: criteria.query });
+}
+
+/**
+ * Reads the criteria from the address, unknown values are ignored.
+ */
+function readAddress() {
+  const params = new URLSearchParams(location.search);
+  const list = (name) => (params.get(name) ?? '').split(',');
+  const sort = Object.keys(SORTS).find((key) => SORTS[key].param === params.get('tri'));
+  const generations = list('gen').map(Number);
+
+  criteria.query = (params.get('q') ?? '').slice(0, 60);
+  criteria.types = TYPE_ORDER.filter((key) => typeLabels.has(key) && list('types').includes(key));
+  criteria.typeMatch = params.get('types_tous') === '1' ? 'all' : 'any';
+  criteria.generations = REGIONS.map((region, index) => index + 1).filter((id) => generations.includes(id));
+  criteria.legendary = params.get('rares') === '1';
+  criteria.sort = sort ?? 'number';
+  criteria.direction = params.get('ordre') === 'desc' ? 'desc' : 'asc';
+  searchInput.value = criteria.query;
+}
+
+/**
+ * Keeps the criteria in the address, so that a reload or a shared link shows the same list.
+ */
+function writeAddress() {
+  const params = new URLSearchParams();
+  if (criteria.query.trim() !== '') params.set('q', criteria.query);
+  if (criteria.types.length > 0) params.set('types', criteria.types.join(','));
+  if (criteria.types.length > 1 && criteria.typeMatch === 'all') params.set('types_tous', '1');
+  if (criteria.generations.length > 0) params.set('gen', criteria.generations.join(','));
+  if (criteria.legendary) params.set('rares', '1');
+  if (criteria.sort !== 'number') params.set('tri', SORTS[criteria.sort].param);
+  if (criteria.direction !== 'asc') params.set('ordre', criteria.direction);
+
+  const query = params.toString();
+  history.replaceState(history.state, '', `${location.pathname}${query && `?${query}`}${location.hash}`);
+}
+
+/**
+ * Builds a checkbox or radio button drawn as a chip.
+ *
+ * @param kind - "checkbox" or "radio"
+ * @param name - Name shared by the group
+ * @param value - Value of this choice
+ * @param label - Visible text
+ * @param type - Type key, for its color and icon
+ * @returns The label that holds the input
+ */
+function createChoice(kind, name, value, label, type) {
+  const input = document.createElement('input');
+  input.type = kind;
+  input.name = name;
+  input.value = value;
+  input.className = 'choice-input';
+
+  const face = document.createElement('span');
+  face.className = 'choice-face';
+  face.textContent = label;
+
+  const choice = document.createElement('label');
+  choice.className = 'choice';
+  if (type) choice.dataset.type = type;
+  choice.append(input, face);
+  return choice;
+}
+
+/**
+ * Puts the panel, the active filters and the buttons in step with the criteria.
+ *
+ * @param count - Number of Pokemon the criteria give
+ */
+function syncFilters(count) {
+  const entries = activeFilters();
+  const narrowed = entries.length > 0 || criteria.sort !== 'number' || criteria.direction !== 'asc';
+
+  for (const input of filterDialog.querySelectorAll('input')) {
+    if (input.name === 'types') input.checked = criteria.types.includes(input.value);
+    if (input.name === 'generations') input.checked = criteria.generations.includes(Number(input.value));
+    if (input.name === 'legendary') input.checked = criteria.legendary;
+    if (input.name === 'match') input.checked = input.value === criteria.typeMatch;
+    if (input.name === 'sort') input.checked = input.value === criteria.sort;
+    if (input.name === 'direction') input.checked = input.value === criteria.direction;
+  }
+  const byName = criteria.sort === 'name';
+  filterDialog.querySelector('[value="asc"] + .choice-face').textContent = byName ? 'De A à Z' : 'Croissant';
+  filterDialog.querySelector('[value="desc"] + .choice-face').textContent = byName ? 'De Z à A' : 'Décroissant';
+  document.querySelector('#filters-match').hidden = criteria.types.length < 2;
+  document.querySelector('#filters-reset').disabled = !narrowed;
+  document.querySelector('#filters-done').textContent = `Afficher ${formatCount(count)} Pokémon`;
+  document.querySelector('#filters-status').textContent = filterDialog.open
+    ? `${formatCount(count)} Pokémon correspondent aux filtres.`
+    : '';
+
+  const badge = document.querySelector('#filters-count');
+  badge.textContent = entries.length;
+  badge.hidden = entries.length === 0;
+  filterButton.setAttribute('aria-label', entries.length === 0 ? 'Filtres' : `Filtres, ${entries.length} actif${entries.length > 1 ? 's' : ''}`);
+
+  document.querySelector('#search-clear').hidden = searchInput.value === '';
+  document.querySelector('#list-reset').hidden = count > 0;
+  renderActiveFilters(entries);
+}
+
+/**
+ * Draws one removable chip per filter in force.
+ *
+ * @param entries - Result of activeFilters()
+ */
+function renderActiveFilters(entries) {
+  const items = entries.map((entry, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'filter-chip';
+    if (entry.type) button.dataset.type = entry.type;
+    button.setAttribute('aria-label', `${entry.label}, retirer ce filtre`);
+
+    const text = document.createElement('span');
+    text.textContent = entry.label;
+    button.append(text);
+    button.addEventListener('click', () => {
+      entry.remove();
+      applyCriteria();
+
+      // The chip is gone: the focus goes to the next one, or back to the panel button
+      const chips = document.querySelectorAll('.filter-chip');
+      (chips[Math.min(index, chips.length - 1)] ?? filterButton).focus();
+    });
+
+    const item = document.createElement('li');
+    item.append(button);
+    return item;
+  });
+  document.querySelector('#active-list').replaceChildren(...items);
+  document.querySelector('#active-filters').hidden = entries.length === 0;
+}
+
+/**
+ * Shows the list for the current criteria.
+ */
+function applyCriteria() {
+  refreshList();
+  syncFilters(listElement.children.length);
+  writeAddress();
+}
+
+/**
+ * Updates the texts that count the Pokemon, the page is written for the 151 of the course database.
+ */
+function updateDexTexts() {
+  if (allPokemons.every((pokemon) => pokemon.generation === 1)) return;
+  const count = `${formatCount(allPokemons.length)} Pokémon`;
+  const last = REGIONS[Math.max(...allPokemons.map((pokemon) => pokemon.generation)) - 1];
+  document.querySelector('[data-dex="sub"]').textContent = `${count}, de Kanto à ${last}`;
+}
+
+/**
+ * Fills the filter panel from the loaded Pokemon, then listens to it.
+ */
+function setupFilters() {
+  for (const pokemon of allPokemons) {
+    for (const type of pokemon.types) typeLabels.set(type.key, type.label);
+  }
+  const generations = [...new Set(allPokemons.map((pokemon) => pokemon.generation))];
+
+  document.querySelector('#filters-types').append(
+    ...TYPE_ORDER.filter((key) => typeLabels.has(key)).map((key) => createChoice('checkbox', 'types', key, typeLabels.get(key), key)),
+  );
+  document.querySelector('#filters-generations').append(
+    ...generations.map((id) => createChoice('checkbox', 'generations', id, `Gén. ${id} ${REGIONS[id - 1]}`)),
+  );
+
+  // With the 151 of the course there is only one generation: nothing to choose
+  document.querySelector('#filters-generations').closest('fieldset').hidden = generations.length < 2;
+  document.querySelector('#filters-sorts').append(
+    ...Object.entries(SORTS).map(([key, sort]) => createChoice('radio', 'sort', key, sort.label)),
+  );
+  readAddress();
+  updateDexTexts();
+
+  filterDialog.addEventListener('change', (event) => {
+    const { name, value, checked } = event.target;
+    const checkedValues = () => [...filterDialog.querySelectorAll(`[name="${name}"]:checked`)].map((input) => input.value);
+    if (name === 'types') criteria.types = checkedValues();
+    if (name === 'generations') criteria.generations = checkedValues().map(Number);
+    if (name === 'legendary') criteria.legendary = checked;
+    if (name === 'match') criteria.typeMatch = value;
+    if (name === 'sort') criteria.sort = value;
+    if (name === 'direction') criteria.direction = value;
+    applyCriteria();
+  });
+
+  filterButton.addEventListener('click', () => {
+    filterDialog.showModal();
+    syncFilters(listElement.children.length);
+  });
+
+  // A click on the backdrop lands on the dialog itself
+  filterDialog.addEventListener('click', (event) => {
+    if (event.target === filterDialog || event.target.closest('.drawer-close, #filters-done')) filterDialog.close();
+  });
+  document.querySelector('#filters-reset').addEventListener('click', () => {
+    clearFilters();
+    applyCriteria();
+    filterDialog.querySelector('.drawer-close').focus();
+  });
+
+  document.querySelector('#filters-clear').addEventListener('click', () => {
+    clearFilters();
+    applyCriteria();
+    filterButton.focus();
+  });
+  document.querySelector('#list-reset').addEventListener('click', () => {
+    searchInput.value = '';
+    Object.assign(criteria, DEFAULT_CRITERIA);
+    applyCriteria();
+    searchInput.focus();
+  });
+  document.querySelector('#search-clear').addEventListener('click', () => {
+    searchInput.value = '';
+    criteria.query = '';
+    applyCriteria();
+    searchInput.focus();
+  });
+  filterButton.disabled = false;
+  syncFilters(queryPokemons(allPokemons, criteria).length);
 }
