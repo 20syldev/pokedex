@@ -305,6 +305,12 @@ button { cursor: pointer; }
 /* Enlarged text wraps five tabs freely: short labels sharing a row keep some air between them */
 @container dock (max-width: 16.5rem) {
   .dock-list:has(> li:nth-child(5)) { column-gap: 8px; }
+  /* The team counter grows with the text: its tab keeps room for it, whatever the length of the label */
+  .dock-list:has(> li:nth-child(5)) > li:has(.dock-count) { min-width: min(4.75rem, calc(50% - 4px)); }
+}
+/* Twice the text size on a phone: two tabs per row in every language, short labels would squeeze into three */
+@container dock (max-width: 11rem) {
+  .dock-list:has(> li:nth-child(5)) > li { flex-basis: calc(50% - 4px); }
 }
 /* Five tabs on the smallest phones, next to the column of the "i" button: smaller labels rather than cut ones */
 @container dock (min-width: 16.5rem) and (max-width: 18.5rem) {
