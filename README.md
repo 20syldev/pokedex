@@ -99,7 +99,7 @@ l’origine de la vitrine (`POKEDEX_API_ORIGINS=http://localhost:2751`). Il faut
 - `npm run contrast` doit rester vert : texte à 4,5:1, composants d’interface et focus à 3:1.
 - Barres d’action collées en bas : `--dock-height` (défini dans `globals.css`, nul à partir de `lg`)
   alimente le `scroll-padding` et `pb-dock`, pour que le focus ne passe jamais dessous.
-- Pas d’animation infinie (WCAG 2.2.2), sauf les herbes de `/herbes`, qu’un bouton fige, et
+- Pas d’animation infinie (WCAG 2.2.2), sauf la carte de `/herbes`, qu’un bouton fige, et
   `prefers-reduced-motion` respecté globalement.
 
 ## Déploiement
