@@ -8,13 +8,21 @@ const LANGUAGE_COOKIE = 'pokedex_lang';
 const LANGUAGE_LIFETIME = 365 * 24 * 3600;
 
 /**
- * Language the visitor chose with the switch. Accept-Language is not read: without a choice, the site is in French.
+ * Language of this answer: the one the address asks for with ?lang, else the choice of the switch when a browser
+ * opens a page. Accept-Language is not read: without a choice, the site is in French.
  *
  * @returns "fr" or "en"
  */
 function language(): string
 {
-    $choice = $_COOKIE[LANGUAGE_COOKIE] ?? null;
+    $asked = $_GET['lang'] ?? null;
+    if (in_array($asked, LANGUAGES, true)) {
+        return $asked;
+    }
+
+    // A fetch does not ask for HTML: the tests of the course stay in French after somebody tried English
+    $follows = defined('FOLLOWS_COOKIE') || str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'text/html');
+    $choice = $follows ? ($_COOKIE[LANGUAGE_COOKIE] ?? null) : null;
     return in_array($choice, LANGUAGES, true) ? $choice : LANGUAGES[0];
 }
 

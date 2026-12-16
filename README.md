@@ -82,7 +82,7 @@ Un navigateur qui demande une ancienne adresse est renvoyé vers la nouvelle (30
 
 ## Français et anglais
 
-L'interface existe en français, par défaut, et en anglais. Le commutateur FR / EN, en haut de chaque page, garde le choix un an dans le cookie `pokedex_lang`. La langue du navigateur n'est pas lue : sans ce cookie, tout le monde voit le français, y compris les tests du cours.
+L'interface existe en français, par défaut, et en anglais. Le commutateur FR / EN, en haut de chaque page, garde le choix un an dans le cookie `pokedex_lang`. La langue du navigateur n'est pas lue : sans ce cookie, tout le monde voit le français. Le cookie ne vaut que pour les pages ouvertes dans le navigateur : un script (`fetch`, `curl`) reçoit le français, sauf si l'adresse demande `?lang=en` (les scripts du site l'ajoutent). Les tests du cours restent ainsi verts après un essai en anglais.
 
 - Les textes sont dans [`lang/fr.json`](lang/fr.json) et [`lang/en.json`](lang/en.json) : des clés à plat, `{nom}` pour les valeurs insérées, `.one` et `.other` pour les pluriels. PHP les lit avec `src/i18n.php`, le JavaScript les reçoit de `api/lang.php` et les lit avec `js/i18n.js`.
 - `index.html` reste écrit en français, ses éléments marqués `data-i18n` sont traduits dans le navigateur.

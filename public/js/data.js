@@ -11,7 +11,9 @@ const API_URL = 'api/';
  * @returns {Promise<any>}
  */
 async function fetchJson(path, options) {
-  const response = await fetch(API_URL + path, options);
+  // A fetch is answered in French unless the address asks for another language
+  const lang = LANGUAGE === 'fr' ? '' : `${path.includes('?') ? '&' : '?'}lang=${LANGUAGE}`;
+  const response = await fetch(API_URL + path + lang, options);
   const text = await response.text();
   let data;
   try {

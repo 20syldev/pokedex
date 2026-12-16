@@ -1,6 +1,9 @@
 <?php
 // GET api/lang.php: the texts of the scripts in the language of the visitor, as a script that runs before them
 
+// Loaded by a script tag, which does not ask for HTML: the choice of the visitor counts all the same
+const FOLLOWS_COOKIE = true;
+
 require __DIR__ . '/../../src/i18n.php';
 
 header('Content-Type: text/javascript; charset=utf-8');
