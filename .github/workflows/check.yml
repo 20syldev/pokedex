@@ -29,6 +29,9 @@ jobs:
           done < <(find . -name '*.php' -not -path './.git/*')
           exit $status
 
+      - name: Textes complets en français et en anglais
+        run: php lang/check.php
+
       - name: config.php ne doit jamais être suivi par git
         run: test -z "$(git ls-files config.php)"
 
