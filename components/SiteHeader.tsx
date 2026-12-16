@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { SITE_NAME } from "@/lib/constants";
 
 /**
- * Site-wide header on the red Dex shell: status LEDs, compact signature, logo, menu and theme toggle.
+ * Site-wide header on the red Dex shell: compact signature, logo, menu and theme toggle.
  *
  * It is the banner landmark of every page and contains no heading: each page owns its single h1
  * through PageShell. The logo links home with the visible site name as its accessible name. The main
@@ -18,12 +18,7 @@ import { SITE_NAME } from "@/lib/constants";
 export function SiteHeader() {
     return (
         <header className="relative grid gap-1 px-2 pt-0.5 pb-4 lg:px-4">
-            <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5" aria-hidden="true">
-                    <i className="led led-red" />
-                    <i className="led led-yellow" />
-                    <i className="led led-green" />
-                </span>
+            <div className="flex justify-end">
                 <Signature className="text-shell-foreground" />
             </div>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 xl:grid-cols-[auto_1fr_auto]">

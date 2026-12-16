@@ -30,12 +30,7 @@ export function TeamCard({ members, ref }: TeamCardProps) {
             className="w-[640px] rounded-[2rem] bg-linear-to-b from-shell-top via-shell-mid to-shell-bottom p-4 font-sans text-shell-foreground"
         >
             <div className="flex items-center justify-between px-2 pb-3">
-                <div className="flex items-center gap-3">
-                    <span className="lens size-10" />
-                    <span className="led led-red" />
-                    <span className="led led-yellow" />
-                    <span className="led led-green" />
-                </div>
+                <span className="lens size-10" />
                 <p className="text-xl font-extrabold tracking-tight">Pokédex de poche</p>
             </div>
             <div className="rounded-3xl bg-background p-4 text-foreground">
