@@ -112,7 +112,9 @@ function buildChecks(
     add("primary on card (button edge)", t.primary, t.card, 3);
 
     // Tall grass: the marks of a rustling spot on every ground of the map
-    for (const ground of ["ground", "patch", "shade", "sand", "water", "path", "halo"]) {
+    const grounds = ["ground", "patch", "shade", "sand", "water", "path", "halo"];
+
+    for (const ground of [...grounds, "bright", "hollow", "highland", "shallow", "soil"]) {
         add(`meadow mark on ${ground}`, t["meadow-mark"], t[`meadow-${ground}`], 3);
     }
 

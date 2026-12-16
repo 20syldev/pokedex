@@ -5,10 +5,10 @@ import { join, resolve } from "node:path";
 import type {
     Ability,
     EggGroup,
+    EnglishPokemon,
     EvolutionChain,
     EvolutionNode,
     Generation,
-    Labels,
     Pokemon,
     PokemonColor,
     PokemonHabitat,
@@ -103,6 +103,8 @@ interface EvolutionChainApi {
     chain: ChainLinkApi;
 }
 
+type Language = "fr" | "en";
+
 interface NameLookup {
     items: Map<string, string>;
     moves: Map<string, string>;
@@ -111,12 +113,9 @@ interface NameLookup {
     species: Map<number, string>;
 }
 
-interface FrenchNames {
+interface Names {
     abilities: Map<string, string>;
     types: Map<string, string>;
-    colors: Map<string, string>;
-    habitats: Map<string, string>;
-    eggGroups: Map<string, string>;
     lookup: NameLookup;
 }
 
@@ -124,7 +123,7 @@ interface FrenchNames {
 const LAST_ID = 1025;
 
 // Politeness limits towards PokeAPI: parallel requests and retries with exponential backoff
-const CONCURRENCY = 8;
+const CONCURRENCY = 4;
 const MAX_ATTEMPTS = 6;
 const API_ROOT = "https://pokeapi.co/api/v2/";
 
@@ -227,21 +226,148 @@ const STAT_KEYS = [
     ["speed", "speed"],
 ] as const;
 
-const TIME_OF_DAY_LABELS: Record<string, string> = {
-    day: "de jour",
-    night: "de nuit",
-    dusk: "au cr\u00e9puscule",
-    "full-moon": "avec la pleine lune",
-};
+interface Phrasebook {
+    level: (level: number) => string;
+    item: string;
+    damage: (points: number) => string;
+    recoil: (points: number) => string;
+    useMove: (move: string, count: number | null | undefined) => string;
+    agileMove: (move: string, count: number | null | undefined) => string;
+    strongMove: (move: string, count: number | null | undefined) => string;
+    bisharp: (name: string) => string;
+    coins: (name: string) => string;
+    triggers: Record<string, string>;
+    times: Record<string, string>;
+    happiness: string;
+    affection: string;
+    beauty: string;
+    knownMove: (move: string) => string;
+    knownType: (type: string) => string;
+    steps: (steps: number) => string;
+    location: (place: string) => string;
+    held: (item: string) => string;
+    female: string;
+    male: string;
+    rain: string;
+    upsideDown: string;
+    rock: string;
+    attackHigher: string;
+    attackLower: string;
+    attackEqual: string;
+    partySpecies: (name: string) => string;
+    partyType: (type: string) => string;
+    trade: (name: string) => string;
+    nature: string;
+    levelUp: string;
+    byTime: string;
+    or: string;
+    breeding: string;
+}
 
-const TRIGGER_LABELS: Record<string, string> = {
-    trade: "\u00c9change",
-    shed: "Mue avec une place libre et une Pok\u00e9 Ball",
-    spin: "Tourner sur soi-m\u00eame avec une confiserie",
-    "tower-of-darkness": "Tour des T\u00e9n\u00e8bres",
-    "tower-of-waters": "Tour des Eaux",
-    "three-critical-hits": "3 coups critiques en un combat",
-    "meltan-candies": "400 Bonbons Meltan (Pok\u00e9mon GO)",
+// Words of the evolution rules in each language of the dataset
+const PHRASES: Record<Language, Phrasebook> = {
+    fr: {
+        level: (level) => `Niveau ${level}`,
+        item: "Objet",
+        damage: (points) => `Subir ${points} points de dégâts`,
+        recoil: (points) => `Subir ${points} points de recul`,
+        useMove: (move, count) => `Utiliser ${move}${count ? ` ${count} fois` : ""}`,
+        agileMove: (move, count) =>
+            `Utiliser ${move}${count ? ` ${count} fois` : ""} en Style Rapide`,
+        strongMove: (move, count) =>
+            `Utiliser ${move}${count ? ` ${count} fois` : ""} en Style Puissant`,
+        bisharp: (name) => `Vaincre 3 ${name} chefs de groupe`,
+        coins: (name) => `Collecter 999 Pièces de ${name}`,
+        triggers: {
+            trade: "Échange",
+            shed: "Mue avec une place libre et une Poké Ball",
+            spin: "Tourner sur soi-même avec une confiserie",
+            "tower-of-darkness": "Tour des Ténèbres",
+            "tower-of-waters": "Tour des Eaux",
+            "three-critical-hits": "3 coups critiques en un combat",
+            "meltan-candies": "400 Bonbons Meltan (Pokémon GO)",
+        },
+        times: {
+            day: "de jour",
+            night: "de nuit",
+            dusk: "au crépuscule",
+            "full-moon": "avec la pleine lune",
+        },
+        happiness: "Bonheur",
+        affection: "Affection",
+        beauty: "Beauté",
+        knownMove: (move) => `en connaissant ${move}`,
+        knownType: (type) => `en connaissant une capacité de type ${type}`,
+        steps: (steps) => `après ${steps} pas`,
+        location: (place) => `lieu : ${place}`,
+        held: (item) => `en tenant ${item}`,
+        female: "femelle",
+        male: "mâle",
+        rain: "sous la pluie",
+        upsideDown: "console retournée",
+        rock: "près d’un rocher spécial",
+        attackHigher: "Attaque supérieure à la Défense",
+        attackLower: "Attaque inférieure à la Défense",
+        attackEqual: "Attaque égale à la Défense",
+        partySpecies: (name) => `avec ${name} dans l’équipe`,
+        partyType: (type) => `avec un Pokémon de type ${type} dans l’équipe`,
+        trade: (name) => `contre ${name}`,
+        nature: "selon la nature",
+        levelUp: "Montée de niveau",
+        byTime: "selon l’heure",
+        or: " ou ",
+        breeding: "Reproduction",
+    },
+    en: {
+        level: (level) => `Level ${level}`,
+        item: "Item",
+        damage: (points) => `Take ${points} damage`,
+        recoil: (points) => `Take ${points} recoil damage`,
+        useMove: (move, count) => `Use ${move}${count ? ` ${count} times` : ""}`,
+        agileMove: (move, count) => `Use ${move}${count ? ` ${count} times` : ""} in Agile Style`,
+        strongMove: (move, count) => `Use ${move}${count ? ` ${count} times` : ""} in Strong Style`,
+        bisharp: (name) => `Defeat 3 ${name} leading a group`,
+        coins: (name) => `Collect 999 ${name} Coins`,
+        triggers: {
+            trade: "Trade",
+            shed: "Shed with a free slot and a Poké Ball",
+            spin: "Spin while holding a sweet",
+            "tower-of-darkness": "Tower of Darkness",
+            "tower-of-waters": "Tower of Waters",
+            "three-critical-hits": "3 critical hits in one battle",
+            "meltan-candies": "400 Meltan Candy (Pokémon GO)",
+        },
+        times: {
+            day: "during the day",
+            night: "at night",
+            dusk: "at dusk",
+            "full-moon": "under a full moon",
+        },
+        happiness: "Friendship",
+        affection: "Affection",
+        beauty: "Beauty",
+        knownMove: (move) => `knowing ${move}`,
+        knownType: (type) => `knowing a ${type}-type move`,
+        steps: (steps) => `after ${steps} steps`,
+        location: (place) => `at ${place}`,
+        held: (item) => `holding ${item}`,
+        female: "female",
+        male: "male",
+        rain: "in the rain",
+        upsideDown: "console held upside down",
+        rock: "near a special rock",
+        attackHigher: "Attack higher than Defense",
+        attackLower: "Attack lower than Defense",
+        attackEqual: "Attack equal to Defense",
+        partySpecies: (name) => `with ${name} in the party`,
+        partyType: (type) => `with a ${type}-type Pokémon in the party`,
+        trade: (name) => `for ${name}`,
+        nature: "depending on nature",
+        levelUp: "Level up",
+        byTime: "depending on the time of day",
+        or: " or ",
+        breeding: "Breeding",
+    },
 };
 
 // Forms tied to a region, whose evolution rules differ from the base species
@@ -293,7 +419,7 @@ async function getJson<T>(path: string): Promise<T> {
         try {
             const response = await fetch(`${API_ROOT}${path}`, {
                 signal: AbortSignal.timeout(30000),
-                headers: { Accept: "application/json" },
+                headers: { Accept: "application/json", "User-Agent": "pokedex-dataset-generator" },
             });
 
             if (response.status === 404) {
@@ -373,13 +499,14 @@ function prettifySlug(slug: string): string {
 }
 
 /**
- * Picks the French entry of a localised name list.
+ * Picks one language of a localised name list.
  *
  * @param names - The "names" array of a PokeAPI resource
- * @returns The French name, or undefined when the resource has none
+ * @param language - Wanted language
+ * @returns The name, or undefined when the resource has none
  */
-function frenchName(names: ApiName[]): string | undefined {
-    return names.find((entry) => entry.language.name === "fr")?.name;
+function localName(names: ApiName[], language: Language): string | undefined {
+    return names.find((entry) => entry.language.name === language)?.name;
 }
 
 /**
@@ -440,52 +567,54 @@ function lookupName(table: Map<string, string>, ref: NamedRef | null, kind: stri
 }
 
 /**
- * Builds the French label of one evolution rule, such as "Niveau 16" or "Pierre Feu".
+ * Builds the label of one evolution rule, such as "Niveau 16" or "Fire Stone".
  *
  * The trigger gives the headline (level, item, trade...), then every extra condition (time of
  * day, held item, known move, location...) is appended after a comma. Gender and time of day can
  * be left out when the caller merges rules that only differ by them.
  *
  * @param detail - One evolution_details entry of the API
- * @param lookup - French names of the items, moves, locations, types and species it may reference
- * @param parentName - French name of the species that evolves, used by a few special triggers
+ * @param lookup - Names of the items, moves, locations, types and species it may reference
+ * @param parentName - Name of the species that evolves, used by a few special triggers
  * @param omit - Conditions to leave out of the label
- * @returns The readable French label of the rule
+ * @param language - Language of the label and of the names in lookup
+ * @returns The readable label of the rule
  */
 function describeEvolution(
     detail: EvolutionDetailApi,
     lookup: NameLookup,
     parentName: string,
     omit: { gender: boolean; time: boolean },
+    language: Language,
 ): string {
+    const phrases = PHRASES[language];
     const trigger = detail.trigger.name;
     const move = lookupName(lookup.moves, detail.used_move ?? null, "move");
-    const times = detail.min_move_count ? ` ${detail.min_move_count} fois` : "";
     const heads: string[] = [];
     const extras: string[] = [];
 
     if (trigger === "level-up" || trigger === "in-battle-level-up") {
         if (detail.min_level !== null) {
-            heads.push(`Niveau ${detail.min_level}`);
+            heads.push(phrases.level(detail.min_level));
         }
     } else if (trigger === "use-item") {
-        heads.push(lookupName(lookup.items, detail.item, "item") || "Objet");
+        heads.push(lookupName(lookup.items, detail.item, "item") || phrases.item);
     } else if (trigger === "take-damage") {
-        heads.push(`Subir ${detail.min_damage_taken ?? 0} points de d\u00e9g\u00e2ts`);
+        heads.push(phrases.damage(detail.min_damage_taken ?? 0));
     } else if (trigger === "recoil-damage") {
-        heads.push(`Subir ${detail.min_damage_taken ?? 0} points de recul`);
+        heads.push(phrases.recoil(detail.min_damage_taken ?? 0));
     } else if (trigger === "use-move") {
-        heads.push(`Utiliser ${move}${times}`);
+        heads.push(phrases.useMove(move, detail.min_move_count));
     } else if (trigger === "agile-style-move") {
-        heads.push(`Utiliser ${move}${times} en Style Rapide`);
+        heads.push(phrases.agileMove(move, detail.min_move_count));
     } else if (trigger === "strong-style-move") {
-        heads.push(`Utiliser ${move}${times} en Style Puissant`);
+        heads.push(phrases.strongMove(move, detail.min_move_count));
     } else if (trigger === "three-defeated-bisharp") {
-        heads.push(`Vaincre 3 ${parentName} chefs de groupe`);
+        heads.push(phrases.bisharp(parentName));
     } else if (trigger === "gimmighoul-coins") {
-        heads.push(`Collecter 999 Pi\u00e8ces de ${parentName}`);
+        heads.push(phrases.coins(parentName));
     } else {
-        const label = TRIGGER_LABELS[trigger];
+        const label = phrases.triggers[trigger];
 
         if (!label) {
             fallbacks.push(`evolution trigger: ${trigger}`);
@@ -495,19 +624,19 @@ function describeEvolution(
     }
 
     if (detail.min_happiness !== null) {
-        extras.push("Bonheur");
+        extras.push(phrases.happiness);
     }
 
     if (detail.min_affection !== null) {
-        extras.push("Affection");
+        extras.push(phrases.affection);
     }
 
     if (detail.min_beauty !== null) {
-        extras.push("Beaut\u00e9");
+        extras.push(phrases.beauty);
     }
 
     if (detail.time_of_day && !omit.time && trigger !== "spin") {
-        const label = TIME_OF_DAY_LABELS[detail.time_of_day];
+        const label = phrases.times[detail.time_of_day];
 
         if (!label) {
             fallbacks.push(`time of day: ${detail.time_of_day}`);
@@ -517,75 +646,73 @@ function describeEvolution(
     }
 
     if (detail.known_move) {
-        extras.push(`en connaissant ${lookupName(lookup.moves, detail.known_move, "move")}`);
+        extras.push(phrases.knownMove(lookupName(lookup.moves, detail.known_move, "move")));
     }
 
     if (detail.known_move_type) {
-        const typeName = lookupName(lookup.types, detail.known_move_type, "type");
-        extras.push(`en connaissant une capacit\u00e9 de type ${typeName}`);
+        extras.push(phrases.knownType(lookupName(lookup.types, detail.known_move_type, "type")));
     }
 
     if (detail.min_steps) {
-        extras.push(`apr\u00e8s ${detail.min_steps} pas`);
+        extras.push(phrases.steps(detail.min_steps));
     }
 
     if (detail.location) {
-        extras.push(`lieu\u00a0: ${lookupName(lookup.locations, detail.location, "location")}`);
+        extras.push(phrases.location(lookupName(lookup.locations, detail.location, "location")));
     }
 
     if (detail.held_item && trigger !== "spin") {
-        extras.push(`en tenant ${lookupName(lookup.items, detail.held_item, "item")}`);
+        extras.push(phrases.held(lookupName(lookup.items, detail.held_item, "item")));
     }
 
     if (detail.gender === 1 && !omit.gender) {
-        extras.push("femelle");
+        extras.push(phrases.female);
     } else if (detail.gender === 2 && !omit.gender) {
-        extras.push("m\u00e2le");
+        extras.push(phrases.male);
     }
 
     if (detail.needs_overworld_rain) {
-        extras.push("sous la pluie");
+        extras.push(phrases.rain);
     }
 
     if (detail.turn_upside_down) {
-        extras.push("console retourn\u00e9e");
+        extras.push(phrases.upsideDown);
     }
 
     if (detail.near_special_rock) {
-        extras.push("pr\u00e8s d\u2019un rocher sp\u00e9cial");
+        extras.push(phrases.rock);
     }
 
     if (detail.relative_physical_stats === 1) {
-        extras.push("Attaque sup\u00e9rieure \u00e0 la D\u00e9fense");
+        extras.push(phrases.attackHigher);
     } else if (detail.relative_physical_stats === -1) {
-        extras.push("Attaque inf\u00e9rieure \u00e0 la D\u00e9fense");
+        extras.push(phrases.attackLower);
     } else if (detail.relative_physical_stats === 0) {
-        extras.push("Attaque \u00e9gale \u00e0 la D\u00e9fense");
+        extras.push(phrases.attackEqual);
     }
 
     if (detail.party_species) {
         const partner = lookup.species.get(idFromUrl(detail.party_species.url));
-        extras.push(`avec ${partner ?? detail.party_species.name} dans l\u2019\u00e9quipe`);
+        extras.push(phrases.partySpecies(partner ?? detail.party_species.name));
     }
 
     if (detail.party_type) {
-        const typeName = lookupName(lookup.types, detail.party_type, "type");
-        extras.push(`avec un Pok\u00e9mon de type ${typeName} dans l\u2019\u00e9quipe`);
+        extras.push(phrases.partyType(lookupName(lookup.types, detail.party_type, "type")));
     }
 
     if (detail.trade_species) {
         const partner = lookup.species.get(idFromUrl(detail.trade_species.url));
-        extras.push(`contre ${partner ?? detail.trade_species.name}`);
+        extras.push(phrases.trade(partner ?? detail.trade_species.name));
     }
 
     if (detail.allowed_natures && detail.allowed_natures.length > 0) {
-        extras.push("selon la nature");
+        extras.push(phrases.nature);
     }
 
     if (heads.length === 0) {
         const happy = detail.min_happiness !== null || detail.min_affection !== null;
 
-        return happy ? extras.join(", ") : ["Mont\u00e9e de niveau", ...extras].join(", ");
+        return happy ? extras.join(", ") : [phrases.levelUp, ...extras].join(", ");
     }
 
     return [...heads, ...extras].join(", ");
@@ -614,21 +741,23 @@ function selectDetails(details: EvolutionDetailApi[]): EvolutionDetailApi[] {
 }
 
 /**
- * Turns the evolution rules of one chain link into a single French label.
+ * Turns the evolution rules of one chain link into a single label.
  *
  * Identical labels are merged. Rules that only differ by gender (when both genders evolve to a
  * form of the same species) or by time of day are folded into the same sentence, and the
- * remaining distinct rules are joined with "ou".
+ * remaining distinct rules are joined with the word for "or".
  *
  * @param details - The evolution_details array of a chain link
- * @param lookup - French names used to build the labels
- * @param parentName - French name of the species that evolves
+ * @param lookup - Names used to build the labels
+ * @param parentName - Name of the species that evolves
+ * @param language - Language of the label
  * @returns The label, or undefined when the link has no rule at all
  */
 function describeLink(
     details: EvolutionDetailApi[],
     lookup: NameLookup,
     parentName: string,
+    language: Language,
 ): string | undefined {
     if (details.length === 0) {
         return undefined;
@@ -642,7 +771,7 @@ function describeLink(
     const label = (omitTime: boolean): string[] => [
         ...new Set(
             kept.map((detail) =>
-                describeEvolution(detail, lookup, parentName, { gender, time: omitTime }),
+                describeEvolution(detail, lookup, parentName, { gender, time: omitTime }, language),
             ),
         ),
     ];
@@ -652,10 +781,10 @@ function describeLink(
     const everyTimed = kept.every((detail) => detail.time_of_day !== "");
 
     if (everyTimed && full.length > 1 && withoutTime.length === 1) {
-        return cleanText(`${withoutTime[0]}, selon l\u2019heure`);
+        return cleanText(`${withoutTime[0]}, ${PHRASES[language].byTime}`);
     }
 
-    return cleanText(full.join(" ou "));
+    return cleanText(full.join(PHRASES[language].or));
 }
 
 /**
@@ -690,14 +819,16 @@ function collectReferences(link: ChainLinkApi, refs: Record<string, Set<string>>
  * Converts an API evolution link into a tree node, dropping species outside the dataset.
  *
  * @param link - API link whose species id must be within the national dex range
- * @param lookup - French names used to build the trigger labels
- * @param parentName - French name of the parent species, empty for the root of the chain
+ * @param lookup - Names used to build the trigger labels
+ * @param parentName - Name of the parent species, empty for the root of the chain
+ * @param language - Language of the trigger labels
  * @returns The node with its descendants, or null when the species is out of range
  */
 function buildNode(
     link: ChainLinkApi,
     lookup: NameLookup,
     parentName: string,
+    language: Language,
 ): EvolutionNode | null {
     const id = idFromUrl(link.species.url);
 
@@ -711,14 +842,14 @@ function buildNode(
     const children: EvolutionNode[] = [];
 
     for (const child of link.evolves_to) {
-        const node = buildNode(child, lookup, name);
+        const node = buildNode(child, lookup, name, language);
 
         if (node) {
             children.push(node);
         }
     }
 
-    const trigger = describeLink(link.evolution_details, lookup, parentName);
+    const trigger = describeLink(link.evolution_details, lookup, parentName, language);
 
     return trigger === undefined ? { id, children } : { id, trigger, children };
 }
@@ -731,16 +862,18 @@ function buildNode(
  * as is.
  *
  * @param root - Root node of a chain built from the API
+ * @param language - Language of the added label
  * @returns The same tree, or a tree with Manaphy as the root and Phione as its offspring
  */
-function fixBreedingChain(root: EvolutionNode): EvolutionNode {
+function fixBreedingChain(root: EvolutionNode, language: Language): EvolutionNode {
     const [only] = root.children;
 
     if (!only || root.children.length !== 1 || only.children.length > 0 || only.trigger) {
         return root;
     }
 
-    const offspring: EvolutionNode = { id: root.id, trigger: "Reproduction", children: [] };
+    const trigger = PHRASES[language].breeding;
+    const offspring: EvolutionNode = { id: root.id, trigger, children: [] };
 
     return { id: only.id, children: [offspring] };
 }
@@ -781,18 +914,23 @@ function parseGeneration(name: string): Generation {
 }
 
 /**
- * Fetches the French names of a list of resources of one kind, tolerating missing translations.
+ * Fetches the names of a list of resources of one kind, tolerating missing translations.
  *
  * @param kind - API endpoint, such as "item" or "ability"
  * @param slugs - English identifiers to resolve
- * @returns Map of identifier to French name, without the identifiers that have no French name
+ * @param language - Wanted language
+ * @returns Map of identifier to name, without the identifiers that have no name in the language
  */
-async function fetchFrenchNames(kind: string, slugs: string[]): Promise<Map<string, string>> {
+async function fetchNames(
+    kind: string,
+    slugs: string[],
+    language: Language = "fr",
+): Promise<Map<string, string>> {
     const table = new Map<string, string>();
 
     await mapPool(slugs, CONCURRENCY, async (slug) => {
         const resource = await getJson<NamedResourceApi>(`${kind}/${slug}`);
-        const name = frenchName(resource.names);
+        const name = localName(resource.names, language);
 
         if (name) {
             table.set(slug, name);
@@ -807,21 +945,21 @@ async function fetchFrenchNames(kind: string, slugs: string[]): Promise<Map<stri
  *
  * @param species - Species resource (names, genus, Pokedex entries, flags)
  * @param api - Pokemon resource of the default form (stats, types, abilities, size)
- * @param names - French names of abilities
+ * @param names - French names
  * @param evolution - Chain id, index and stage already computed for this species
  * @returns The Pokemon record matching the Pokemon interface
  */
 function buildPokemon(
     species: SpeciesApi,
     api: PokemonApi,
-    names: FrenchNames,
+    names: Names,
     evolution: { chain: number; index: number; stage: number },
 ): Pokemon {
     const id = species.id;
 
-    const name = frenchName(species.names) ?? species.name;
+    const name = localName(species.names, "fr") ?? species.name;
 
-    if (!frenchName(species.names)) {
+    if (!localName(species.names, "fr")) {
         fallbacks.push(`#${id} name: ${species.name}`);
     }
 
@@ -913,6 +1051,81 @@ function buildPokemon(
         ...(species.habitat ? { habitat: species.habitat.name as PokemonHabitat } : {}),
         evolution,
     };
+}
+
+/**
+ * Assembles the English texts of one Pokemon, the rest of its record is shared with French.
+ *
+ * @param species - Species resource
+ * @param api - Pokemon resource of the default form
+ * @param abilities - English names of abilities
+ * @returns Name, category, newest Pokedex entry and ability names in slot order
+ */
+function buildEnglish(
+    species: SpeciesApi,
+    api: PokemonApi,
+    abilities: Map<string, string>,
+): EnglishPokemon {
+    const genus = species.genera.find((entry) => entry.language.name === "en")?.genus ?? "";
+    const entries = species.flavor_text_entries.filter((entry) => entry.language.name === "en");
+    const main = entries.filter((entry) => entry.version.name !== "legends-arceus");
+    const pick = main.length > 0 ? main : entries;
+
+    return [
+        localName(species.names, "en") ?? prettifySlug(species.name),
+        cleanText(genus),
+        cleanText(pick[pick.length - 1]?.flavor_text ?? ""),
+        [...api.abilities]
+            .sort((a, b) => a.slot - b.slot)
+            .map((entry) => lookupName(abilities, entry.ability, "English ability")),
+    ];
+}
+
+/**
+ * Checks the English texts against the French dataset they overlay.
+ *
+ * @param pokemon - The Pokemon array
+ * @param chains - The evolution chains
+ * @param texts - English texts, in dex order
+ * @param triggers - English evolution rules, by the id of the evolved species
+ * @returns The list of problems, empty when every French text has its English one
+ */
+function verifyEnglish(
+    pokemon: Pokemon[],
+    chains: EvolutionChain[],
+    texts: EnglishPokemon[],
+    triggers: Record<string, string>,
+): string[] {
+    const problems: string[] = [];
+
+    if (texts.length !== pokemon.length) {
+        problems.push(`en: expected ${pokemon.length} Pokemon, got ${texts.length}`);
+    }
+
+    pokemon.forEach((entry, position) => {
+        const [name, genus, flavor, abilities] = texts[position] ?? ["", "", "", []];
+
+        if (!name.trim() || !genus.trim() || !flavor.trim()) {
+            problems.push(`en #${entry.id}: empty name, genus or flavor`);
+        }
+
+        if (abilities.length !== entry.abilities.length || abilities.some((a) => !a.trim())) {
+            problems.push(`en #${entry.id}: abilities differ from the French ones`);
+        }
+    });
+
+    // Checks that every French rule has its English one
+    const walk = (node: EvolutionNode): void => {
+        if (node.trigger && !triggers[node.id]) {
+            problems.push(`en #${node.id}: no evolution rule`);
+        }
+
+        node.children.forEach(walk);
+    };
+
+    chains.forEach((chain) => walk(chain.chain));
+
+    return problems;
 }
 
 /**
@@ -1155,13 +1368,15 @@ function printSummary(
 /**
  * Reads back the generated JSON files and returns their content and sizes.
  *
- * @param dataDir - Folder holding pokemon.json, evolutions.json and types.json
- * @returns The three datasets and the size in bytes of each file
+ * @param dataDir - Folder holding pokemon.json, evolutions.json, types.json and the en folder
+ * @returns The datasets and the size in bytes of each file
  */
 async function readDataset(dataDir: string): Promise<{
     pokemon: Pokemon[];
     chains: EvolutionChain[];
     typeNames: TypeNames;
+    texts: EnglishPokemon[];
+    triggers: Record<string, string>;
     sizes: Record<string, number>;
 }> {
     const sizes: Record<string, number> = {};
@@ -1178,18 +1393,19 @@ async function readDataset(dataDir: string): Promise<{
     const chains = await load<EvolutionChain[]>("evolutions.json");
     const typeNames = await load<TypeNames>("types.json");
 
-    await load<Labels>("labels.json");
+    const texts = await load<EnglishPokemon[]>("en/pokemon.json");
+    const triggers = await load<Record<string, string>>("en/evolutions.json");
 
-    return { pokemon, chains, typeNames, sizes };
+    return { pokemon, chains, typeNames, texts, triggers, sizes };
 }
 
 /**
  * Builds the whole dataset from PokeAPI and writes it, or only checks the existing files.
  *
  * Run it from the web folder, with Node 24 or later which strips TypeScript types natively and
- * needs no dependency: "node scripts/pokemon.ts" downloads everything (about 2000 requests, 8 at
+ * needs no dependency: "node scripts/pokemon.ts" downloads everything (about 3000 requests, 4 at
  * a time, retried with backoff) and rewrites data/pokemon.json, data/evolutions.json,
- * data/types.json and data/labels.json. Raw responses are cached in the folder given by the
+ * data/types.json and the English texts of data/en/. "--english" writes data/en/ alone. Raw responses are cached in the folder given by the
  * POKEAPI_CACHE environment variable (default: pokeapi-cache in the system temp dir), so a rerun
  * is cheap. "node scripts/pokemon.ts --check" skips the network and only validates the files
  * already in data/. The process exits with code 1 when the validation finds a problem.
@@ -1201,7 +1417,10 @@ async function main(): Promise<void> {
 
     if (process.argv.includes("--check")) {
         const dataset = await readDataset(dataDir);
-        const problems = verify(dataset.pokemon, dataset.chains, dataset.typeNames);
+        const problems = [
+            ...verify(dataset.pokemon, dataset.chains, dataset.typeNames),
+            ...verifyEnglish(dataset.pokemon, dataset.chains, dataset.texts, dataset.triggers),
+        ];
         printSummary(dataset.pokemon, dataset.chains, dataset.sizes, problems);
         process.exitCode = problems.length > 0 ? 1 : 0;
 
@@ -1279,49 +1498,42 @@ async function main(): Promise<void> {
             `${refs["move"]?.size} moves, ${refs["location"]?.size} locations`,
     );
 
-    const [abilities, types, colors, habitats, eggGroups, items, moves, locations] =
-        await Promise.all([
-            fetchFrenchNames("ability", [...abilityNames]),
-            fetchFrenchNames("type", TYPE_IDS),
-            fetchFrenchNames("pokemon-color", COLOR_IDS),
-            fetchFrenchNames("pokemon-habitat", HABITAT_IDS),
-            fetchFrenchNames("egg-group", EGG_GROUP_IDS),
-            fetchFrenchNames("item", [...(refs["item"] ?? [])]),
-            fetchFrenchNames("move", [...(refs["move"] ?? [])]),
-            fetchFrenchNames("location", [...(refs["location"] ?? [])]),
+    // Resolves every referenced name of one language
+    const fetchAll = async (language: Language) => {
+        const [abilities, types, items, moves, locations] = await Promise.all([
+            fetchNames("ability", [...abilityNames], language),
+            fetchNames("type", TYPE_IDS, language),
+            fetchNames("item", [...(refs["item"] ?? [])], language),
+            fetchNames("move", [...(refs["move"] ?? [])], language),
+            fetchNames("location", [...(refs["location"] ?? [])], language),
         ]);
+        const species = new Map<number, string>();
 
-    const speciesNames = new Map<number, string>();
-
-    for (const species of speciesList) {
-        speciesNames.set(species.id, frenchName(species.names) ?? species.name);
-    }
-
-    const names: FrenchNames = {
-        abilities,
-        types,
-        colors,
-        habitats,
-        eggGroups,
-        lookup: { items, moves, locations, types, species: speciesNames },
-    };
-
-    const chains: EvolutionChain[] = [];
-    const positionsByChain = new Map<number, Map<number, { index: number; stage: number }>>();
-
-    for (const apiChain of apiChains) {
-        const built = buildNode(apiChain.chain, names.lookup, "");
-
-        const node = built ? fixBreedingChain(built) : null;
-
-        if (!node) {
-            continue;
+        for (const entry of speciesList) {
+            species.set(entry.id, localName(entry.names, language) ?? entry.name);
         }
 
+        return { abilities, types, lookup: { items, moves, locations, types, species } };
+    };
+
+    const french: Names = await fetchAll("fr");
+    const english: Names = await fetchAll("en");
+
+    // Builds the chains with their rules written in one language
+    const buildChains = (names: Names, language: Language): EvolutionChain[] =>
+        apiChains.flatMap((apiChain) => {
+            const built = buildNode(apiChain.chain, names.lookup, "", language);
+
+            return built ? [{ id: apiChain.id, chain: fixBreedingChain(built, language) }] : [];
+        });
+
+    const chains = buildChains(french, "fr");
+    const positionsByChain = new Map<number, Map<number, { index: number; stage: number }>>();
+
+    for (const { id, chain } of chains) {
         const positions = new Map<number, { index: number; stage: number }>();
-        indexNode(node, 0, positions);
-        positionsByChain.set(apiChain.id, positions);
-        chains.push({ id: apiChain.id, chain: node });
+        indexNode(chain, 0, positions);
+        positionsByChain.set(id, positions);
     }
 
     const pokemon = speciesList.map((species, position) => {
@@ -1329,31 +1541,46 @@ async function main(): Promise<void> {
         const chain = idFromUrl(species.evolution_chain.url);
         const spot = positionsByChain.get(chain)?.get(species.id) ?? { index: 0, stage: 0 };
 
-        return buildPokemon(species, api, names, { chain, ...spot });
+        return buildPokemon(species, api, french, { chain, ...spot });
     });
 
-    const typeNames = Object.fromEntries(
-        TYPE_IDS.map((id) => [id, lookupName(types, { name: id, url: "" }, "type")]),
-    ) as TypeNames;
+    const texts = speciesList.map((species, position) =>
+        buildEnglish(species, apiList[position] as PokemonApi, english.abilities),
+    );
 
-    // Builds an id to French name record, in the order of the ids
-    const toRecord = (ids: string[], table: Map<string, string>, kind: string) =>
-        Object.fromEntries(ids.map((id) => [id, lookupName(table, { name: id, url: "" }, kind)]));
+    const triggers: Record<string, string> = {};
 
-    const labels = {
-        colors: toRecord(COLOR_IDS, colors, "color"),
-        habitats: toRecord(HABITAT_IDS, habitats, "habitat"),
-        eggGroups: toRecord(EGG_GROUP_IDS, eggGroups, "egg group"),
-    } as Labels;
+    // Records the rule of every evolved species of a tree
+    const collect = (node: EvolutionNode): void => {
+        if (node.trigger) {
+            triggers[node.id] = node.trigger;
+        }
 
-    await mkdir(dataDir, { recursive: true });
-    await writeFile(join(dataDir, "pokemon.json"), JSON.stringify(pokemon));
-    await writeFile(join(dataDir, "evolutions.json"), JSON.stringify(chains));
-    await writeFile(join(dataDir, "types.json"), JSON.stringify(typeNames));
-    await writeFile(join(dataDir, "labels.json"), JSON.stringify(labels));
+        node.children.forEach(collect);
+    };
+
+    buildChains(english, "en").forEach((entry) => collect(entry.chain));
+
+    await mkdir(join(dataDir, "en"), { recursive: true });
+    await writeFile(join(dataDir, "en", "pokemon.json"), JSON.stringify(texts));
+    await writeFile(join(dataDir, "en", "evolutions.json"), JSON.stringify(triggers));
+
+    // The French files are left as they are when only the English ones are wanted
+    if (!process.argv.includes("--english")) {
+        const typeNames = Object.fromEntries(
+            TYPE_IDS.map((id) => [id, lookupName(french.types, { name: id, url: "" }, "type")]),
+        ) as TypeNames;
+
+        await writeFile(join(dataDir, "pokemon.json"), JSON.stringify(pokemon));
+        await writeFile(join(dataDir, "evolutions.json"), JSON.stringify(chains));
+        await writeFile(join(dataDir, "types.json"), JSON.stringify(typeNames));
+    }
 
     const dataset = await readDataset(dataDir);
-    const problems = verify(dataset.pokemon, dataset.chains, dataset.typeNames);
+    const problems = [
+        ...verify(dataset.pokemon, dataset.chains, dataset.typeNames),
+        ...verifyEnglish(dataset.pokemon, dataset.chains, dataset.texts, dataset.triggers),
+    ];
     printSummary(dataset.pokemon, dataset.chains, dataset.sizes, problems);
     process.exitCode = problems.length > 0 ? 1 : 0;
 }
