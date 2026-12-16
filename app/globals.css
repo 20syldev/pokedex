@@ -3,6 +3,16 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant short (@media (max-height: 30rem) and (orientation: landscape));
+/* Phones by width, or by height when held sideways below the desktop layout */
+@custom-variant compact {
+    @media (width < 30rem) {
+        @slot;
+    }
+
+    @media (max-height: 30rem) and (orientation: landscape) and (width < 64rem) {
+        @slot;
+    }
+}
 
 :root {
     --radius: 1rem;
