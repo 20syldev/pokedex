@@ -50,7 +50,7 @@ export function PokemonCard({
             href={href ?? `/pokemon/${id}/`}
             data-type={types[0]}
             className={cn(
-                "group lift dex-tint @container relative flex min-h-38 flex-col items-center overflow-hidden rounded-2xl border shadow-card transition-[translate,scale,border-color] hover:border-type-text",
+                "group lift dex-tint @container relative flex min-h-38 flex-col items-center overflow-hidden rounded-2xl border shadow-card transition-[translate,scale,box-shadow,border-color] hover:border-type-text",
                 className,
             )}
         >

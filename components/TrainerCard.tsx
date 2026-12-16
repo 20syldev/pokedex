@@ -72,7 +72,7 @@ export function TrainerCard({ compact = false }: TrainerCardProps) {
                     href={AUTHOR.url}
                     target="_blank"
                     rel="noopener"
-                    className="lift group trainer-frame inline-flex rounded-full shadow-card transition-[translate,scale]"
+                    className="lift group trainer-frame inline-flex rounded-full shadow-card transition-[translate,scale,box-shadow]"
                 >
                     <span className="trainer-face flex min-h-12 items-center gap-3 rounded-full py-0.5 pr-4 pl-1">
                         <Logo className="size-11 transition-[rotate,scale] duration-200 group-hover:tilt group-hover:zoom-art group-focus-visible:tilt" />

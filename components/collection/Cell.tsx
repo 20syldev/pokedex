@@ -39,7 +39,7 @@ export function Cell({ entry, status, copies }: CellProps) {
             href={`/pokemon/${id}/`}
             data-type={types[0]}
             className={cn(
-                "group lift relative flex min-h-44 w-full flex-col items-center gap-1 rounded-2xl border p-2 pt-7 text-center shadow-card transition-[translate,scale,border-color] hover:border-type-text",
+                "group lift relative flex min-h-44 w-full flex-col items-center gap-1 rounded-2xl border p-2 pt-7 text-center shadow-card transition-[translate,scale,box-shadow,border-color] hover:border-type-text",
                 status === "caught" ? "dex-tint" : "bg-card",
                 status === "unseen" && "border-dashed",
             )}
