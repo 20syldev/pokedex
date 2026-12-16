@@ -943,6 +943,11 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
 .field-error { font-size: 0.8125rem; font-weight: 600; color: var(--accent); }
 .account-notice strong { color: var(--ink); }
 
+/* Administration (account.php?admin): the column of the account pages is too narrow for two cards side by side */
+.account .saved-teams { grid-template-columns: minmax(0, 1fr); }
+.account .saved-team-head { flex-wrap: wrap; }
+.account .box-title { overflow-wrap: anywhere; }
+
 /* ---------- Saved teams (my-teams.php) ---------- */
 .saved-teams { display: grid; gap: 14px; }
 .saved-team {
