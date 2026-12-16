@@ -4,7 +4,7 @@ require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/account.php';
 
 // Day the texts of this page last changed: to move with any edit of the policy.* keys
-const PRIVACY_UPDATED = '2026-12-16';
+const PRIVACY_UPDATED = '2026-12-17';
 
 $pageTitle = t('title.privacy');
 require __DIR__ . '/../partials/header.php';
@@ -67,6 +67,7 @@ require __DIR__ . '/../partials/header.php';
       <li><?= te('policy.retention.account') ?></li>
       <li><?= te('policy.retention.anonymous') ?></li>
       <li><?= te('policy.retention.login') ?></li>
+      <li><?= te('policy.retention.nightly') ?></li>
       <li><?= te('policy.retention.attempts') ?></li>
       <li><?= te('policy.retention.logs') ?></li>
       <li><?= te('policy.retention.backups') ?></li>
