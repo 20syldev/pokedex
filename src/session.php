@@ -257,15 +257,19 @@ function dropAccountSessions(int $accountId): void
 }
 
 /**
- * Counts login attempts per username, known or not. Names share 4096 files so a flood cannot fill the storage.
+ * Counts password attempts per name, known or not. Usernames share 4096 files so a flood cannot fill the storage.
  *
- * @param username - Typed username
+ * @param username - Typed username, or a counter name holding ":", which gets a file of its own
  * @param change - Number added to the counter, negative to give one back
  * @returns Attempts in the current window
  */
 function countLoginAttempts(string $username, int $change): int
 {
-    $file = @fopen(sessionDirectory() . '/tries_' . substr(hash('sha256', strtolower($username)), 0, 3), 'c+');
+    $hash = hash('sha256', strtolower($username));
+
+    // Only the application makes a name with ":", so its file cannot be filled from the login page nor by a flood
+    $bucket = str_contains($username, ':') ? $hash : substr($hash, 0, 3);
+    $file = @fopen(sessionDirectory() . '/tries_' . $bucket, 'c+');
     // No counter, no login: a full storage must not open the way to endless guessing.
     if ($file === false) {
         return PHP_INT_MAX;
