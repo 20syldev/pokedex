@@ -244,7 +244,14 @@ button { cursor: pointer; }
   color: #ffffff;
   --focus: #ffffff;
 }
-.dock-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+/* Equal columns: three tabs, or four with the account tab (POKEDEX_ACCOUNTS=1). */
+.dock-list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+/* Four tabs and enlarged text: two rows once four columns get too narrow for the labels */
+.dock { container: dock / inline-size; }
+@container dock (max-width: 18.5rem) {
+  .dock-list:has(> li:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.dock-list:has(> li:nth-child(4)) .dock-label { max-width: 100%; overflow-wrap: anywhere; }
 .dock-link {
   position: relative;
   display: flex;
@@ -280,6 +287,8 @@ button { cursor: pointer; }
   font-variant-numeric: tabular-nums;
 }
 .dock-link[aria-current="page"] .dock-count { background: #fde8eb; color: #a30622; }
+/* Four tabs at 320 px: a tighter counter stays inside its tab. :where() lets the desktop rule below still win. */
+:where(.dock-list:has(> li:nth-child(4))) .dock-count { left: calc(50% + 5px); padding: 0 5px; }
 
 /* ---------- Dex shell: the red device body that holds a header and a cream panel ---------- */
 .shell {
@@ -882,8 +891,10 @@ button { cursor: pointer; }
 .summary-empty strong { color: var(--ink); font-size: 1.0625rem; }
 .summary-types { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 
-.team-form label { font-size: 0.8125rem; font-weight: 600; }
-.team-form input {
+.team-form label,
+.account-form label { font-size: 0.8125rem; font-weight: 600; }
+.team-form input,
+.account-form input {
   width: 100%;
   min-height: 48px;
   padding: 0 16px;
@@ -894,9 +905,21 @@ button { cursor: pointer; }
   font-size: 1rem;
 }
 .team-form input::placeholder { color: var(--muted); opacity: 1; }
-.team-form input:user-invalid { border-color: var(--red); }
+.team-form input:user-invalid,
+.account-form input:user-invalid { border-color: var(--red); }
 .hint { font-size: 0.8125rem; color: var(--muted); }
 .team-saved-link { text-align: center; }
+
+/* ---------- Accounts (register.php, login.php, account.php), only with POKEDEX_ACCOUNTS=1 ---------- */
+.account { width: 100%; max-width: 32rem; margin: 0 auto; grid-template-columns: minmax(0, 1fr); }
+.account .toast { margin: 0; }
+.account .status { margin: 0; }
+.account-form .button { width: 100%; }
+.form-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+/* An error is said in words ("Erreur :"), not by the color alone (WCAG 1.4.1). --accent: 6:1 or more on paper. */
+.account-form input[aria-invalid="true"] { border: 2px solid var(--accent); }
+.field-error { font-size: 0.8125rem; font-weight: 600; color: var(--accent); }
+.account-notice strong { color: var(--ink); }
 
 /* ---------- Saved teams (my-teams.php) ---------- */
 .saved-teams { display: grid; gap: 14px; }
@@ -1366,7 +1389,7 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
 @media (forced-colors: active) {
   .skip-link, .button, .glass, .chip, .sort-button, .search, .dock-link,
   .type-pill, .card, .slot, .slot-pick, .card-box, .saved-team, .saved-team-members li, .saved-team-count,
-  .team-form input, .toast, .no-pill, .dock-count, .slot-remove::before, .slot-empty::before {
+  .team-form input, .account-form input, .toast, .no-pill, .dock-count, .slot-remove::before, .slot-empty::before {
     border: 1px solid CanvasText;
   }
   .button:disabled { border-color: GrayText; color: GrayText; }
