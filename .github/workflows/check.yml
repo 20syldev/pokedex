@@ -37,7 +37,5 @@ jobs:
       - name: Contrastes des tokens
         run: npm run contrast
 
-      - name: Build statique (avec le préfixe GitHub Pages)
+      - name: Build statique
         run: npm run build
-        env:
-          NEXT_PUBLIC_BASE_PATH: /pokedex
