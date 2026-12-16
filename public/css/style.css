@@ -1528,6 +1528,8 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 }
 
 /* ---------- Desktop layouts: pages designed for the width, nothing below 1024 px changes ---------- */
+/* Parts that only one of the two layouts shows */
+.account-wide, .account-teams { display: none; }
 .account > .stack { grid-template-columns: minmax(0, 1fr); }
 
 @media (min-width: 1024px) {
@@ -1562,6 +1564,53 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   /* A link set against the left edge: its text lines up with what stands above it, the red block spills out */
   .account-auth .link-row, .account-confirm > .team-saved-link > .link-row, .account-home .link-row, .account-admin > .team-saved-link > .link-row,
   .panel:has(.saved-team:nth-child(3)) > .team-saved-link > .link-row { margin-left: -12px; }
+  .account-confirm { max-width: 34rem; }
+  .account-confirm > .card-box { padding: 24px; }
+
+  /* Account: who is signed in on the left, the teams on the right, deletion apart underneath.
+     The two columns wrap when enlarged text leaves them no room */
+  .account-home { container: account / inline-size; display: flex; flex-wrap: wrap; align-items: flex-start; max-width: none; gap: 20px 24px; }
+  .account-home > .toast, .account-delete { flex-basis: 100%; }
+  .account-home > .stack { flex: 1 1 20rem; min-width: 0; }
+  .account-narrow { display: none; }
+  .account-wide { display: block; }
+  .account-home .link-row { justify-self: start; }
+  .account-teams { display: grid; flex: 999 1 24rem; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; min-width: 0; }
+  .account-teams-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 0 4px; }
+  .account-team-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 12px; }
+  .account-team-list .saved-team { grid-template-rows: auto 1fr; gap: 10px; padding: 16px; }
+  .account-team-list .saved-team-name, .account-admin .saved-team-name { font-size: 1.0625rem; }
+  .account-team-list .saved-team-head, .account-admin .saved-team-head { flex-wrap: nowrap; }
+  .account-team-list .saved-team-head > div, .account-admin .saved-team-head > div { min-width: 0; }
+  .account-team-members { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; align-self: start; }
+  .account-team-members img { display: block; width: 100%; max-width: 56px; height: auto; aspect-ratio: 1; margin: 0 auto; }
+  .account-delete { margin-top: 12px; padding: 24px; }
+  .account-delete > .hint { max-width: 34rem; }
+  .account-delete > .form-field { align-self: start; max-width: 24rem; }
+  /* Measured in rem: two columns only while the text leaves room for both */
+  @container account (min-width: 48rem) {
+    .account-delete { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: 48px; }
+    .account-delete > .box-title { grid-area: 1 / 1; }
+    .account-delete > .hint { grid-area: 2 / 1 / span 2; }
+    .account-delete > .form-field { grid-area: 1 / 2 / span 2; }
+    .account-delete > .button { grid-area: 3 / 2; }
+  }
+
+  /* With one team or none, the page is narrower and the teams column is as tall as the identity beside it */
+  .account-few { max-width: 54rem; }
+  .account-few > .account-teams { grid-template-rows: auto 1fr auto; align-self: stretch; }
+  .account-few .account-team-list { grid-template-columns: minmax(0, 1fr); }
+  .account-few .account-team-list .saved-team { grid-template-rows: auto 1fr; }
+  .account-few .account-team-members { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-self: stretch; gap: 8px; }
+  .account-few .account-team-members li { width: calc((100% - 16px) / 3); }
+  .account-few .account-team-members img { max-width: 112px; }
+  .account-no-team { place-content: center; justify-items: center; text-align: center; }
+
+  /* Administration: the counts on one line, the accounts side by side */
+  .account-admin { max-width: none; }
+  .account-admin > .card-box { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 32px; padding: 16px 20px; }
+  .account-admin .saved-teams { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 14px; }
+  .account-admin .saved-team { grid-template-rows: 1fr auto; align-content: stretch; padding: 16px; }
 
   /* Without a margin beside the page, the "i" button stands in the foot of the shell and scrolls with it */
   .app { position: relative; }

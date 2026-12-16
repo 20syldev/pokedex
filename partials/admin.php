@@ -53,7 +53,7 @@ if ($posted && $target !== null) {
 $pageTitle = t('admin.title');
 require __DIR__ . '/header.php';
 ?>
-<div class="account stack">
+<div class="account stack <?= $target !== null ? 'account-confirm' : 'account-admin' ?>">
 <?php if ($target !== null): ?>
   <form class="account-form card-box" method="post" action="dex-api/site/account.php?admin">
     <h2 class="box-title"><?= te('admin.heading', ['name' => $target['username']]) ?></h2>
