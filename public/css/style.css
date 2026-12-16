@@ -1528,6 +1528,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 }
 
 /* ---------- Desktop layouts: pages designed for the width, nothing below 1024 px changes ---------- */
+.account > .stack { grid-template-columns: minmax(0, 1fr); }
 
 @media (min-width: 1024px) {
   /* The shell reaches the bottom of the window, whatever the page holds */
@@ -1550,6 +1551,17 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .topbar-team > .strip { grid-area: 1 / 2; }
   .topbar-team .brandrow > .glass { display: none; }
   .topbar-team .brand-text { flex: 0 1 auto; }
+
+  /* Sign in and register: the form beside what the site keeps */
+  .account-auth { max-width: 60rem; grid-template-columns: minmax(0, 26rem) minmax(0, 28rem); justify-content: center; align-items: start; column-gap: 48px; }
+  .account-auth > .toast { grid-column: 1 / -1; }
+  .account-auth .account-form { gap: 16px; padding: 24px; }
+  .account-auth > .account-notice { align-self: stretch; padding: 24px 0 8px 40px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+  .account-auth .account-notice .hint { font-size: 0.9375rem; line-height: 1.65; }
+  .account-auth .team-saved-link, .account-confirm > .team-saved-link, .account-home .team-saved-link, .account-admin > .team-saved-link { text-align: left; }
+  /* A link set against the left edge: its text lines up with what stands above it, the red block spills out */
+  .account-auth .link-row, .account-confirm > .team-saved-link > .link-row, .account-home .link-row, .account-admin > .team-saved-link > .link-row,
+  .panel:has(.saved-team:nth-child(3)) > .team-saved-link > .link-row { margin-left: -12px; }
 
   /* Without a margin beside the page, the "i" button stands in the foot of the shell and scrolls with it */
   .app { position: relative; }

@@ -58,7 +58,7 @@ $firstError = array_key_first($errors);
 $pageTitle = t('title.register');
 require __DIR__ . '/../partials/header.php';
 ?>
-<div class="account stack">
+<div class="account stack account-auth">
   <?php if (isset($_GET['deleted'])): ?>
     <p class="toast" role="status"><?= te('register.deleted') ?></p>
   <?php endif; ?>
@@ -72,41 +72,43 @@ require __DIR__ . '/../partials/header.php';
     <p class="toast toast-error" role="alert"><?= htmlspecialchars($errors['form']) ?></p>
   <?php endif; ?>
 
-  <form class="account-form card-box" method="post" action="dex-api/site/register.php">
-    <h2 class="box-title"><?= te('register.heading') ?></h2>
-    <?= csrfField() ?>
+  <div class="stack">
+    <form class="account-form card-box" method="post" action="dex-api/site/register.php">
+      <h2 class="box-title"><?= te('register.heading') ?></h2>
+      <?= csrfField() ?>
 
-    <div class="form-field">
-      <label for="username"><?= te('login.username') ?></label>
-      <input id="username" name="username" type="text" value="<?= htmlspecialchars($username) ?>" minlength="3" maxlength="20" required autocomplete="username" autocapitalize="off" spellcheck="false" aria-describedby="username-hint<?= isset($errors['username']) ? ' username-error' : '' ?>"<?= isset($errors['username']) ? ' aria-invalid="true"' : '' ?><?= $firstError === 'username' ? ' autofocus' : '' ?>>
-      <p id="username-hint" class="hint"><?= te('register.usernameRule') ?></p>
-      <?php if (isset($errors['username'])): ?>
-        <p id="username-error" class="field-error"><?= te('common.error', ['message' => $errors['username']]) ?></p>
-      <?php endif; ?>
-    </div>
+      <div class="form-field">
+        <label for="username"><?= te('login.username') ?></label>
+        <input id="username" name="username" type="text" value="<?= htmlspecialchars($username) ?>" minlength="3" maxlength="20" required autocomplete="username" autocapitalize="off" spellcheck="false" aria-describedby="username-hint<?= isset($errors['username']) ? ' username-error' : '' ?>"<?= isset($errors['username']) ? ' aria-invalid="true"' : '' ?><?= $firstError === 'username' ? ' autofocus' : '' ?>>
+        <p id="username-hint" class="hint"><?= te('register.usernameRule') ?></p>
+        <?php if (isset($errors['username'])): ?>
+          <p id="username-error" class="field-error"><?= te('common.error', ['message' => $errors['username']]) ?></p>
+        <?php endif; ?>
+      </div>
 
-    <div class="form-field">
-      <label for="password"><?= te('login.password') ?></label>
-      <!-- No maxlength: the browser would cut a long pasted password without saying so. -->
-      <input id="password" name="password" type="password" minlength="<?= PASSWORD_MIN ?>" required autocomplete="new-password" aria-describedby="password-hint<?= isset($errors['password']) ? ' password-error' : '' ?>"<?= isset($errors['password']) ? ' aria-invalid="true"' : '' ?><?= $firstError === 'password' ? ' autofocus' : '' ?>>
-      <p id="password-hint" class="hint"><?= te('register.passwordRange', ['min' => PASSWORD_MIN, 'max' => PASSWORD_MAX]) ?></p>
-      <?php if (isset($errors['password'])): ?>
-        <p id="password-error" class="field-error"><?= te('common.error', ['message' => $errors['password']]) ?></p>
-      <?php endif; ?>
-    </div>
+      <div class="form-field">
+        <label for="password"><?= te('login.password') ?></label>
+        <!-- No maxlength: the browser would cut a long pasted password without saying so. -->
+        <input id="password" name="password" type="password" minlength="<?= PASSWORD_MIN ?>" required autocomplete="new-password" aria-describedby="password-hint<?= isset($errors['password']) ? ' password-error' : '' ?>"<?= isset($errors['password']) ? ' aria-invalid="true"' : '' ?><?= $firstError === 'password' ? ' autofocus' : '' ?>>
+        <p id="password-hint" class="hint"><?= te('register.passwordRange', ['min' => PASSWORD_MIN, 'max' => PASSWORD_MAX]) ?></p>
+        <?php if (isset($errors['password'])): ?>
+          <p id="password-error" class="field-error"><?= te('common.error', ['message' => $errors['password']]) ?></p>
+        <?php endif; ?>
+      </div>
 
-    <div class="form-field">
-      <label for="confirmation"><?= te('register.confirm') ?></label>
-      <input id="confirmation" name="confirmation" type="password" required autocomplete="new-password"<?= isset($errors['confirmation']) ? ' aria-invalid="true" aria-describedby="confirmation-error"' : '' ?><?= $firstError === 'confirmation' ? ' autofocus' : '' ?>>
-      <?php if (isset($errors['confirmation'])): ?>
-        <p id="confirmation-error" class="field-error"><?= te('common.error', ['message' => $errors['confirmation']]) ?></p>
-      <?php endif; ?>
-    </div>
+      <div class="form-field">
+        <label for="confirmation"><?= te('register.confirm') ?></label>
+        <input id="confirmation" name="confirmation" type="password" required autocomplete="new-password"<?= isset($errors['confirmation']) ? ' aria-invalid="true" aria-describedby="confirmation-error"' : '' ?><?= $firstError === 'confirmation' ? ' autofocus' : '' ?>>
+        <?php if (isset($errors['confirmation'])): ?>
+          <p id="confirmation-error" class="field-error"><?= te('common.error', ['message' => $errors['confirmation']]) ?></p>
+        <?php endif; ?>
+      </div>
 
-    <button type="submit" class="button"><?= te('register.submit') ?></button>
-  </form>
+      <button type="submit" class="button"><?= te('register.submit') ?></button>
+    </form>
 
-  <p class="team-saved-link"><a class="link-row" href="login"><?= te('register.existing') ?></a></p>
+    <p class="team-saved-link"><a class="link-row" href="login"><?= te('register.existing') ?></a></p>
+  </div>
   <?php require __DIR__ . '/../partials/privacy.php'; ?>
 </div>
 <?php require __DIR__ . '/../partials/footer.php'; ?>

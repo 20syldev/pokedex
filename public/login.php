@@ -49,7 +49,7 @@ $fieldState = $badCredentials ? ' aria-invalid="true" aria-describedby="login-er
 $pageTitle = t('title.login');
 require __DIR__ . '/../partials/header.php';
 ?>
-<div class="account stack">
+<div class="account stack account-auth">
   <?php if (isset($_GET['bye'])): ?>
     <p class="toast" role="status"><?= te('login.bye') ?></p>
   <?php endif; ?>
@@ -60,27 +60,29 @@ require __DIR__ . '/../partials/header.php';
     <p class="toast" role="status"><?= te('login.draft') ?></p>
   <?php endif; ?>
 
-  <form class="account-form card-box" method="post" action="dex-api/site/login.php">
-    <h2 class="box-title"><?= te('login.heading') ?></h2>
-    <?= csrfField() ?>
-    <?php if ($error !== null): ?>
-      <p id="login-error" class="toast toast-error" role="alert"><?= htmlspecialchars($error) ?></p>
-    <?php endif; ?>
+  <div class="stack">
+    <form class="account-form card-box" method="post" action="dex-api/site/login.php">
+      <h2 class="box-title"><?= te('login.heading') ?></h2>
+      <?= csrfField() ?>
+      <?php if ($error !== null): ?>
+        <p id="login-error" class="toast toast-error" role="alert"><?= htmlspecialchars($error) ?></p>
+      <?php endif; ?>
 
-    <div class="form-field">
-      <label for="username"><?= te('login.username') ?></label>
-      <input id="username" name="username" type="text" value="<?= htmlspecialchars($username) ?>" maxlength="20" required autocomplete="username" autocapitalize="off" spellcheck="false"<?= $fieldState ?><?= $badCredentials ? ' autofocus' : '' ?>>
-    </div>
+      <div class="form-field">
+        <label for="username"><?= te('login.username') ?></label>
+        <input id="username" name="username" type="text" value="<?= htmlspecialchars($username) ?>" maxlength="20" required autocomplete="username" autocapitalize="off" spellcheck="false"<?= $fieldState ?><?= $badCredentials ? ' autofocus' : '' ?>>
+      </div>
 
-    <div class="form-field">
-      <label for="password"><?= te('login.password') ?></label>
-      <input id="password" name="password" type="password" required autocomplete="current-password"<?= $fieldState ?>>
-    </div>
+      <div class="form-field">
+        <label for="password"><?= te('login.password') ?></label>
+        <input id="password" name="password" type="password" required autocomplete="current-password"<?= $fieldState ?>>
+      </div>
 
-    <button type="submit" class="button"><?= te('login.heading') ?></button>
-  </form>
+      <button type="submit" class="button"><?= te('login.heading') ?></button>
+    </form>
 
-  <p class="team-saved-link"><a class="link-row" href="register"><?= te('title.register') ?></a></p>
+    <p class="team-saved-link"><a class="link-row" href="register"><?= te('title.register') ?></a></p>
+  </div>
   <?php require __DIR__ . '/../partials/privacy.php'; ?>
 </div>
 <?php require __DIR__ . '/../partials/footer.php'; ?>
