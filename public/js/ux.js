@@ -147,9 +147,9 @@
   }
 
   function syncTitle(name) {
-    if (name === 'detail' && currentPokemon) document.title = `${currentPokemon.name} | Pokédex`;
-    else if (name === 'team') document.title = 'Mon équipe | Pokédex';
-    else document.title = 'Pokédex';
+    if (name === 'detail' && currentPokemon) document.title = `${currentPokemon.name} | Pokédex de poche`;
+    else if (name === 'team') document.title = 'Mon équipe | Pokédex de poche';
+    else document.title = 'Pokédex de poche';
   }
 
   // ---------- History: the back button of the phone closes the page that was opened ----------

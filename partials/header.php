@@ -19,7 +19,7 @@ if (accountsEnabled()) {
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#dc0a2d" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#7a0418" media="(prefers-color-scheme: dark)">
-  <title><?= htmlspecialchars($pageTitle) ?> | Pokédex</title>
+  <title><?= htmlspecialchars($pageTitle) ?> | Pokédex de poche</title>
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="preload" href="css/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="css/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
