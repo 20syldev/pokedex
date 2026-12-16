@@ -9,6 +9,9 @@
   const listElement = $('#pokemon-list');
   const views = [...document.querySelectorAll('.view')];
 
+  // iOS Safari applies the :active styles only when the page listens for touches.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+
   /** Announces a short message to screen readers without moving the focus. */
   let liveTimer = 0;
   function announce(text) {

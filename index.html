@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#dc0a2d" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#7a0418" media="(prefers-color-scheme: dark)">
   <title>Pokédex</title>
+  <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="preload" href="css/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="css/fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
@@ -56,16 +57,15 @@
           <header class="topbar" role="banner">
             <div class="strip">
               <span class="leds" aria-hidden="true"><i class="led led-r"></i><i class="led led-y"></i><i class="led led-g"></i></span>
-              <a class="byline" href="https://sylvain.sh">Conçu par <strong>Sylvain L.</strong></a>
+              <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener">Conçu par <strong>Sylvain L.</strong><span class="visually-hidden"> (nouvel onglet)</span></a>
             </div>
             <div class="brandrow">
-              <svg class="lens" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-                <defs><clipPath id="ball-clip"><circle cx="32" cy="32" r="28"/></clipPath></defs>
-                <g clip-path="url(#ball-clip)"><rect width="64" height="32" fill="#ff4b63"/><rect y="32" width="64" height="32" fill="#ffffff"/></g>
-                <rect x="4" y="29" width="56" height="6" fill="#1d1a1c"/>
-                <circle cx="32" cy="32" r="28" fill="none" stroke="#1d1a1c" stroke-width="4"/>
-                <circle cx="32" cy="32" r="9" fill="#ffffff" stroke="#1d1a1c" stroke-width="4"/>
-                <circle cx="32" cy="32" r="3.5" fill="#1d1a1c"/>
+              <svg class="lens" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <circle cx="16" cy="16" r="14" fill="#ffffff"/>
+                <path d="M2 16a14 14 0 0 1 28 0Z" fill="#dc0a2d"/>
+                <circle cx="16" cy="16" r="14" fill="none" stroke="#1d1a1c" stroke-width="3"/>
+                <path d="M2 16h28" stroke="#1d1a1c" stroke-width="3"/>
+                <circle cx="16" cy="16" r="5" fill="#ffffff" stroke="#1d1a1c" stroke-width="3"/>
               </svg>
               <div class="brand-text">
                 <h1 id="list-title" class="brand-name">Pokédex</h1>
@@ -105,7 +105,6 @@
             <div class="photo" aria-hidden="true">SL</div>
             <div>
               <p class="trainer-name">Sylvain L.</p>
-              <p class="trainer-handle">sylvain.sh</p>
             </div>
           </div>
           <dl class="t-fields">
@@ -114,7 +113,7 @@
             <div><dt>Région</dt><dd>Kanto · 151</dd></div>
           </dl>
           <div class="trainer-act">
-            <a class="button button-ink" href="https://sylvain.sh">Voir mon site <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
+            <a class="button button-ink" href="https://sylvain.sh" target="_blank" rel="noopener">Voir mon site<span class="visually-hidden"> (nouvel onglet)</span> <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"></path></svg></a>
           </div>
         </aside>
       </section>
@@ -126,7 +125,7 @@
             <div class="wm-clip"><svg class="detail-watermark" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h7M15 12h7"></path><circle cx="12" cy="12" r="3.2"></circle></svg></div>
             <div class="strip">
               <span class="leds" aria-hidden="true"><i class="led led-r"></i><i class="led led-y"></i><i class="led led-g"></i></span>
-              <a class="byline" href="https://sylvain.sh">Conçu par <strong>Sylvain L.</strong></a>
+              <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener">Conçu par <strong>Sylvain L.</strong><span class="visually-hidden"> (nouvel onglet)</span></a>
             </div>
             <div class="hero-top">
               <button type="button" class="glass hero-back" data-back aria-label="Retour à la liste">
@@ -179,7 +178,7 @@
           <header class="topbar topbar-team" role="banner">
             <div class="strip">
               <span class="leds" aria-hidden="true"><i class="led led-r"></i><i class="led led-y"></i><i class="led led-g"></i></span>
-              <a class="byline" href="https://sylvain.sh">Conçu par <strong>Sylvain L.</strong></a>
+              <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener">Conçu par <strong>Sylvain L.</strong><span class="visually-hidden"> (nouvel onglet)</span></a>
             </div>
             <div class="brandrow">
               <button type="button" class="glass" data-back aria-label="Retour à la liste">
@@ -218,7 +217,7 @@
 
     <footer class="credits">
       <h2 class="legal-h">Crédits et mentions</h2>
-      <p class="credits-sign">Conçu par <a href="https://sylvain.sh"><strong>Sylvain L.</strong></a>.</p>
+      <p class="credits-sign">Conçu par <a href="https://sylvain.sh" target="_blank" rel="noopener"><strong>Sylvain L.</strong><span class="visually-hidden"> (nouvel onglet)</span></a>.</p>
       <p>Design adapté du <a href="https://www.figma.com/community/file/979132880663340794">Pokédex de Ricardo Schiniegoski</a> (CC BY 4.0). Données et illustrations&nbsp;: <a href="https://pokeapi.co/">PokéAPI</a>.</p>
       <p>Pokémon est une marque de Nintendo, Game Freak et The Pokémon Company. Ce projet est réalisé à des fins d'apprentissage uniquement.</p>
     </footer>

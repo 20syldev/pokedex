@@ -12,6 +12,7 @@ $isTeams = $pageTitle === 'Mes équipes';
   <meta name="theme-color" content="#dc0a2d" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#7a0418" media="(prefers-color-scheme: dark)">
   <title><?= htmlspecialchars($pageTitle) ?> · Pokédex</title>
+  <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="preload" href="css/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="css/fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
@@ -49,7 +50,7 @@ $isTeams = $pageTitle === 'Mes équipes';
           <header class="topbar topbar-team" role="banner">
             <div class="strip">
               <span class="leds" aria-hidden="true"><i class="led led-r"></i><i class="led led-y"></i><i class="led led-g"></i></span>
-              <a class="byline" href="https://sylvain.sh">Conçu par <strong>Sylvain L.</strong></a>
+              <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener">Conçu par <strong>Sylvain L.</strong><span class="visually-hidden"> (nouvel onglet)</span></a>
             </div>
             <div class="brandrow">
               <a class="glass" href="index.html" aria-label="Retour au Pokédex">
