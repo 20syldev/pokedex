@@ -1,6 +1,7 @@
 {
     "site": {
         "name": "Pokédex de poche",
+        "short": "Pokédex",
         "description": "Pokédex de poche : les {total} Pokémon, leurs statistiques, le tableau des types, une équipe de six, des jeux et une collection à compléter."
     },
     "language": {
@@ -74,6 +75,11 @@
             "subtitle": "Vus et capturés",
             "description": "Suivez les Pokémon que vous avez vus et capturés, par génération et par type, et sauvegardez votre collection."
         },
+        "privacy": {
+            "title": "Confidentialité",
+            "subtitle": "Ce que le site garde, et pour combien de temps",
+            "description": "Ce que dex.sylvain.sh garde dans votre navigateur et sur le serveur des comptes, pour combien de temps, et vos droits."
+        },
         "notFound": {
             "title": "Page introuvable",
             "subtitle": "Erreur 404",
@@ -107,14 +113,92 @@
         "designLink": "Pokédex de Ricardo Schiniegoski",
         "notice": "Mentions légales",
         "trademark": "Pokémon est une marque de Nintendo, Game Freak et The Pokémon Company. Ce projet est réalisé à des fins d’apprentissage uniquement.",
+        "hosting": "Hébergement : GitHub Pages (GitHub, Inc.).",
         "data": "Vos données",
         "dataText": "Sans compte, votre partie reste dans ce navigateur. Les images des Pokémon sont chargées depuis GitHub, qui héberge les fichiers de PokéAPI."
     },
     "privacy": {
         "title": "Ce que le site garde",
         "kept": "Votre nom d’utilisateur, une empreinte de votre mot de passe (jamais le mot de passe lui-même), vos équipes enregistrées et vos parties : pièces, Pokémon vus et capturés, boosters et records. Un cookie garde votre connexion pendant 7 jours sans visite.",
-        "noEmail": "Aucune adresse e-mail n’est demandée : un mot de passe perdu ne peut pas être récupéré.",
-        "host": "La personne qui héberge le site peut voir la liste des comptes (nom d’utilisateur, date de création, nombre d’équipes enregistrées) et supprimer un compte."
+        "noEmail": "Aucune adresse e-mail n’est demandée. Si vous perdez votre mot de passe, demandez-en un nouveau à la personne qui héberge le site.",
+        "host": "La personne qui héberge le site peut voir la liste des comptes (nom d’utilisateur, date de création, nombre d’équipes enregistrées) et supprimer un compte.",
+        "more": "Lire la page confidentialité"
+    },
+    "policy": {
+        "toc": "Sommaire",
+        "intro": "dex.sylvain.sh est un projet étudiant, non commercial. Je n’y mets ni publicité ni outil de mesure d’audience. Sans compte, votre partie reste dans votre navigateur.",
+        "updated": "Dernière mise à jour : {date}",
+        "date": "17 décembre 2026",
+        "controller": {
+            "title": "Responsable du traitement",
+            "text": "Sylvain L. Vous pouvez me joindre depuis ma {contact}.",
+            "contact": "page de contact"
+        },
+        "data": {
+            "title": "Données collectées",
+            "anonymous": "Sans compte, je n’enregistre pas votre partie. À chaque ouverture du site, puis quand vous revenez sur l’onglet (au plus une fois par minute), le site demande toutefois à mon serveur, pokedex.sylvain.sh, si vous êtes connecté. Si votre navigateur garde un cookie de pokedex.sylvain.sh, il est envoyé avec cette demande.",
+            "logs": "Mon serveur note chaque requête qu’il reçoit : date, adresse demandée, réponse, page d’origine et navigateur. D’après sa configuration, l’adresse IP notée est celle du relais Cloudflare installé sur mon serveur, pas la vôtre.",
+            "account": "Avec un compte, facultatif, je garde sur mon serveur :",
+            "username": "votre nom d’utilisateur et la date de création du compte ;",
+            "hash": "une empreinte de votre mot de passe, jamais le mot de passe lui-même ;",
+            "teams": "vos équipes enregistrées : nom, Pokémon et date ;",
+            "game": "votre partie : pièces, Pokémon vus et capturés (avec le nombre d’exemplaires), boosters, records et jours de vos derniers gains.",
+            "sync": "Une fois connecté, les Pokémon que vous voyez, vos gains et vos records sont envoyés à mon serveur au fil du jeu. La partie jouée sans compte dans ce navigateur n’est copiée dans votre compte que si vous le demandez. Je ne demande ni adresse e-mail ni nom réel.",
+            "attempts": "Pour freiner les essais de mots de passe, mon serveur compte les tentatives de connexion par nom d’utilisateur, sans adresse IP, et Cloudflare limite par adresse IP certaines requêtes, dont la connexion et l’inscription."
+        },
+        "storage": {
+            "title": "Stockage dans le navigateur",
+            "intro": "dex.sylvain.sh garde dans le stockage local de votre navigateur :",
+            "game": "votre équipe en cours, votre collection, vos pièces, vos boosters, vos records et les hautes herbes ;",
+            "choices": "vos choix : thème, langue et options du quiz ;",
+            "member": "après une connexion, votre nom d’utilisateur et quelques compteurs de jeu, pour 10 comptes au plus.",
+            "logout": "À la déconnexion, votre équipe en cours reste sur l’appareil, même chargée depuis votre compte. Votre nom d’utilisateur peut aussi y rester, avec ces compteurs et l’état de vos hautes herbes.",
+            "expiry": "Le site ne fixe pas de date d’expiration à ces informations. Vous les effacez avec les données du site dans les réglages de votre navigateur, à faire après vous être connecté sur un appareil partagé.",
+            "cookie": "dex.sylvain.sh ne dépose pas de cookie. Quand vous créez un compte ou vous connectez, pokedex.sylvain.sh dépose le cookie {cookie}, qui dure 7 jours après votre dernière visite. À la déconnexion, il est remplacé par un cookie {cookie} sans connexion, qui s’efface en principe à la fermeture du navigateur.",
+            "consent": "Ce stockage et ce cookie servent uniquement à ce que vous demandez : il n’y a donc pas de bandeau de consentement."
+        },
+        "purposes": {
+            "title": "Finalités et base légale",
+            "service": "Faire fonctionner le jeu, votre compte et vos réglages : fournir le service que vous demandez (article 6.1.b du RGPD).",
+            "security": "Protéger le site et ne pas perdre les données (journaux, compteur d’essais, limite de requêtes, sauvegardes) : mon intérêt légitime (article 6.1.f)."
+        },
+        "retention": {
+            "title": "Durée de conservation",
+            "browser": "Données du navigateur : jusqu’à ce que vous les effaciez, ou que votre navigateur les supprime de lui-même.",
+            "account": "Compte, équipes et partie : jusqu’à ce que vous supprimiez votre compte, une équipe pouvant aussi être supprimée seule. Les comptes inutilisés ne sont pas effacés automatiquement.",
+            "login": "Connexion : 7 jours sans visite. Un redémarrage de mon serveur vous déconnecte.",
+            "attempts": "Compteur d’essais de connexion : valable 10 minutes.",
+            "logs": "Journaux des requêtes de mon serveur : limités en taille (3 fichiers de 10 Mo), sans durée fixe. Ils sont effacés quand l’application est mise à jour ou réinstallée.",
+            "nightly": "Copie de chaque nuit : la base entière (noms d’utilisateur, empreintes des mots de passe, équipes, parties) est copiée sur mon serveur, compressée mais non chiffrée. Je garde les 14 dernières copies, qui partent aussi dans les sauvegardes.",
+            "backups": "Sauvegardes : chaque nuit, chiffrées, envoyées hors du serveur. Après chaque sauvegarde réussie, j’en garde une par jour pour 7 jours, une par semaine pour 4 semaines, une par mois pour 6 mois et une par an pour 10 ans.",
+            "copies": "Copies de la base faites avant une modification : elles restent sur mon serveur sans durée limite et partent aussi dans les sauvegardes. Un compte supprimé peut donc rester dans ces copies et dans les sauvegardes sans limite de durée."
+        },
+        "recipients": {
+            "title": "Destinataires et hébergement",
+            "host": "dex.sylvain.sh est hébergé par GitHub Pages (GitHub, Inc., San Francisco). Je ne vends ni ne cède vos données.",
+            "github": "{name} sert les pages et les images des Pokémon. Il reçoit votre adresse IP et les informations de votre navigateur, et {logs} des sites GitHub Pages pour des raisons de sécurité.",
+            "githubLogs": "enregistre l’adresse IP des visiteurs",
+            "githubUrl": "https://docs.github.com/fr/pages/getting-started-with-github-pages/what-is-github-pages",
+            "cloudflare": "{name} achemine et protège les échanges avec pokedex.sylvain.sh : il reçoit votre adresse IP et voit passer ces échanges. En cas d’erreur réseau, votre navigateur peut lui envoyer un rapport (a.nel.cloudflare.com).",
+            "backups": "Le service qui stocke mes sauvegardes les reçoit chiffrées.",
+            "transfer": "GitHub et Cloudflare sont établis aux États-Unis et déclarent adhérer au Data Privacy Framework UE-États-Unis.",
+            "admin": "Les comptes sont sur mon propre serveur et j’ai accès à sa base. La page d’administration montre les noms d’utilisateur, les dates de création et le nombre d’équipes, et permet de supprimer un compte."
+        },
+        "rights": {
+            "title": "Vos droits",
+            "list": "Vous pouvez demander l’accès à vos données, leur correction, leur effacement, la limitation de leur utilisation, vous y opposer ou les recevoir dans un format lisible par une machine.",
+            "account": "Supprimer votre compte : menu du compte, « Mon compte », puis « Supprimer mon compte » sur pokedex.sylvain.sh. Le compte, ses équipes et sa partie sont effacés de la base ; mes copies et sauvegardes peuvent les garder sans limite de durée (voir les durées), et restaurer l’une d’elles les ferait revenir. Effacez aussi les données du site dans votre navigateur.",
+            "team": "Supprimer une équipe : page « Mon équipe », sous « Mes équipes enregistrées ».",
+            "collection": "Récupérer votre collection et vos pièces : page « Collection », « Exporter la sauvegarde ».",
+            "password": "Il n’y a pas de formulaire pour changer de nom d’utilisateur ou de mot de passe. Un mot de passe perdu ne se récupère pas depuis le site, mais je peux en définir un nouveau sur demande.",
+            "ask": "Pour cela et pour le reste, contactez-moi depuis ma {contact} en donnant votre nom d’utilisateur. Je pourrai vous demander de prouver que le compte est le vôtre. Je réponds sous un mois.",
+            "cnil": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la {cnil}."
+        },
+        "contact": {
+            "title": "Contact",
+            "text": "Une question sur vos données ? {write}.",
+            "write": "Écrivez-moi"
+        }
     },
     "theme": {
         "choose": "Choisir le thème",
@@ -459,9 +543,11 @@
         "cannotUndo": "L’équipe est complète, impossible d’annuler.",
         "adopted": "Équipe adoptée, elle est enregistrée sur cet appareil.",
         "adopt": "Adopter cette équipe",
+        "adoptShort": "Adopter",
         "shareTitle": "Mon équipe Pokémon",
         "shareText": "Découvrez mon équipe de Pokémon.",
         "download": "Télécharger l’image",
+        "downloadShort": "Image",
         "imageDone": "Image téléchargée.",
         "imageSaved": "Image de l’équipe téléchargée.",
         "imageFailed": "La génération de l’image a échoué.",
@@ -559,6 +645,7 @@
     "share": {
         "share": "Partager",
         "copy": "Copier le lien",
+        "copyShort": "Lien",
         "copied": "Lien copié dans le presse-papiers.",
         "failed": "Impossible de partager ou de copier le lien."
     },
@@ -648,7 +735,9 @@
         "member": "Votre collection est enregistrée sur votre compte {name} : vous la retrouvez sur tous vos appareils. Vous pouvez en exporter une copie, l’import et la réinitialisation restent réservés au jeu sans compte.",
         "guest": "Votre collection est enregistrée uniquement dans ce navigateur, sur cet appareil (stockage local). Elle n’est envoyée nulle part et disparaît si vous videz les données du site. Exportez un fichier pour la garder ou la transférer sur un autre appareil.",
         "export": "Exporter la sauvegarde",
+        "exportShort": "Exporter",
         "import": "Importer une sauvegarde",
+        "importShort": "Importer",
         "reset": "Réinitialiser",
         "exported": "Sauvegarde exportée dans le fichier {file}.",
         "tooBig": "Ce fichier est trop volumineux pour être une sauvegarde.",

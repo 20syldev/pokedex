@@ -1,6 +1,7 @@
 {
     "site": {
         "name": "Pocket Pokédex",
+        "short": "Pokédex",
         "description": "Pocket Pokédex: all {total} Pokémon, their stats, the type chart, a team of six, games and a collection to complete."
     },
     "language": {
@@ -74,6 +75,11 @@
             "subtitle": "Seen and caught",
             "description": "Track the Pokémon you have seen and caught, by generation and by type, and back up your collection."
         },
+        "privacy": {
+            "title": "Privacy",
+            "subtitle": "What the site keeps, and for how long",
+            "description": "What dex.sylvain.sh keeps in your browser and on the accounts server, for how long, and your rights."
+        },
         "notFound": {
             "title": "Page not found",
             "subtitle": "Error 404",
@@ -107,14 +113,92 @@
         "designLink": "Pokédex by Ricardo Schiniegoski",
         "notice": "Legal notice",
         "trademark": "Pokémon is a trademark of Nintendo, Game Freak and The Pokémon Company. This project was made for learning purposes only.",
+        "hosting": "Hosting: GitHub Pages (GitHub, Inc.).",
         "data": "Your data",
         "dataText": "Without an account, your game stays in this browser. Pokémon images are loaded from GitHub, which hosts the PokéAPI files."
     },
     "privacy": {
         "title": "What the site keeps",
         "kept": "Your username, a hash of your password (never the password itself), your saved teams and your games: coins, Pokémon seen and caught, booster packs and records. A cookie keeps you logged in for 7 days without a visit.",
-        "noEmail": "No email address is asked for: a lost password cannot be recovered.",
-        "host": "Whoever hosts the site can see the list of accounts (username, creation date, number of saved teams) and delete an account."
+        "noEmail": "No email address is asked for. If you lose your password, ask whoever hosts the site for a new one.",
+        "host": "Whoever hosts the site can see the list of accounts (username, creation date, number of saved teams) and delete an account.",
+        "more": "Read the privacy page"
+    },
+    "policy": {
+        "toc": "Contents",
+        "intro": "dex.sylvain.sh is a non-commercial student project. I put no advertising and no audience measurement tool on it. Without an account, your game stays in your browser.",
+        "updated": "Last updated: {date}",
+        "date": "17 December 2026",
+        "controller": {
+            "title": "Data controller",
+            "text": "Sylvain L. You can reach me from my {contact}.",
+            "contact": "contact page"
+        },
+        "data": {
+            "title": "Data collected",
+            "anonymous": "Without an account, I do not record your game. Each time the site opens, then when you come back to its tab (at most once a minute), it does however ask my server, pokedex.sylvain.sh, whether you are logged in. If your browser holds a cookie of pokedex.sylvain.sh, it is sent with this request.",
+            "logs": "My server logs every request it receives: date, address asked for, answer, referring page and browser. According to its configuration, the IP address it logs is that of the Cloudflare relay running on my server, not yours.",
+            "account": "With an account, which is optional, I keep on my server:",
+            "username": "your username and the date the account was created;",
+            "hash": "a hash of your password, never the password itself;",
+            "teams": "your saved teams: name, Pokémon and date;",
+            "game": "your game: coins, Pokémon seen and caught (with the number of copies), boosters, records and the days of your latest winnings.",
+            "sync": "Once you are logged in, the Pokémon you see, your winnings and your records are sent to my server as you play. The game played without an account in this browser is only copied into your account if you ask for it. I ask for no email address and no real name.",
+            "attempts": "To slow down password guessing, my server counts login attempts per username, without any IP address, and Cloudflare limits certain requests, including login and registration, per IP address."
+        },
+        "storage": {
+            "title": "Browser storage",
+            "intro": "dex.sylvain.sh keeps in your browser’s local storage:",
+            "game": "your current team, your collection, coins, boosters, records and the tall grass;",
+            "choices": "your choices: theme, language and quiz options;",
+            "member": "after a login, your username and a few game counters, for 10 accounts at most.",
+            "logout": "When you log out, your current team stays on the device, even if you loaded it from your account. Your username can stay there too, with these counters and the state of your tall grass.",
+            "expiry": "The site sets no expiry date on this information. You erase it with the site data in your browser settings, which you should do after logging in on a shared device.",
+            "cookie": "dex.sylvain.sh sets no cookie. When you create an account or log in, pokedex.sylvain.sh sets the {cookie} cookie, which lasts 7 days after your last visit. When you log out, it is replaced by a {cookie} cookie without a login, which is normally erased when you close the browser.",
+            "consent": "This storage and this cookie only serve what you ask for, so there is no consent banner."
+        },
+        "purposes": {
+            "title": "Purposes and legal basis",
+            "service": "Running the game, your account and your settings: providing the service you ask for (GDPR article 6(1)(b)).",
+            "security": "Protecting the site and not losing data (logs, attempt counter, request limit, backups): my legitimate interest (article 6(1)(f))."
+        },
+        "retention": {
+            "title": "How long data is kept",
+            "browser": "Browser data: until you erase it, or your browser removes it on its own.",
+            "account": "Account, teams and game: until you delete your account, and a team can also be deleted on its own. Unused accounts are not erased automatically.",
+            "login": "Login: 7 days without a visit. A reboot of my server logs you out.",
+            "attempts": "Login attempt counter: valid for 10 minutes.",
+            "logs": "Request logs of my server: limited by size (3 files of 10 MB), with no fixed duration. They are erased when the application is updated or reinstalled.",
+            "nightly": "Nightly copy: the whole database (usernames, password hashes, teams, games) is copied on my server, compressed but not encrypted. I keep the last 14 copies, which also go into the backups.",
+            "backups": "Backups: every night, encrypted, sent off the server. After each successful backup, I keep one a day for 7 days, one a week for 4 weeks, one a month for 6 months and one a year for 10 years.",
+            "copies": "Copies of the database made before a change: they stay on my server with no time limit and also go into the backups. A deleted account can therefore remain in these copies and in the backups with no time limit."
+        },
+        "recipients": {
+            "title": "Recipients and hosting",
+            "host": "dex.sylvain.sh is hosted by GitHub Pages (GitHub, Inc., San Francisco). I do not sell or hand over your data.",
+            "github": "{name} serves the pages and the Pokémon pictures. It receives your IP address and browser details, and {logs} of GitHub Pages sites for security.",
+            "githubLogs": "logs the IP address of visitors",
+            "githubUrl": "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages",
+            "cloudflare": "{name} carries and protects the exchanges with pokedex.sylvain.sh: it receives your IP address and sees these exchanges. In case of a network error, your browser may send it a report (a.nel.cloudflare.com).",
+            "backups": "The service that stores my backups receives them encrypted.",
+            "transfer": "GitHub and Cloudflare are based in the United States and state that they take part in the EU-U.S. Data Privacy Framework.",
+            "admin": "Accounts are on my own server and I have access to its database. The administration page shows usernames, creation dates and the number of teams, and can delete an account."
+        },
+        "rights": {
+            "title": "Your rights",
+            "list": "You can ask to access your data, correct it, erase it, restrict its use, object to it, or receive it in a machine-readable format.",
+            "account": "Delete your account: account menu, “My account”, then “Delete my account” on pokedex.sylvain.sh. The account, its teams and its game are erased from the database; my copies and backups can keep them with no time limit (see how long data is kept), and restoring one of them would bring them back. Also erase the site data in your browser.",
+            "team": "Delete a team: “My team” page, under “My saved teams”.",
+            "collection": "Get your collection and coins: “Collection” page, “Export the backup”.",
+            "password": "There is no form to change your username or password. A lost password cannot be recovered from the site, but I can set a new one on request.",
+            "ask": "For that and anything else, contact me from my {contact} and give your username. I may ask you to prove that the account is yours. I answer within one month.",
+            "cnil": "If you think your rights are not respected, you can complain to the {cnil}, the French data protection authority."
+        },
+        "contact": {
+            "title": "Contact",
+            "text": "A question about your data? {write}.",
+            "write": "Write to me"
+        }
     },
     "theme": {
         "choose": "Choose the theme",
@@ -459,9 +543,11 @@
         "cannotUndo": "The team is full, it cannot be undone.",
         "adopted": "Team adopted, it is saved on this device.",
         "adopt": "Adopt this team",
+        "adoptShort": "Adopt",
         "shareTitle": "My Pokémon team",
         "shareText": "Take a look at my Pokémon team.",
         "download": "Download the image",
+        "downloadShort": "Image",
         "imageDone": "Image downloaded.",
         "imageSaved": "Team image downloaded.",
         "imageFailed": "The image could not be generated.",
@@ -559,6 +645,7 @@
     "share": {
         "share": "Share",
         "copy": "Copy the link",
+        "copyShort": "Link",
         "copied": "Link copied to the clipboard.",
         "failed": "The link could not be shared or copied."
     },
@@ -648,7 +735,9 @@
         "member": "Your collection is saved on your account {name}: you find it on all your devices. You can export a copy; importing and resetting are only for playing without an account.",
         "guest": "Your collection is saved only in this browser, on this device (local storage). It is not sent anywhere and disappears if you clear the site data. Export a file to keep it or move it to another device.",
         "export": "Export the backup",
+        "exportShort": "Export",
         "import": "Import a backup",
+        "importShort": "Import",
         "reset": "Reset",
         "exported": "Backup exported to the file {file}.",
         "tooBig": "This file is too large to be a backup.",
