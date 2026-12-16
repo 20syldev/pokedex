@@ -5,6 +5,13 @@
 
 require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/json.php';
+require __DIR__ . '/../src/session.php';
+
+// The tests run without accounts. With them, this would delete the teams of every account without a login.
+if (accountsEnabled()) {
+    http_response_code(404);
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     sendJson(['deleted' => 0, 'message' => 'POST uniquement.'], 405);
