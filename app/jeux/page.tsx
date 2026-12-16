@@ -20,7 +20,7 @@ export default function GamesPage() {
     return (
         <PageShell title="Jeux" subtitle="Gagnez des pièces, ouvrez des boosters">
             <CoinsPanel />
-            <ul className="grid gap-4 md:grid-cols-2">
+            <ul className="enter-list grid gap-4 md:grid-cols-2">
                 <GameCard
                     href="/quiz/"
                     title="Qui est ce Pokémon ?"
