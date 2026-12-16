@@ -64,7 +64,6 @@ if (accountsEnabled()) {
         <div class="shell">
           <header class="topbar topbar-team" role="banner">
             <div class="strip">
-              <span class="leds" aria-hidden="true"><i class="led led-r"></i><i class="led led-y"></i><i class="led led-g"></i></span>
               <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener">Conçu par <strong>Sylvain L.</strong><span class="visually-hidden"> (nouvel onglet)</span></a>
             </div>
             <div class="brandrow">
