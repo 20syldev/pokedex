@@ -50,17 +50,18 @@ scripts/        scripts Node en TypeScript (pokemon.ts, contrast.ts)
 
 ## Pages
 
-| Route           | Contenu                                                               |
-| --------------- | --------------------------------------------------------------------- |
-| `/`             | Liste des 1 025 Pokémon : recherche, filtres, tri, grille virtualisée |
-| `/pokemon/[id]` | Fiche : statistiques, faiblesses, évolutions, ajout à l’équipe        |
-| `/equipe`       | Équipe de six, analyse, suggestions, partage et image                 |
-| `/comparer`     | Comparaison de deux ou trois Pokémon                                  |
-| `/jeux`         | Pièces du jour, accès au quiz, aux hautes herbes et aux boosters      |
-| `/quiz`         | Quiz en quatre modes, dont un défi du jour                            |
-| `/herbes`       | Grande carte à fouiller pour des pièces, 400 par jour au plus         |
-| `/boosters`     | Ouverture de paquets de cinq cartes                                   |
-| `/collection`   | Suivi des Pokémon vus et capturés, sauvegarde en JSON                 |
+| Route              | Contenu                                                               |
+| ------------------ | --------------------------------------------------------------------- |
+| `/`                | Liste des 1 025 Pokémon : recherche, filtres, tri, grille virtualisée |
+| `/pokemon/[id]`    | Fiche : statistiques, faiblesses, évolutions, ajout à l’équipe        |
+| `/equipe`          | Équipe de six, analyse, suggestions, partage et image                 |
+| `/comparer`        | Comparaison de deux ou trois Pokémon                                  |
+| `/jeux`            | Pièces du jour, accès au quiz, aux hautes herbes et aux boosters      |
+| `/quiz`            | Quiz en quatre modes, dont un défi du jour                            |
+| `/herbes`          | Grande carte à fouiller pour des pièces, 400 par jour au plus         |
+| `/boosters`        | Ouverture de paquets de cinq cartes                                   |
+| `/collection`      | Suivi des Pokémon vus et capturés, sauvegarde en JSON                 |
+| `/confidentialite` | Ce que le site garde et pour combien de temps, avec un sommaire       |
 
 Les fichiers de composants sont en PascalCase, ceux de `lib/`, `hooks/` et `data/` en camelCase.
 Sans compte, l’état du joueur (équipe, collection, pièces, réglages) reste dans le `localStorage` du
