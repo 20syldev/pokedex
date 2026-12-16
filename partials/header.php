@@ -2,6 +2,13 @@
 // Provided: top of every PHP page. Set $pageTitle before including this file.
 // Design: the red Pokédex shell and the tab bar are shared with index.html (css/style.css).
 $isTeams = $pageTitle === 'Mes équipes';
+require_once __DIR__ . '/../src/account.php';
+// With accounts, the tab bar gets a fourth tab. A visitor without a session does not get one from here.
+if (accountsEnabled()) {
+    resumeSession();
+    $isLoggedIn = currentAccount() !== null;
+    $isAccount = in_array($pageTitle, ['Connexion', 'Créer un compte', 'Mon compte'], true);
+}
 ?>
 <!doctype html>
 <html lang="fr">
@@ -41,6 +48,14 @@ $isTeams = $pageTitle === 'Mes équipes';
             <span class="dock-label">Mes équipes</span>
           </a>
         </li>
+<?php if (accountsEnabled()): ?>
+        <li>
+          <a class="dock-link" href="<?= $isLoggedIn ? 'account.php' : 'login.php' ?>"<?= $isAccount ? ' aria-current="page"' : '' ?>>
+            <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path></svg>
+            <span class="dock-label"><?= $isLoggedIn ? 'Mon compte' : 'Connexion' ?></span>
+          </a>
+        </li>
+<?php endif; ?>
       </ul>
     </nav>
 

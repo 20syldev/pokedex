@@ -8,11 +8,20 @@
 require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/json.php';
 require __DIR__ . '/../src/team.php';
+require __DIR__ . '/../src/account.php';
 
-session_start();
+openSession();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    sendJson(['team' => getTeam()]);
+    $data = ['team' => getTeam()];
+    // With accounts, the static page also needs to know who is there, and the token of its save form.
+    if (accountsEnabled()) {
+        $account = currentAccount();
+        $data['account'] = ['username' => $account['username'] ?? null];
+        $data['csrf'] = csrfToken();
+        $data['draftName'] = $_SESSION['draft_name'] ?? '';
+    }
+    sendJson($data);
 }
 
 $action = $_POST['action'] ?? '';

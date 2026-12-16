@@ -59,10 +59,67 @@ async function loadTeam() {
   try {
     const data = await fetchJson('team.php');
     team = Array.isArray(data.team) ? data.team : [];
+    if (data.account) showAccount(data);
   } catch (error) {
     console.error(error);
     team = [];
   }
+}
+
+/**
+ * Adds the account tab and the CSRF token of the save form, when accounts are on.
+ *
+ * @param data - Account, CSRF token and draft team name sent by api/team.php
+ */
+function showAccount({ account, csrf, draftName }) {
+  const loggedIn = account.username !== null;
+
+  let link = document.querySelector('#account-link');
+  if (!link) {
+    const item = document.createElement('li');
+    item.innerHTML = `<a id="account-link" class="dock-link">
+      <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path></svg>
+      <span class="dock-label"></span>
+    </a>`;
+    document.querySelector('.dock-list').append(item);
+    link = item.firstElementChild;
+  }
+  link.href = loggedIn ? 'account.php' : 'login.php';
+  link.querySelector('.dock-label').textContent = loggedIn ? 'Mon compte' : 'Connexion';
+
+  const form = document.querySelector('#team-form');
+  let token = form.querySelector('input[name="csrf"]');
+  if (!token) {
+    token = document.createElement('input');
+    token.type = 'hidden';
+    token.name = 'csrf';
+    form.append(token);
+
+    // The back button can bring the page back as it was before a login: the token has changed since.
+    window.addEventListener('pageshow', async (event) => {
+      if (!event.persisted) return;
+      await loadTeam();
+      renderTeam();
+    });
+  }
+  token.value = csrf;
+
+  let notice = form.querySelector('#team-account-hint');
+  if (!notice) {
+    notice = document.createElement('p');
+    notice.id = 'team-account-hint';
+    notice.className = 'hint';
+    notice.textContent = 'Il faut être connecté pour enregistrer : « Enregistrer » ouvre la connexion et votre équipe est conservée.';
+    form.querySelector('button').before(notice);
+  }
+  notice.hidden = loggedIn;
+
+  // A hidden element that is still referenced would be read out: the field only points to the notice while it applies.
+  const name = form.querySelector('#team-name');
+  name.setAttribute('aria-describedby', loggedIn ? 'team-hint' : 'team-hint team-account-hint');
+
+  // The name typed before logging in.
+  if (draftName && !name.value) name.value = draftName;
 }
 
 /**
