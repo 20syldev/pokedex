@@ -18,10 +18,10 @@ async function fetchJson(path, options) {
     data = JSON.parse(text);
   } catch {
     // Le plus souvent, une erreur ou un avertissement PHP affiché avant le JSON : ouvre l'adresse pour le lire.
-    throw new Error(`${path} n'a pas renvoyé du JSON. Ouvre ${API_URL + path} dans le navigateur pour lire l'erreur PHP.`);
+    throw new Error(t('error.notJson', { path, url: API_URL + path }));
   }
   if (!response.ok && !(data && data.message)) {
-    throw new Error(`${path} a répondu avec le statut ${response.status}.`);
+    throw new Error(t('error.status', { path, status: response.status }));
   }
   return data;
 }
@@ -45,6 +45,7 @@ async function loadPokedex() {
  * @property {string[]} abilities ["Torrent", "Cuvette"]
  * @property {string} description
  * @property {string} image l'adresse de l'illustration officielle
+ * @property {string[]} [untranslated] in another language than French, the texts above that are still in French
  * @property {{key: string, label: string, value: number}[]} stats
  */
 
@@ -59,7 +60,7 @@ const DEFAULT_CRITERIA = Object.freeze({
   legendary: false,
 });
 
-const nameCollator = new Intl.Collator('fr', { sensitivity: 'base' });
+const nameCollator = new Intl.Collator(LANGUAGE, { sensitivity: 'base' });
 const foldedNames = new WeakMap();
 
 /**
@@ -119,8 +120,11 @@ function searchPokemons(pokemons, query) {
 function sortValue(pokemon, sort) {
   if (sort === 'total') return pokemon.stats.reduce((sum, stat) => sum + stat.value, 0);
 
-  // Measures arrive written the French way, "1 000,5 kg"
-  if (sort === 'height' || sort === 'weight') return Number(pokemon[sort].replace(/[^\d,]/g, '').replace(',', '.'));
+  // Measures arrive written in the language of the page, "1 000,5 kg" or "1,000.5 kg"
+  if (sort === 'height' || sort === 'weight') {
+    const other = LANGUAGE === 'fr' ? /[^\d,]/g : /[^\d.]/g;
+    return Number(pokemon[sort].replace(other, '').replace(',', '.'));
+  }
   return pokemon.id;
 }
 

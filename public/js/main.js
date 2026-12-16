@@ -35,11 +35,11 @@ async function start() {
     allPokemons = await loadPokedex();
     console.table(allPokemons.slice(0, 5));
     status.textContent = allPokemons.length === 0
-      ? "Aucun Pokémon chargé pour l'instant : c'est l'étape 5, dans src/pokemon.php."
+      ? t('error.empty')
       : '';
   } catch (error) {
     console.error(error);
-    status.textContent = `Impossible de charger les Pokémon : ${error.message}`;
+    status.textContent = t('error.load', { message: error.message });
     status.classList.add('status-error');
     return;
   }

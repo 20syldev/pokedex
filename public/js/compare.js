@@ -47,7 +47,7 @@
     const name = document.createElement('strong');
     name.textContent = pokemon.name;
     const detail = document.createElement('span');
-    detail.textContent = `#${pokemon.number}, ${pokemon.types.map((type) => type.label).join(' et ')}`;
+    detail.textContent = `#${pokemon.number}, ${pokemon.types.map((type) => type.label).join(t('list.and'))}`;
     const text = document.createElement('span');
     text.append(name, detail);
 
@@ -70,9 +70,9 @@
     const shown = matches.slice(0, MAX_RESULTS);
     list.replaceChildren(...shown.map(createResult));
 
-    let summary = `${matches.length} résultat${matches.length > 1 ? 's' : ''}`;
-    if (matches.length > shown.length) summary += `, ${shown.length} affichés`;
-    status.textContent = matches.length === 0 ? 'Aucun Pokémon trouvé.' : `${summary}.`;
+    const results = tn('picker.results', matches.length);
+    const summary = matches.length > shown.length ? t('picker.shown', { results, count: shown.length }) : `${results}.`;
+    status.textContent = matches.length === 0 ? t('picker.none') : summary;
   }
 
   /**
@@ -82,10 +82,10 @@
    */
   async function openPicker(index) {
     slot = index;
-    document.querySelector('#picker-title').textContent = `Choisir le Pokémon ${'ABC'[index]}`;
+    document.querySelector('#picker-title').textContent = t('compare.choose', { letter: 'ABC'[index] });
     input.value = '';
     list.replaceChildren();
-    status.textContent = 'Chargement des Pokémon…';
+    status.textContent = t('dex.loading');
     dialog.showModal();
     input.focus();
     try {
@@ -95,7 +95,7 @@
     } catch (error) {
       console.error(error);
       loading = null;
-      status.textContent = `Impossible de charger les Pokémon : ${error.message}`;
+      status.textContent = t('error.load', { message: error.message });
     }
   }
 
@@ -116,13 +116,13 @@
     const url = location.href.split('#')[0];
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Comparaison de Pokémon', url });
+        await navigator.share({ title: t('compare.shareTitle'), url });
         return;
       }
       await navigator.clipboard.writeText(url);
-      message.textContent = 'Lien copié.';
+      message.textContent = t('compare.copied');
     } catch (error) {
-      if (error.name !== 'AbortError') message.textContent = `Copiez ce lien : ${url}`;
+      if (error.name !== 'AbortError') message.textContent = t('compare.copyThis', { url });
     }
   });
 

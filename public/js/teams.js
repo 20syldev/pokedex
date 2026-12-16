@@ -14,8 +14,8 @@ if (dock && 'ResizeObserver' in window) {
 
 document.querySelectorAll('.saved-team-delete').forEach((form) => {
   form.addEventListener('submit', (event) => {
-    const name = form.dataset.team || 'cette équipe';
-    if (!window.confirm(`Supprimer l'équipe « ${name} » ? Cette action est définitive.`)) {
+    const name = form.dataset.team || t('confirm.thisTeam');
+    if (!window.confirm(t('confirm.deleteTeam', { name }))) {
       event.preventDefault();
     }
   });

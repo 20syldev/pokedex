@@ -46,7 +46,7 @@
     metaTimer = window.setTimeout(() => {
       const count = listElement.children.length;
       // With no result, #list-status already says it: do not announce twice.
-      metaElement.textContent = count === 0 ? '' : `${formatCount(count)} Pokémon, ${describeList()}`;
+      metaElement.textContent = count === 0 ? '' : t('dex.meta', { count: formatCount(count), order: describeList() });
     }, 350);
   }
 
@@ -63,7 +63,7 @@
       if (inTeam && !flag) {
         const text = document.createElement('span');
         text.className = 'card-flag visually-hidden';
-        text.textContent = " (dans l'équipe)";
+        text.textContent = t('dex.inTeam');
         card.append(text);
       } else if (!inTeam && flag) {
         flag.remove();
@@ -99,8 +99,8 @@
       const pick = document.createElement('button');
       pick.type = 'button';
       pick.className = 'slot-pick';
-      pick.textContent = 'Choisir un Pokémon';
-      pick.setAttribute('aria-label', `Choisir un Pokémon, emplacement ${index + 1} sur ${slots.length}`);
+      pick.textContent = t('team.pick');
+      pick.setAttribute('aria-label', t('team.pickAt', { index: index + 1, total: slots.length }));
       slot.append(pick);
     });
     // The button that was just used is gone (the slots are rebuilt): keep the focus close to it.
@@ -119,7 +119,7 @@
     lastCount = count;
     // Not on first render, and not while the detail page speaks for itself (its own message).
     if (!first && changed && $('#view-detail').hidden) {
-      announce(`Équipe : ${count} Pokémon sur 6.`);
+      announce(t('team.announce', { count }));
     }
   }).observe($('#team-count-badge'), { childList: true, characterData: true, subtree: true });
 
@@ -147,9 +147,9 @@
   }
 
   function syncTitle(name) {
-    if (name === 'detail' && currentPokemon) document.title = `${currentPokemon.name} | Pokédex de poche`;
-    else if (name === 'team') document.title = 'Mon équipe | Pokédex de poche';
-    else document.title = 'Pokédex de poche';
+    if (name === 'detail' && currentPokemon) document.title = `${currentPokemon.name} | ${t('app.name')}`;
+    else if (name === 'team') document.title = `${t('title.team')} | ${t('app.name')}`;
+    else document.title = t('app.name');
   }
 
   // ---------- History: the back button of the phone closes the page that was opened ----------
@@ -216,9 +216,9 @@
     const index = allPokemons.indexOf(currentPokemon);
     const before = allPokemons[index - 1];
     const after = allPokemons[index + 1];
-    $('#detail-prev').setAttribute('aria-label', before ? `Pokémon précédent : ${before.name}, numéro ${before.id}` : 'Pokémon précédent');
-    $('#detail-next').setAttribute('aria-label', after ? `Pokémon suivant : ${after.name}, numéro ${after.id}` : 'Pokémon suivant');
-    $('#detail-image').alt = `Illustration de ${currentPokemon.name}`;
+    $('#detail-prev').setAttribute('aria-label', before ? t('detail.previousNamed', before) : t('detail.previous'));
+    $('#detail-next').setAttribute('aria-label', after ? t('detail.nextNamed', after) : t('detail.next'));
+    $('#detail-image').alt = t('detail.picture', { name: currentPokemon.name });
     syncTitle(currentViewName());
     if (previous === 'detail' && history.state?.view === 'detail') {
       // An address that names a sheet follows the arrows, so that it can be shared
@@ -231,8 +231,17 @@
       ($('#detail-prev').disabled ? $('#detail-next') : $('#detail-prev')).focus();
     }
     // Opening a page moves the focus to its title; the arrows keep it, so say what is now shown.
-    if (previous === 'detail') announce(`${currentPokemon.name}, numéro ${currentPokemon.number}`);
+    if (previous === 'detail') announce(t('detail.shown', currentPokemon));
   }).observe($('#detail-name'), { childList: true });
+
+  // ---------- Language switch: the page is loaded again, the address names the view to come back to ----------
+
+  // Captured, so that the address is ready before js/i18n.js reloads the page
+  document.addEventListener('click', (event) => {
+    if (event.target.closest('[data-lang]') && currentViewName() === 'detail') {
+      history.replaceState(history.state, '', `#pokemon-${currentPokemon.id}`);
+    }
+  }, true);
 
   // ---------- Entry from the PHP pages (/#equipe opens the team directly) ----------
 

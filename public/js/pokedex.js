@@ -133,7 +133,7 @@ function renderList(pokemons) {
 
   // 3. Le message, seulement si aucun Pokémon ne correspond.
   if (pokemons.length === 0) {
-    listStatus.textContent = 'Aucun Pokémon ne correspond à votre recherche.';
+    listStatus.textContent = t('dex.noMatch');
   } else {
     listStatus.textContent = '';
   }
@@ -316,8 +316,11 @@ function showDetail(id) {
   image.alt = pokemon.name;
   document.querySelector('#detail-weight').textContent = pokemon.weight;
   document.querySelector('#detail-height').textContent = pokemon.height;
-  document.querySelector('#detail-abilities').textContent = pokemon.abilities.join('\n'); // une par ligne
-  document.querySelector('#detail-description').textContent = pokemon.description;
+
+  // Each ability is marked with the language it is written in
+  const abilities = pokemon.abilities.flatMap((ability, index) => [index ? '\n' : '', inItsLanguage(pokemon, ability)]);
+  document.querySelector('#detail-abilities').replaceChildren(...abilities); // une par ligne
+  document.querySelector('#detail-description').replaceChildren(inItsLanguage(pokemon, pokemon.description));
   document.querySelector('#detail-compare').href = `compare?a=${pokemon.id}`;
 
   // Les types : on vide, puis une pastille par type.
@@ -343,6 +346,21 @@ function showDetail(id) {
   showView('detail');
 }
 
+/**
+ * A text of a Pokemon, marked as French when it has no translation (WCAG 3.1.2).
+ *
+ * @param pokemon - Pokemon sent by the API
+ * @param text - Its description or one of its abilities
+ * @returns The text itself, or a span with lang="fr"
+ */
+function inItsLanguage(pokemon, text) {
+  if (!pokemon.untranslated?.includes(text)) return text;
+  const span = document.createElement('span');
+  span.lang = 'fr';
+  span.textContent = text;
+  return span;
+}
+
 /* ---------- Filter panel, active filters and address ---------- */
 
 // Order of the type chips, the types absent from the loaded database are not offered
@@ -350,30 +368,20 @@ const TYPE_ORDER = ['normal', 'fire', 'water', 'electric', 'grass', 'ice', 'figh
   'psychic', 'bug', 'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'];
 
 // Region each generation introduced, the first entry is generation 1
-const REGIONS = ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unys', 'Kalos', 'Alola', 'Galar', 'Paldea'];
+const REGIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((generation) => t(`region.${generation}`));
 
-// Sort keys with their label and their name in the address, same names as the web showcase
+// Sort keys with their label and their name in the address, the same in every language as in the web showcase
 const SORTS = {
-  number: { label: 'Numéro', param: 'numero' },
-  name: { label: 'Nom', param: 'nom' },
-  total: { label: 'Total des statistiques', param: 'total' },
-  height: { label: 'Taille', param: 'taille' },
-  weight: { label: 'Poids', param: 'poids' },
+  number: { label: t('sort.number'), param: 'numero' },
+  name: { label: t('sort.name'), param: 'nom' },
+  total: { label: t('sort.total'), param: 'total' },
+  height: { label: t('sort.height'), param: 'taille' },
+  weight: { label: t('sort.weight'), param: 'poids' },
 };
 
 const typeLabels = new Map();
 const filterDialog = document.querySelector('#filters');
 const filterButton = document.querySelector('#filters-open');
-
-/**
- * Writes a count with a no-break space between thousands.
- *
- * @param count - A positive integer
- * @returns "151", "1 025"
- */
-function formatCount(count) {
-  return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
-}
 
 /**
  * Says how the list is ordered.
@@ -382,12 +390,12 @@ function formatCount(count) {
  */
 function describeList() {
   if (criteria.query.trim() !== '' && criteria.sort === 'number' && criteria.direction === 'asc') {
-    return 'classés par pertinence';
+    return t('dex.byRelevance');
   }
   const ascending = criteria.direction === 'asc';
-  let order = ascending ? 'ordre croissant' : 'ordre décroissant';
-  if (criteria.sort === 'name') order = ascending ? 'de A à Z' : 'de Z à A';
-  return `tri par ${SORTS[criteria.sort].label.toLowerCase()}, ${order}`;
+  let order = t(ascending ? 'order.asc' : 'order.desc');
+  if (criteria.sort === 'name') order = t(ascending ? 'order.az' : 'order.za');
+  return t('dex.bySort', { sort: SORTS[criteria.sort].label.toLowerCase(), order });
 }
 
 /**
@@ -403,12 +411,12 @@ function activeFilters() {
   }));
   for (const generation of criteria.generations) {
     entries.push({
-      label: `Génération ${generation}, ${REGIONS[generation - 1]}`,
+      label: t('filters.generationChip', { id: generation, region: REGIONS[generation - 1] }),
       remove: () => (criteria.generations = criteria.generations.filter((item) => item !== generation)),
     });
   }
   if (criteria.legendary) {
-    entries.push({ label: 'Légendaires et fabuleux', remove: () => (criteria.legendary = false) });
+    entries.push({ label: t('filters.legendary'), remove: () => (criteria.legendary = false) });
   }
   return entries;
 }
@@ -502,19 +510,17 @@ function syncFilters(count) {
     if (input.name === 'direction') input.checked = input.value === criteria.direction;
   }
   const byName = criteria.sort === 'name';
-  filterDialog.querySelector('[value="asc"] + .choice-face').textContent = byName ? 'De A à Z' : 'Croissant';
-  filterDialog.querySelector('[value="desc"] + .choice-face').textContent = byName ? 'De Z à A' : 'Décroissant';
+  filterDialog.querySelector('[value="asc"] + .choice-face').textContent = t(byName ? 'filters.az' : 'filters.asc');
+  filterDialog.querySelector('[value="desc"] + .choice-face').textContent = t(byName ? 'filters.za' : 'filters.desc');
   document.querySelector('#filters-match').hidden = criteria.types.length < 2;
   document.querySelector('#filters-reset').disabled = !narrowed;
-  document.querySelector('#filters-done').textContent = `Afficher ${formatCount(count)} Pokémon`;
-  document.querySelector('#filters-status').textContent = filterDialog.open
-    ? `${formatCount(count)} Pokémon correspondent aux filtres.`
-    : '';
+  document.querySelector('#filters-done').textContent = t('filters.showCount', { count: formatCount(count) });
+  document.querySelector('#filters-status').textContent = filterDialog.open ? tn('filters.matching', count) : '';
 
   const badge = document.querySelector('#filters-count');
   badge.textContent = entries.length;
   badge.hidden = entries.length === 0;
-  filterButton.setAttribute('aria-label', entries.length === 0 ? 'Filtres' : `Filtres, ${entries.length} actif${entries.length > 1 ? 's' : ''}`);
+  filterButton.setAttribute('aria-label', entries.length === 0 ? t('filters.button') : tn('filters.buttonActive', entries.length));
 
   document.querySelector('#search-clear').hidden = searchInput.value === '';
   document.querySelector('#list-reset').hidden = count > 0;
@@ -532,7 +538,7 @@ function renderActiveFilters(entries) {
     button.type = 'button';
     button.className = 'filter-chip';
     if (entry.type) button.dataset.type = entry.type;
-    button.setAttribute('aria-label', `${entry.label}, retirer ce filtre`);
+    button.setAttribute('aria-label', t('filters.remove', { label: entry.label }));
 
     const text = document.createElement('span');
     text.textContent = entry.label;
@@ -568,9 +574,8 @@ function applyCriteria() {
  */
 function updateDexTexts() {
   if (allPokemons.every((pokemon) => pokemon.generation === 1)) return;
-  const count = `${formatCount(allPokemons.length)} Pokémon`;
-  const last = REGIONS[Math.max(...allPokemons.map((pokemon) => pokemon.generation)) - 1];
-  document.querySelector('[data-dex="sub"]').textContent = `${count}, de Kanto à ${last}`;
+  const region = REGIONS[Math.max(...allPokemons.map((pokemon) => pokemon.generation)) - 1];
+  document.querySelector('[data-dex="sub"]').textContent = t('dex.range', { count: formatCount(allPokemons.length), region });
 }
 
 /**
@@ -586,7 +591,7 @@ function setupFilters() {
     ...TYPE_ORDER.filter((key) => typeLabels.has(key)).map((key) => createChoice('checkbox', 'types', key, typeLabels.get(key), key)),
   );
   document.querySelector('#filters-generations').append(
-    ...generations.map((id) => createChoice('checkbox', 'generations', id, `Gén. ${id} ${REGIONS[id - 1]}`)),
+    ...generations.map((id) => createChoice('checkbox', 'generations', id, t('filters.generationChoice', { id, region: REGIONS[id - 1] }))),
   );
 
   // With the 151 of the course there is only one generation: nothing to choose

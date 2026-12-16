@@ -7,12 +7,15 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#dc0a2d" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#7a0418" media="(prefers-color-scheme: dark)">
-  <title>Pokédex de poche</title>
+  <title data-i18n="app.name">Pokédex de poche</title>
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="preload" href="css/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="css/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <!-- Texts in the language of the visitor, read before the page is painted: js/i18n.js writes them in -->
+  <script src="api/lang.php"></script>
   <!-- Scripts run in order, after the HTML is parsed (defer). ux.js is purely additive (accessibility and focus). -->
+  <script src="js/i18n.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/pokedex.js" defer></script>
   <script src="js/team.js" defer></script>
@@ -20,36 +23,36 @@
   <script src="js/ux.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#content">Aller au contenu</a>
+  <a class="skip-link" href="#content" data-i18n="nav.skip">Aller au contenu</a>
 
   <div class="app">
 
     <!-- Main navigation: a tab bar under the thumb on phones, tabs at the top on large screens. -->
-    <nav class="dock" aria-label="Navigation principale">
+    <nav class="dock" aria-label="Navigation principale" data-i18n-attr="aria-label:nav.main">
       <ul class="dock-list">
         <li>
           <button type="button" class="dock-link" data-back data-nav="list" aria-current="page">
             <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h5.5M15.5 12H21"></path><circle cx="12" cy="12" r="3"></circle></svg>
-            <span class="dock-label">Pokédex</span>
+            <span class="dock-label" data-i18n="nav.pokedex">Pokédex</span>
           </button>
         </li>
         <li>
           <button type="button" id="open-team" class="dock-link" data-nav="team">
             <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.7"></path></svg>
-            <span class="dock-label"><span class="dock-long">Mon équipe</span><span class="dock-short">Équipe</span></span>
+            <span class="dock-label"><span class="dock-long" data-i18n="nav.team.long">Mon équipe</span><span class="dock-short" data-i18n="nav.team.short">Équipe</span></span>
             <span class="dock-count"><span id="team-count">0</span>/6</span>
           </button>
         </li>
         <li>
           <a class="dock-link" href="compare">
             <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"></circle><circle cx="19" cy="18" r="3"></circle><path d="M12 6h5a2 2 0 0 1 2 2v7M12 18H7a2 2 0 0 1-2-2V9M15 9l-3-3 3-3M9 15l3 3-3 3"></path></svg>
-            <span class="dock-label">Comparer</span>
+            <span class="dock-label" data-i18n="nav.compare">Comparer</span>
           </a>
         </li>
         <li>
           <a class="dock-link" href="teams">
             <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
-            <span class="dock-label"><span class="dock-long">Mes équipes</span><span class="dock-short">Équipes</span></span>
+            <span class="dock-label"><span class="dock-long" data-i18n="nav.teams.long">Mes équipes</span><span class="dock-short" data-i18n="nav.teams.short">Équipes</span></span>
           </a>
         </li>
       </ul>
@@ -62,7 +65,11 @@
         <div class="shell">
           <header class="topbar" role="banner">
             <div class="strip">
-              <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener">Conçu par <strong>Sylvain L.</strong><span class="visually-hidden"> (nouvel onglet)</span></a>
+              <div class="languages" role="group" aria-label="Langue" data-i18n-attr="aria-label:language.label">
+                <a class="language" href="?lang=fr" data-lang="fr" lang="fr" hreflang="fr" aria-label="Français (FR)" aria-current="true">FR</a>
+                <a class="language" href="?lang=en" data-lang="en" lang="en" hreflang="en" aria-label="English (EN)">EN</a>
+              </div>
+              <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener"><span data-i18n="byline.by">Conçu par</span> <strong>Sylvain L.</strong><span class="visually-hidden" data-i18n="common.newTab"> (nouvel onglet)</span></a>
             </div>
             <div class="brandrow">
               <svg class="lens" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -74,50 +81,50 @@
               </svg>
               <div class="brand-text">
                 <h1 id="list-title" class="brand-name">Pokédex</h1>
-                <p class="brand-sub" data-dex="sub">Kanto, 151 Pokémon</p>
+                <p class="brand-sub" data-dex="sub" data-i18n="dex.kanto">Kanto, 151 Pokémon</p>
               </div>
             </div>
             <div class="toolbar" role="search">
               <div class="field">
-                <label for="search" class="field-label">Rechercher par nom ou par numéro</label>
+                <label for="search" class="field-label" data-i18n="search.label">Rechercher par nom ou par numéro</label>
                 <div class="search">
                   <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-                  <input id="search" type="search" placeholder="Ex. : Pikachu ou 25" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-                  <button type="button" id="search-clear" class="search-clear" aria-label="Effacer la recherche" hidden>
+                  <input id="search" type="search" placeholder="Ex. : Pikachu ou 25" data-i18n-attr="placeholder:search.placeholder" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+                  <button type="button" id="search-clear" class="search-clear" aria-label="Effacer la recherche" data-i18n-attr="aria-label:search.clear" hidden>
                     <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
                   </button>
                 </div>
               </div>
               <!-- Opens the filters and the sort. Enabled once the Pokémon are loaded (js/pokedex.js). -->
-              <button type="button" id="filters-open" class="filters-button" aria-haspopup="dialog" aria-controls="filters" aria-label="Filtres" disabled>
+              <button type="button" id="filters-open" class="filters-button" aria-haspopup="dialog" aria-controls="filters" aria-label="Filtres" data-i18n-attr="aria-label:filters.button" disabled>
                 <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4"></path></svg>
-                <span>Filtres</span>
+                <span data-i18n="filters.button">Filtres</span>
                 <span id="filters-count" class="filters-count" aria-hidden="true" hidden></span>
               </button>
             </div>
           </header>
 
           <main class="panel" id="main-list">
-            <div id="active-filters" class="active-filters" role="group" aria-label="Filtres actifs" hidden>
+            <div id="active-filters" class="active-filters" role="group" aria-label="Filtres actifs" data-i18n-attr="aria-label:filters.active" hidden>
               <ul id="active-list"></ul>
-              <button type="button" id="filters-clear" class="link-row">Effacer les filtres</button>
+              <button type="button" id="filters-clear" class="link-row" data-i18n="filters.clear">Effacer les filtres</button>
             </div>
             <p id="list-meta" class="meta" role="status"></p>
             <!-- Status messages: loading, network error, no result. -->
-            <p id="list-status" class="status" role="status">Chargement des Pokémon…</p>
-            <p class="list-reset"><button type="button" id="list-reset" class="button" hidden>Tout réinitialiser</button></p>
+            <p id="list-status" class="status" role="status" data-i18n="dex.loading">Chargement des Pokémon…</p>
+            <p class="list-reset"><button type="button" id="list-reset" class="button" hidden data-i18n="dex.reset">Tout réinitialiser</button></p>
             <ul id="pokemon-list" class="grid"></ul>
           </main>
         </div>
 
         <!-- Author card: the list page only. -->
-        <aside class="author" aria-label="Auteur">
+        <aside class="author" aria-label="Auteur" data-i18n-attr="aria-label:author.label">
           <span class="author-logo" aria-hidden="true"></span>
           <div>
             <p class="author-name">Sylvain L.</p>
-            <p class="author-role">Conception, design et intégration</p>
+            <p class="author-role" data-i18n="author.role">Conception, design et intégration</p>
           </div>
-          <a class="button button-ink author-site" href="https://sylvain.sh" target="_blank" rel="noopener">Voir mon site<span class="visually-hidden"> (nouvel onglet)</span><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></a>
+          <a class="button button-ink author-site" href="https://sylvain.sh" target="_blank" rel="noopener"><span data-i18n="author.site">Voir mon site</span><span class="visually-hidden" data-i18n="common.newTab"> (nouvel onglet)</span><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></a>
         </aside>
       </section>
 
@@ -127,50 +134,54 @@
           <header class="hero" role="banner">
             <div class="wm-clip"><svg class="detail-watermark" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h7M15 12h7"></path><circle cx="12" cy="12" r="3.2"></circle></svg></div>
             <div class="strip">
-              <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener">Conçu par <strong>Sylvain L.</strong><span class="visually-hidden"> (nouvel onglet)</span></a>
+              <div class="languages" role="group" aria-label="Langue" data-i18n-attr="aria-label:language.label">
+                <a class="language" href="?lang=fr" data-lang="fr" lang="fr" hreflang="fr" aria-label="Français (FR)" aria-current="true">FR</a>
+                <a class="language" href="?lang=en" data-lang="en" lang="en" hreflang="en" aria-label="English (EN)">EN</a>
+              </div>
+              <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener"><span data-i18n="byline.by">Conçu par</span> <strong>Sylvain L.</strong><span class="visually-hidden" data-i18n="common.newTab"> (nouvel onglet)</span></a>
             </div>
             <div class="hero-top">
-              <button type="button" class="glass hero-back" data-back aria-label="Retour à la liste">
+              <button type="button" class="glass hero-back" data-back aria-label="Retour à la liste" data-i18n-attr="aria-label:nav.backToList">
                 <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
               </button>
-              <h1 id="detail-name" class="detail-name">Nom à remplir</h1>
+              <h1 id="detail-name" class="detail-name" data-i18n="detail.namePlaceholder">Nom à remplir</h1>
               <span id="detail-number" class="no-pill">#???</span>
             </div>
             <div class="hero-art">
-              <button type="button" id="detail-prev" class="glass" aria-label="Pokémon précédent">
+              <button type="button" id="detail-prev" class="glass" aria-label="Pokémon précédent" data-i18n-attr="aria-label:detail.previous">
                 <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg>
               </button>
               <img id="detail-image" class="detail-image" src="" alt="" width="232" height="232">
-              <button type="button" id="detail-next" class="glass" aria-label="Pokémon suivant">
+              <button type="button" id="detail-next" class="glass" aria-label="Pokémon suivant" data-i18n-attr="aria-label:detail.next">
                 <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
               </button>
             </div>
           </header>
 
           <main class="panel sheet detail-body" id="main-detail">
-            <ul id="detail-types" class="types" aria-label="Types"></ul>
+            <ul id="detail-types" class="types" aria-label="Types" data-i18n-attr="aria-label:detail.types"></ul>
 
             <div class="block">
-              <h2 class="h2 detail-title">À propos</h2>
+              <h2 class="h2 detail-title" data-i18n="detail.about">À propos</h2>
               <dl class="facts">
-                <div class="fact"><dt>Poids</dt><dd id="detail-weight">À remplir</dd></div>
-                <div class="fact"><dt>Taille</dt><dd id="detail-height">À remplir</dd></div>
-                <div class="fact"><dt>Capacités</dt><dd id="detail-abilities">À remplir</dd></div>
+                <div class="fact"><dt data-i18n="detail.weight">Poids</dt><dd id="detail-weight" data-i18n="detail.todo">À remplir</dd></div>
+                <div class="fact"><dt data-i18n="detail.height">Taille</dt><dd id="detail-height" data-i18n="detail.todo">À remplir</dd></div>
+                <div class="fact"><dt data-i18n="detail.abilities">Capacités</dt><dd id="detail-abilities" data-i18n="detail.todo">À remplir</dd></div>
               </dl>
-              <p id="detail-description" class="lore detail-description">La description est à remplir dans showDetail (js/pokedex.js).</p>
+              <p id="detail-description" class="lore detail-description" data-i18n="detail.descriptionTodo">La description est à remplir dans showDetail (js/pokedex.js).</p>
             </div>
 
             <div class="block">
-              <h2 class="h2 detail-title">Statistiques de base</h2>
+              <h2 class="h2 detail-title" data-i18n="detail.stats">Statistiques de base</h2>
               <ul id="detail-stats" class="stats"></ul>
             </div>
 
-            <p class="team-saved-link"><a id="detail-compare" class="link-row" href="compare">Comparer ce Pokémon</a></p>
+            <p class="team-saved-link"><a id="detail-compare" class="link-row" href="compare" data-i18n="detail.compare">Comparer ce Pokémon</a></p>
 
             <!-- Sticky above the tab bar on phones: the main action stays under the thumb. -->
             <div class="detail-actions">
               <p id="detail-message" class="toast" hidden></p>
-              <button type="button" id="team-toggle" class="button">Ajouter à l'équipe</button>
+              <button type="button" id="team-toggle" class="button" data-i18n="team.add">Ajouter à l'équipe</button>
             </div>
           </main>
         </div>
@@ -181,42 +192,46 @@
         <div class="shell">
           <header class="topbar topbar-team" role="banner">
             <div class="strip">
-              <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener">Conçu par <strong>Sylvain L.</strong><span class="visually-hidden"> (nouvel onglet)</span></a>
+              <div class="languages" role="group" aria-label="Langue" data-i18n-attr="aria-label:language.label">
+                <a class="language" href="?lang=fr" data-lang="fr" lang="fr" hreflang="fr" aria-label="Français (FR)" aria-current="true">FR</a>
+                <a class="language" href="?lang=en" data-lang="en" lang="en" hreflang="en" aria-label="English (EN)">EN</a>
+              </div>
+              <a class="byline" href="https://sylvain.sh" target="_blank" rel="noopener"><span data-i18n="byline.by">Conçu par</span> <strong>Sylvain L.</strong><span class="visually-hidden" data-i18n="common.newTab"> (nouvel onglet)</span></a>
             </div>
             <div class="brandrow">
-              <button type="button" class="glass" data-back aria-label="Retour à la liste">
+              <button type="button" class="glass" data-back aria-label="Retour à la liste" data-i18n-attr="aria-label:nav.backToList">
                 <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>
               </button>
-              <div class="brand-text"><h1 id="team-title" class="brand-name brand-name-small">Mon équipe</h1></div>
-              <span class="chip chip-static"><span class="visually-hidden">Pokémon dans l'équipe : </span><span><span id="team-count-badge">0</span>/6</span></span>
+              <div class="brand-text"><h1 id="team-title" class="brand-name brand-name-small" data-i18n="title.team">Mon équipe</h1></div>
+              <span class="chip chip-static"><span class="visually-hidden" data-i18n="team.count">Pokémon dans l'équipe : </span><span><span id="team-count-badge">0</span>/6</span></span>
             </div>
           </header>
 
           <main class="panel team stack" id="main-team">
-            <h2 class="visually-hidden">Les six emplacements</h2>
+            <h2 class="visually-hidden" data-i18n="team.slots">Les six emplacements</h2>
             <ul id="team-slots" class="slots"></ul>
 
             <div class="summary card-box">
-              <h2 id="summary-title" class="summary-title">Résumé</h2>
+              <h2 id="summary-title" class="summary-title" data-i18n="team.summary">Résumé</h2>
               <div id="team-summary">
-                <p class="summary-empty">Ajoutez des Pokémon depuis leur fiche : le résumé apparaîtra ici.</p>
+                <p class="summary-empty" data-i18n="team.emptySummary">Ajoutez des Pokémon depuis leur fiche : le résumé apparaîtra ici.</p>
               </div>
             </div>
 
             <!-- Filled by js/team.js from api/analysis.php. -->
             <div id="team-analysis" class="analysis" hidden>
               <section class="card-box" aria-labelledby="defense-title">
-                <h2 id="defense-title" class="box-title">Défense par type</h2>
+                <h2 id="defense-title" class="box-title" data-i18n="defense.title">Défense par type</h2>
                 <p id="defense-summary" class="defense-summary"></p>
                 <div class="table-box">
                 <table class="data-table defense">
-                  <caption class="visually-hidden">Faiblesses et résistances de l'équipe face aux 18 types d'attaque</caption>
+                  <caption class="visually-hidden" data-i18n="defense.caption">Faiblesses et résistances de l'équipe face aux 18 types d'attaque</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Type d'attaque</th>
-                      <th scope="col">Faibles</th>
-                      <th scope="col">Résistent</th>
-                      <th scope="col">Immunisés</th>
+                      <th scope="col" data-i18n="defense.attack">Type d'attaque</th>
+                      <th scope="col" data-i18n="defense.weak">Faibles</th>
+                      <th scope="col" data-i18n="defense.resist">Résistent</th>
+                      <th scope="col" data-i18n="defense.immune">Immunisés</th>
                     </tr>
                   </thead>
                   <tbody id="defense-rows"></tbody>
@@ -224,7 +239,7 @@
                 </div>
               </section>
               <section class="card-box" aria-labelledby="suggestions-title">
-                <h2 id="suggestions-title" class="box-title" tabindex="-1">Suggestions</h2>
+                <h2 id="suggestions-title" class="box-title" tabindex="-1" data-i18n="suggest.title">Suggestions</h2>
                 <p id="suggestions-intro" class="hint"></p>
                 <ul id="suggestions" class="suggestions"></ul>
               </section>
@@ -232,13 +247,13 @@
 
             <!-- A classic form: PHP handles it (step 7, save-team.php). -->
             <form id="team-form" class="team-form card-box" method="post" action="save-team.php">
-              <h2 class="box-title">Enregistrer</h2>
-              <label for="team-name">Nom de l'équipe</label>
-              <input id="team-name" name="name" type="text" placeholder="Ex. : Les invincibles" maxlength="40" required autocomplete="off" enterkeyhint="done" aria-describedby="team-hint">
-              <p id="team-hint" class="hint">40 caractères au plus. Il faut au moins un Pokémon dans l'équipe.</p>
-              <button type="submit" class="button" disabled>Enregistrer l'équipe</button>
+              <h2 class="box-title" data-i18n="team.saveTitle">Enregistrer</h2>
+              <label for="team-name" data-i18n="team.name">Nom de l'équipe</label>
+              <input id="team-name" name="name" type="text" placeholder="Ex. : Les invincibles" data-i18n-attr="placeholder:team.namePlaceholder" maxlength="40" required autocomplete="off" enterkeyhint="done" aria-describedby="team-hint">
+              <p id="team-hint" class="hint" data-i18n="team.nameHint">40 caractères au plus. Il faut au moins un Pokémon dans l'équipe.</p>
+              <button type="submit" class="button" disabled data-i18n="team.save">Enregistrer l'équipe</button>
             </form>
-            <p class="team-saved-link"><a class="link-row" href="teams">Voir mes équipes enregistrées</a></p>
+            <p class="team-saved-link"><a class="link-row" href="teams" data-i18n="team.saved">Voir mes équipes enregistrées</a></p>
           </main>
         </div>
       </section>
@@ -247,24 +262,24 @@
 
     <footer class="credits">
       <!-- No script needed: command opens a modal dialog, popovertarget is the fallback of older browsers. -->
-      <button type="button" class="legal-open" commandfor="legal" command="show-modal" popovertarget="legal" aria-haspopup="dialog" aria-label="Crédits et mentions">
+      <button type="button" class="legal-open" commandfor="legal" command="show-modal" popovertarget="legal" aria-haspopup="dialog" aria-label="Crédits et mentions" data-i18n-attr="aria-label:legal.title">
         <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 11v6M12 7.5h.01"></path></svg>
       </button>
       <dialog id="legal" class="drawer legal" popover closedby="any" aria-labelledby="legal-title">
         <div class="drawer-head">
-          <h2 id="legal-title" class="box-title">Crédits et mentions</h2>
-          <button type="button" class="drawer-close" commandfor="legal" command="close" popovertarget="legal" popovertargetaction="hide" aria-label="Fermer">
+          <h2 id="legal-title" class="box-title" data-i18n="legal.title">Crédits et mentions</h2>
+          <button type="button" class="drawer-close" commandfor="legal" command="close" popovertarget="legal" popovertargetaction="hide" aria-label="Fermer" data-i18n-attr="aria-label:common.close">
             <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
           </button>
         </div>
         <div class="drawer-body">
-          <p class="credits-sign"><a href="https://sylvain.sh" target="_blank" rel="noopener"><span class="author-logo" aria-hidden="true"></span><span>Conçu par <strong>Sylvain L.</strong></span><span class="visually-hidden"> (nouvel onglet)</span><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></a></p>
-          <p>Design adapté du <a href="https://www.figma.com/community/file/979132880663340794">Pokédex de Ricardo Schiniegoski</a>, sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>.</p>
-          <p>Données et illustrations&nbsp;: <a href="https://pokeapi.co/">PokéAPI</a>.</p>
-          <p>Polices sous SIL Open Font License 1.1&nbsp;: <a href="css/fonts/bricolage-grotesque-OFL.txt">Bricolage Grotesque</a> et <a href="css/fonts/outfit-OFL.txt">Outfit</a>.</p>
-          <p>Icônes&nbsp;: <a href="css/lucide-LICENSE.txt">Lucide</a>, sous licences ISC et MIT.</p>
-          <p>Pokémon est une marque de Nintendo, Game Freak et The Pokémon Company. Ce projet est réalisé à des fins d'apprentissage uniquement.</p>
-          <p><strong>Vos données.</strong> Avec un compte, le site garde votre nom d'utilisateur, une empreinte de votre mot de passe et vos équipes enregistrées, et un cookie garde votre connexion. Aucune adresse e-mail n'est demandée.</p>
+          <p class="credits-sign"><a href="https://sylvain.sh" target="_blank" rel="noopener"><span class="author-logo" aria-hidden="true"></span><span><span data-i18n="byline.by">Conçu par</span> <strong>Sylvain L.</strong></span><span class="visually-hidden" data-i18n="common.newTab"> (nouvel onglet)</span><svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></a></p>
+          <p data-i18n-html="legal.design">Design adapté du <a href="https://www.figma.com/community/file/979132880663340794">Pokédex de Ricardo Schiniegoski</a>, sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>.</p>
+          <p data-i18n-html="legal.data">Données et illustrations&nbsp;: <a href="https://pokeapi.co/">PokéAPI</a>.</p>
+          <p data-i18n-html="legal.fonts">Polices sous SIL Open Font License 1.1&nbsp;: <a href="css/fonts/bricolage-grotesque-OFL.txt">Bricolage Grotesque</a> et <a href="css/fonts/outfit-OFL.txt">Outfit</a>.</p>
+          <p data-i18n-html="legal.icons">Icônes&nbsp;: <a href="css/lucide-LICENSE.txt">Lucide</a>, sous licences ISC et MIT.</p>
+          <p data-i18n="legal.trademark">Pokémon est une marque de Nintendo, Game Freak et The Pokémon Company. Ce projet est réalisé à des fins d'apprentissage uniquement.</p>
+          <p data-i18n-html="legal.privacy"><strong>Vos données.</strong> Avec un compte, le site garde votre nom d'utilisateur, une empreinte de votre mot de passe et vos équipes enregistrées, et un cookie garde votre connexion. Aucune adresse e-mail n'est demandée. Si vous changez de langue, un autre cookie retient ce choix.</p>
         </div>
       </dialog>
     </footer>
@@ -272,48 +287,48 @@
     <!-- Filters and sort: a bottom sheet on phones, a side panel on large screens. -->
     <dialog id="filters" class="drawer" aria-labelledby="filters-title">
       <div class="drawer-head">
-        <h2 id="filters-title" class="box-title">Filtres et tri</h2>
-        <button type="button" class="drawer-close" aria-label="Fermer">
+        <h2 id="filters-title" class="box-title" data-i18n="filters.title">Filtres et tri</h2>
+        <button type="button" class="drawer-close" aria-label="Fermer" data-i18n-attr="aria-label:common.close">
           <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
         </button>
       </div>
       <div class="drawer-body">
         <fieldset>
-          <legend>Type</legend>
+          <legend data-i18n="filters.type">Type</legend>
           <div id="filters-types" class="choices"></div>
           <fieldset id="filters-match" hidden>
-            <legend>Avec plusieurs types choisis</legend>
+            <legend data-i18n="filters.match">Avec plusieurs types choisis</legend>
             <div class="choices">
-              <label class="choice"><input type="radio" class="choice-input" name="match" value="any" checked><span class="choice-face">Au moins un des types</span></label>
-              <label class="choice"><input type="radio" class="choice-input" name="match" value="all"><span class="choice-face">Tous les types</span></label>
+              <label class="choice"><input type="radio" class="choice-input" name="match" value="any" checked><span class="choice-face" data-i18n="filters.any">Au moins un des types</span></label>
+              <label class="choice"><input type="radio" class="choice-input" name="match" value="all"><span class="choice-face" data-i18n="filters.all">Tous les types</span></label>
             </div>
           </fieldset>
         </fieldset>
         <fieldset>
-          <legend>Génération</legend>
+          <legend data-i18n="filters.generation">Génération</legend>
           <div id="filters-generations" class="choices"></div>
         </fieldset>
         <fieldset>
-          <legend>Rareté</legend>
+          <legend data-i18n="filters.rarity">Rareté</legend>
           <div class="choices">
-            <label class="choice"><input type="checkbox" class="choice-input" name="legendary" value="1"><span class="choice-face">Légendaires et fabuleux</span></label>
+            <label class="choice"><input type="checkbox" class="choice-input" name="legendary" value="1"><span class="choice-face" data-i18n="filters.legendary">Légendaires et fabuleux</span></label>
           </div>
         </fieldset>
         <fieldset>
-          <legend>Trier par</legend>
+          <legend data-i18n="filters.sortBy">Trier par</legend>
           <div id="filters-sorts" class="choices"></div>
         </fieldset>
         <fieldset>
-          <legend>Ordre du tri</legend>
+          <legend data-i18n="filters.direction">Ordre du tri</legend>
           <div class="choices">
-            <label class="choice"><input type="radio" class="choice-input" name="direction" value="asc" checked><span class="choice-face">Croissant</span></label>
-            <label class="choice"><input type="radio" class="choice-input" name="direction" value="desc"><span class="choice-face">Décroissant</span></label>
+            <label class="choice"><input type="radio" class="choice-input" name="direction" value="asc" checked><span class="choice-face" data-i18n="filters.asc">Croissant</span></label>
+            <label class="choice"><input type="radio" class="choice-input" name="direction" value="desc"><span class="choice-face" data-i18n="filters.desc">Décroissant</span></label>
           </div>
         </fieldset>
       </div>
       <div class="drawer-foot">
-        <button type="button" id="filters-reset" class="button button-outline">Réinitialiser</button>
-        <button type="button" id="filters-done" class="button">Afficher les Pokémon</button>
+        <button type="button" id="filters-reset" class="button button-outline" data-i18n="filters.reset">Réinitialiser</button>
+        <button type="button" id="filters-done" class="button" data-i18n="filters.show">Afficher les Pokémon</button>
       </div>
       <p id="filters-status" class="visually-hidden" role="status"></p>
     </dialog>

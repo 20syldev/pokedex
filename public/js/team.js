@@ -95,8 +95,8 @@ function showAccount({ account, csrf, draftName }) {
   }
   link.href = loggedIn ? 'account' : 'login';
   link.querySelector('.dock-label').innerHTML = loggedIn
-    ? '<span class="dock-long">Mon compte</span><span class="dock-short">Compte</span>'
-    : 'Connexion';
+    ? `<span class="dock-long">${t('nav.account.long')}</span><span class="dock-short">${t('nav.account.short')}</span>`
+    : t('nav.login');
 
   const form = document.querySelector('#team-form');
   form.setAttribute('action', 'dex-api/site/save-team.php');
@@ -122,7 +122,7 @@ function showAccount({ account, csrf, draftName }) {
     notice = document.createElement('p');
     notice.id = 'team-account-hint';
     notice.className = 'hint';
-    notice.textContent = 'Il faut être connecté pour enregistrer : « Enregistrer » ouvre la connexion et votre équipe est conservée.';
+    notice.textContent = t('team.loginHint');
     form.querySelector('button').before(notice);
   }
   notice.hidden = loggedIn;
@@ -156,14 +156,14 @@ function updateTeamButton(pokemon) {
   showDetailMessage('');
 
   if (isInTeam(pokemon.id)) {
-    button.textContent = "Retirer de l'équipe";
+    button.textContent = t('team.remove');
     button.classList.add('button-outline');
   } else if (team.length >= TEAM_MAX) {
-    button.textContent = "Ajouter à l'équipe";
+    button.textContent = t('team.add');
     button.disabled = true;
-    showDetailMessage(`Équipe complète (${TEAM_MAX}/${TEAM_MAX}) : retirez un Pokémon depuis Mon équipe.`);
+    showDetailMessage(t('team.full', { max: TEAM_MAX }));
   } else {
-    button.textContent = "Ajouter à l'équipe";
+    button.textContent = t('team.add');
   }
 }
 
@@ -205,7 +205,7 @@ function createSlot(pokemon) {
   remove.className = 'slot-remove';
   remove.textContent = '×';
   remove.dataset.id = pokemon.id;
-  remove.setAttribute('aria-label', `Retirer ${pokemon.name} de l'équipe`);
+  remove.setAttribute('aria-label', t('team.removeNamed', { name: pokemon.name }));
 
   slot.append(image, text, remove);
   return slot;
@@ -215,7 +215,7 @@ function createSlot(pokemon) {
 function createEmptySlot() {
   const slot = document.createElement('li');
   slot.className = 'slot slot-empty';
-  slot.textContent = 'Emplacement libre';
+  slot.textContent = t('team.emptySlot');
   return slot;
 }
 
@@ -228,7 +228,7 @@ function renderSummary(members) {
   if (members.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'summary-empty';
-    empty.textContent = 'Ajoutez des Pokémon depuis leur fiche : le résumé apparaîtra ici.';
+    empty.textContent = t('team.emptySummary');
     container.replaceChildren(empty);
     return;
   }
@@ -251,7 +251,7 @@ function renderSummary(members) {
   line.className = 'summary-empty';
   const value = document.createElement('strong');
   value.textContent = average;
-  line.append('Moyenne du total des statistiques : ', value);
+  line.append(t('team.average'), value);
 
   container.replaceChildren(list, line);
 }
@@ -313,9 +313,9 @@ async function renderAnalysis() {
   document.querySelector('#defense-rows').replaceChildren(...data.defense.map(createDefenseRow));
 
   const full = team.length >= TEAM_MAX;
-  let intro = 'Ces Pokémon comblent le mieux les faiblesses de l\'équipe.';
-  if (full) intro += ' Elle est complète : retirez un membre pour en ajouter un autre.';
-  if (data.suggestions.length === 0) intro = 'Votre équipe est bien équilibrée : aucune suggestion ne comblerait une faiblesse marquée.';
+  let intro = t('suggest.intro');
+  if (full) intro += t('suggest.full');
+  if (data.suggestions.length === 0) intro = t('suggest.balanced');
   document.querySelector('#suggestions-intro').textContent = intro;
   document.querySelector('#suggestions').replaceChildren(
     ...data.suggestions.map((suggestion) => createSuggestion(suggestion, full)),
@@ -340,7 +340,7 @@ function createDefenseRow(row) {
   if (row.danger) {
     const warning = document.createElement('span');
     warning.className = 'danger-label';
-    warning.textContent = 'Menace';
+    warning.textContent = t('defense.threat');
     heading.append(warning);
   }
 
@@ -379,7 +379,7 @@ function createSuggestion({ id, reason }, full) {
   name.type = 'button';
   name.className = 'link-row suggestion-name';
   name.textContent = pokemon.name;
-  name.setAttribute('aria-label', `${pokemon.name}, voir sa fiche`);
+  name.setAttribute('aria-label', t('detail.sheet', { name: pokemon.name }));
   name.addEventListener('click', () => showDetail(id));
 
   const types = document.createElement('span');
@@ -403,8 +403,8 @@ function createSuggestion({ id, reason }, full) {
     const add = document.createElement('button');
     add.type = 'button';
     add.className = 'button button-small';
-    add.textContent = 'Ajouter';
-    add.setAttribute('aria-label', `Ajouter ${pokemon.name} à l'équipe`);
+    add.textContent = t('suggest.add');
+    add.setAttribute('aria-label', t('team.addNamed', { name: pokemon.name }));
     add.addEventListener('click', async () => {
       add.disabled = true;
       await addToTeam(id);
