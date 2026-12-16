@@ -111,6 +111,43 @@ function buildChecks(
     add("primary on background (button edge)", t.primary, t.background, 3);
     add("primary on card (button edge)", t.primary, t.card, 3);
 
+    // Hover and pressed fills, the same mixes as the theme block of globals.css
+    for (const [name, share] of [
+        ["hover", 0.86],
+        ["press", 0.74],
+    ] as const) {
+        for (const tone of ["primary", "destructive"]) {
+            const fill = mix(t[tone], "#000000", share);
+
+            add(`${tone}-foreground on ${tone}-${name}`, t[`${tone}-foreground`], fill, 4.5);
+        }
+    }
+
+    const pressed = mix(t.secondary, t.foreground, 0.93);
+
+    add("foreground on secondary-press", t.foreground, pressed, 4.5);
+    add("muted-foreground on secondary-press", t["muted-foreground"], pressed, 4.5);
+    add(
+        "muted-foreground on secondary-hover",
+        t["muted-foreground"],
+        mix(t.secondary, t.foreground, 0.95),
+        4.5,
+    );
+
+    // Trainer card: both ends of the face, the panel and the pastel title band
+    for (const surface of ["trainer-face-from", "trainer-face-to", "trainer-panel"]) {
+        add(`trainer-ink on ${surface}`, t["trainer-ink"], t[surface], 4.5);
+        add(`trainer-soft on ${surface}`, t["trainer-soft"], t[surface], 4.5);
+        add(`ring on ${surface}`, t.ring, t[surface], 3);
+    }
+
+    add("trainer-panel on trainer-ink (card button)", t["trainer-panel"], t["trainer-ink"], 4.5);
+
+    // Band colors of the logo, fixed in both themes
+    for (const band of ["#fa97a8", "#efa1d4", "#bdb0e7"]) {
+        add(`logo-ink on ${band}`, "#2c1b33", band, 4.5);
+    }
+
     for (let i = 1; i <= 5; i += 1) {
         add(`chart-${i} on card`, t[`chart-${i}`], t.card, 3);
         add(`chart-${i} on background`, t[`chart-${i}`], t.background, 3);
