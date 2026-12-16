@@ -13,6 +13,7 @@ import {
 import { getAll, getById, getMany } from "../pokemon";
 import { multiplier } from "../typechart";
 
+// Two teams whose weaknesses are well known
 const FIRE_TRIO = getMany([4, 37, 58]);
 const KANTO_STARTERS = getMany([1, 4, 7]);
 

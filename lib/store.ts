@@ -177,3 +177,75 @@ export function createPersistentStore<T>(options: StoreOptions<T>): PersistentSt
         },
     };
 }
+
+export interface StoreLayer<T> {
+    active: () => boolean;
+    read: (base: T) => T;
+    write: (next: T, base: PersistentStore<T>) => void;
+    subscribe: (listener: () => void) => () => void;
+}
+
+/**
+ * Remembers the last result of a function, so a snapshot keeps its reference while its sources do.
+ *
+ * @param compute - Pure function of its arguments
+ * @returns The same function, answering the previous result for the same arguments
+ */
+export function memoLast<A extends unknown[], R>(compute: (...args: A) => R): (...args: A) => R {
+    let last: { args: A; result: R } | null = null;
+
+    return (...args: A) => {
+        if (!last || args.some((value, index) => !Object.is(value, last!.args[index]))) {
+            last = { args, result: compute(...args) };
+        }
+
+        return last.result;
+    };
+}
+
+/**
+ * Puts another source of data over a persistent store, for a while.
+ *
+ * While the layer is active the store reads and writes through it and the stored value is left
+ * alone, so it comes back untouched afterwards. The account of a logged in visitor covers the
+ * guest data this way, without the components knowing.
+ *
+ * @param base - Store of the device
+ * @param layer - active tells whether it covers, read and write replace those of the store, subscribe reports its changes
+ * @returns A store with the same interface, reset does nothing while the layer is active
+ */
+export function createLayeredStore<T>(
+    base: PersistentStore<T>,
+    layer: StoreLayer<T>,
+): PersistentStore<T> {
+    const getSnapshot = () => {
+        const value = base.getSnapshot();
+
+        return layer.active() ? layer.read(value) : value;
+    };
+
+    const set = (next: T) => {
+        if (layer.active()) layer.write(next, base);
+        else base.set(next);
+    };
+
+    return {
+        key: base.key,
+        getSnapshot,
+        getServerSnapshot: base.getServerSnapshot,
+        subscribe: (listener) => {
+            const stopBase = base.subscribe(listener);
+            const stopLayer = layer.subscribe(listener);
+
+            return () => {
+                stopBase();
+                stopLayer();
+            };
+        },
+        set,
+        update: (updater) => set(updater(getSnapshot())),
+        reset: () => {
+            if (!layer.active()) base.reset();
+        },
+    };
+}

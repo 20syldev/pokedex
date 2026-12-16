@@ -11,6 +11,7 @@ import {
 } from "../backup";
 import { addCaught, addCoins, EMPTY_COLLECTION } from "../collection";
 
+// Collection with coins, a duplicate and two captures
 const STATE = addCoins(addCaught(EMPTY_COLLECTION, [1, 1, 25]).state, 120);
 
 describe("backup file", () => {

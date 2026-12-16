@@ -23,6 +23,7 @@ export interface ListState {
 export interface ActiveFilter {
     id: string;
     label: string;
+    type?: PokemonType;
     remove: (state: ListState) => ListState;
 }
 
@@ -228,6 +229,7 @@ export function activeFilters(state: ListState): ActiveFilter[] {
         entries.push({
             id: `type-${type}`,
             label: typeName(type),
+            type,
             remove: (current) => ({ ...current, types: current.types.filter((t) => t !== type) }),
         });
     }

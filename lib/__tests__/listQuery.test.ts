@@ -14,6 +14,7 @@ import {
 } from "@/lib/listQuery";
 import { getAll } from "@/lib/pokemon";
 
+// Predicate that keeps nothing out
 const never = () => false;
 
 describe("parseListState", () => {

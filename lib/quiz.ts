@@ -38,10 +38,25 @@ export interface QuizReward {
     total: number;
 }
 
+export type QuizModeId = "classic" | "survival" | "timeAttack" | "daily";
+
+export interface QuizMode {
+    id: QuizModeId;
+    label: string;
+    description: string;
+}
+
+export type QuizRecords = Record<Exclude<QuizModeId, "classic">, Record<QuizDifficultyId, number>>;
+
 export interface QuizPrefs {
     difficulty: QuizDifficultyId;
     timer: boolean;
     best: Record<QuizDifficultyId, number>;
+    mode: QuizModeId;
+    records: QuizRecords;
+    dailyDay: string;
+    capDay: string;
+    capEarned: number;
 }
 
 // Questions in one session
@@ -78,11 +93,44 @@ export const QUIZ_DIFFICULTIES: readonly QuizDifficulty[] = [
     },
 ];
 
-// Quiz preferences of a new visitor: Kanto, no timer, no record yet
+// Silhouettes that cannot be told apart, found by overlapping the official artwork of all 1025
+export const LOOKALIKES: readonly (readonly number[])[] = [
+    [100, 101, 517, 577],
+    [266, 268],
+    [311, 312],
+    [963, 964],
+];
+
+// Selectable game modes, the French texts are shown on the start screen
+export const QUIZ_MODES: readonly QuizMode[] = [
+    { id: "classic", label: "Classique", description: "10 questions, à votre rythme" },
+    { id: "survival", label: "Survie", description: "3 vies, sans limite de questions" },
+    {
+        id: "timeAttack",
+        label: "Contre-la-montre",
+        description: "Un maximum de bonnes réponses en 60 secondes",
+    },
+    {
+        id: "daily",
+        label: "Défi du jour",
+        description: "Les mêmes 10 questions pour tous, récompensé une fois par jour",
+    },
+];
+
+// Quiz preferences of a new visitor: classic on Kanto, no timer, no record, nothing earned yet
 export const DEFAULT_QUIZ_PREFS: QuizPrefs = {
     difficulty: "kanto",
     timer: false,
     best: { kanto: 0, gen3: 0, all: 0 },
+    mode: "classic",
+    records: {
+        survival: { kanto: 0, gen3: 0, all: 0 },
+        timeAttack: { kanto: 0, gen3: 0, all: 0 },
+        daily: { kanto: 0, gen3: 0, all: 0 },
+    },
+    dailyDay: "",
+    capDay: "",
+    capEarned: 0,
 };
 
 // Progress of a session that has not started
@@ -192,6 +240,17 @@ export function pickDistractors(
 }
 
 /**
+ * Tells whether two different Pokemon share a silhouette, so they must never be offered together.
+ *
+ * @param a - National dex number of the first Pokemon
+ * @param b - National dex number of the second Pokemon
+ * @returns True when both belong to the same group of LOOKALIKES and differ
+ */
+export function looksAlike(a: number, b: number): boolean {
+    return a !== b && LOOKALIKES.some((group) => group.includes(a) && group.includes(b));
+}
+
+/**
  * Builds one question: the answer mixed with plausible wrong answers.
  *
  * @param answer - The Pokemon to guess
@@ -204,31 +263,10 @@ export function createQuestion(
     pool: readonly QuizEntry[],
     random: Random,
 ): QuizQuestion {
-    const distractors = pickDistractors(answer, pool, QUIZ_OPTIONS - 1, random);
+    const distinct = pool.filter((entry) => !looksAlike(answer.id, entry.id));
+    const distractors = pickDistractors(answer, distinct, QUIZ_OPTIONS - 1, random);
 
     return { answer, options: shuffle([answer, ...distractors], random) };
-}
-
-/**
- * Builds a whole session: distinct answers drawn from the pool of the difficulty.
- *
- * @param entries - Every quiz entry
- * @param difficulty - Difficulty id, it picks the pool of answers and distractors
- * @param rounds - Number of questions, capped by the size of the pool
- * @param random - Random source, Math.random in the app and a seeded one in tests
- * @returns The questions in the order they are asked
- */
-export function createSession(
-    entries: readonly QuizEntry[],
-    difficulty: QuizDifficultyId,
-    rounds: number,
-    random: Random,
-): QuizQuestion[] {
-    const pool = poolFor(entries, difficulty);
-
-    return shuffle(pool, random)
-        .slice(0, rounds)
-        .map((answer) => createQuestion(answer, pool, random));
 }
 
 /**
@@ -258,35 +296,6 @@ export function recordAnswer(progress: QuizProgress, correct: boolean): QuizProg
  */
 export function isPerfect(correct: number, rounds: number): boolean {
     return rounds > 0 && correct === rounds;
-}
-
-/**
- * Computes the coins earned by a whole session.
- *
- * @param correct - Number of right answers
- * @param rounds - Number of questions
- * @returns One coin per right answer in base, plus PERFECT_BONUS for a flawless session, and the total
- */
-export function quizReward(correct: number, rounds: number): QuizReward {
-    const base = Math.max(0, correct);
-    const bonus = isPerfect(correct, rounds) ? PERFECT_BONUS : 0;
-
-    return { base, bonus, total: base + bonus };
-}
-
-/**
- * Computes the coins to credit right after one answer, so nothing is lost if the player leaves early.
- *
- * @param correct - Whether this answer was right
- * @param after - Progress including this answer
- * @param rounds - Number of questions in the session
- * @returns One coin for a right answer, plus the bonus on the last answer of a flawless session
- */
-export function answerReward(correct: boolean, after: QuizProgress, rounds: number): number {
-    const last = after.answered === rounds;
-    const bonus = last && isPerfect(after.correct, rounds) ? PERFECT_BONUS : 0;
-
-    return (correct ? 1 : 0) + bonus;
 }
 
 /**
@@ -324,7 +333,60 @@ export function scoreMessage(correct: number, rounds: number): string {
 }
 
 /**
+ * Reads an object found in storage, whatever its shape.
+ *
+ * @param value - Any parsed JSON value
+ * @returns The value as a record, empty when it is not an object
+ */
+function asRecord(value: unknown): Record<string, unknown> {
+    return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+}
+
+/**
+ * Reads a stored count.
+ *
+ * @param value - Any parsed JSON value
+ * @param max - Highest count accepted, larger ones are cut down to it
+ * @returns The count, 0 when the value is not a non-negative integer
+ */
+function asCount(value: unknown, max: number = Number.MAX_SAFE_INTEGER): number {
+    return typeof value === "number" && Number.isInteger(value) && value >= 0
+        ? Math.min(value, max)
+        : 0;
+}
+
+/**
+ * Reads the best score of every difficulty.
+ *
+ * @param value - Any parsed JSON value
+ * @param max - Highest score of the mode
+ * @returns One valid score per difficulty
+ */
+function asScores(value: unknown, max?: number): Record<QuizDifficultyId, number> {
+    const scores = asRecord(value);
+
+    return {
+        kanto: asCount(scores.kanto, max),
+        gen3: asCount(scores.gen3, max),
+        all: asCount(scores.all, max),
+    };
+}
+
+/**
+ * Reads a stored day key.
+ *
+ * @param value - Any parsed JSON value
+ * @returns The "YYYY-MM-DD" text, empty when the value has another shape
+ */
+function asDay(value: unknown): string {
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
+}
+
+/**
  * Validates quiz preferences read from storage.
+ *
+ * Preferences saved before the game modes hold only difficulty, timer and best: they are kept as
+ * they are, best stays the record of the classic mode, and the new fields start empty.
  *
  * @param raw - Parsed JSON of any shape
  * @returns Safe preferences, falling back to the defaults field by field
@@ -332,41 +394,61 @@ export function scoreMessage(correct: number, rounds: number): string {
 export function sanitizeQuizPrefs(raw: unknown): QuizPrefs {
     if (typeof raw !== "object" || raw === null) return DEFAULT_QUIZ_PREFS;
 
-    const value = raw as Record<string, unknown>;
-    const best = typeof value.best === "object" && value.best !== null ? value.best : {};
-    const scores = best as Record<string, unknown>;
+    const value = asRecord(raw);
+    const records = asRecord(value.records);
 
     const difficulty = QUIZ_DIFFICULTIES.find((item) => item.id === value.difficulty)?.id;
-
-    const score = (id: QuizDifficultyId): number => {
-        const stored = scores[id];
-
-        return typeof stored === "number" && Number.isInteger(stored) && stored >= 0
-            ? Math.min(stored, QUIZ_ROUNDS)
-            : 0;
-    };
+    const mode = QUIZ_MODES.find((item) => item.id === value.mode)?.id;
 
     return {
         difficulty: difficulty ?? DEFAULT_QUIZ_PREFS.difficulty,
         timer: value.timer === true,
-        best: { kanto: score("kanto"), gen3: score("gen3"), all: score("all") },
+        best: asScores(value.best, QUIZ_ROUNDS),
+        mode: mode ?? DEFAULT_QUIZ_PREFS.mode,
+        records: {
+            survival: asScores(records.survival),
+            timeAttack: asScores(records.timeAttack),
+            daily: asScores(records.daily, QUIZ_ROUNDS),
+        },
+        dailyDay: asDay(value.dailyDay),
+        capDay: asDay(value.capDay),
+        capEarned: asCount(value.capEarned),
     };
 }
 
 /**
- * Records a session score as the personal best of a difficulty when it beats the old one.
+ * Reads the personal best of a mode and a difficulty.
+ *
+ * @param prefs - Current preferences
+ * @param mode - Game mode
+ * @param difficulty - Difficulty id
+ * @returns The best number of right answers, 0 when there is none
+ */
+export function bestFor(prefs: QuizPrefs, mode: QuizModeId, difficulty: QuizDifficultyId): number {
+    return mode === "classic" ? prefs.best[difficulty] : prefs.records[mode][difficulty];
+}
+
+/**
+ * Records a session score as the personal best of a mode and difficulty when it beats the old one.
  *
  * @param prefs - Current preferences
  * @param difficulty - Difficulty that was played
  * @param score - Right answers of the session
+ * @param mode - Game mode that was played, classic by default
  * @returns New preferences, the same object when the record stands
  */
 export function recordBest(
     prefs: QuizPrefs,
     difficulty: QuizDifficultyId,
     score: number,
+    mode: QuizModeId = "classic",
 ): QuizPrefs {
-    if (score <= prefs.best[difficulty]) return prefs;
+    if (score <= bestFor(prefs, mode, difficulty)) return prefs;
 
-    return { ...prefs, best: { ...prefs.best, [difficulty]: score } };
+    if (mode === "classic") return { ...prefs, best: { ...prefs.best, [difficulty]: score } };
+
+    return {
+        ...prefs,
+        records: { ...prefs.records, [mode]: { ...prefs.records[mode], [difficulty]: score } },
+    };
 }

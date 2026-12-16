@@ -34,6 +34,7 @@ describe("navigation", () => {
         expect(active("/pokemon/25/")).toEqual(["Pokédex"]);
         expect(active("/quiz/")).toEqual(["Jeux"]);
         expect(active("/boosters/")).toEqual(["Jeux"]);
+        expect(active("/herbes/")).toEqual(["Jeux"]);
         expect(active("/jeux/")).toEqual(["Jeux"]);
     });
 

@@ -9,7 +9,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     { href: "/", label: "Pokédex", prefixes: ["/pokemon"] },
     { href: "/equipe", label: "Équipe", prefixes: [] },
     { href: "/comparer", label: "Comparer", prefixes: [] },
-    { href: "/jeux", label: "Jeux", prefixes: ["/quiz", "/boosters"] },
+    { href: "/jeux", label: "Jeux", prefixes: ["/quiz", "/boosters", "/herbes"] },
     { href: "/collection", label: "Collection", prefixes: [] },
 ];
 

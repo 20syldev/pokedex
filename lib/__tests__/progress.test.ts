@@ -14,6 +14,7 @@ import {
     type TrackEntry,
 } from "../progress";
 
+// Entries of the whole dex
 const ENTRIES: TrackEntry[] = getAll().map((pokemon) => ({
     id: pokemon.id,
     slug: pokemon.slug,
@@ -22,6 +23,7 @@ const ENTRIES: TrackEntry[] = getAll().map((pokemon) => ({
     generation: pokemon.generation,
 }));
 
+// Collection with seen and caught Pokemon of two generations
 const STATE = addCaught(markSeen(EMPTY_COLLECTION, [2, 3, 152]), [1, 1, 4, 25]).state;
 
 describe("status lookup", () => {

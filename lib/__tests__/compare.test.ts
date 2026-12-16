@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { bestIndexes, compareVerdict, statRows } from "../compare";
 import { getById } from "../pokemon";
 
+// Three final forms used across the comparisons
 const CHARIZARD = getById(6)!;
 const BLASTOISE = getById(9)!;
 const VENUSAUR = getById(3)!;

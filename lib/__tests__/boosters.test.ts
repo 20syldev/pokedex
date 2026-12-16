@@ -25,6 +25,7 @@ import {
 import { getAll } from "../pokemon";
 import { createRandom } from "../random";
 
+// Pool of the whole dex
 const POOL = groupPool(buildEntries(getAll()));
 
 /**

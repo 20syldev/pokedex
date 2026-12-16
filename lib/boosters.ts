@@ -103,6 +103,16 @@ export function rarityRank(rarity: Rarity): number {
 }
 
 /**
+ * Tells whether a value names a rarity, for data that comes from outside the app.
+ *
+ * @param value - Any value
+ * @returns True for the four rarities
+ */
+export function isRarity(value: unknown): value is Rarity {
+    return RARITIES.includes(value as Rarity);
+}
+
+/**
  * Derives the rarity of a Pokemon from its data, never from its id.
  *
  * Legendary and mythical Pokemon, and anything with a base stat total of 600 or more (the

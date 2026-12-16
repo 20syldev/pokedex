@@ -15,6 +15,7 @@ import {
     summarize,
 } from "../pokemon";
 
+// The whole dataset
 const all = getAll();
 
 describe("pokemon loaders", () => {

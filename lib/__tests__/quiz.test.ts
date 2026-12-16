@@ -2,21 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import { getAll, summarize } from "../pokemon";
 import {
-    answerReward,
+    bestFor,
     createQuestion,
-    createSession,
     DEFAULT_QUIZ_PREFS,
     EMPTY_PROGRESS,
     feedbackMessage,
     getDifficulty,
     isPerfect,
-    PERFECT_BONUS,
     pickDistractors,
     poolFor,
     QUIZ_OPTIONS,
     QUIZ_ROUNDS,
     type QuizEntry,
-    quizReward,
     recordAnswer,
     recordBest,
     sanitizeQuizPrefs,
@@ -26,11 +23,13 @@ import {
 } from "../quiz";
 import { createRandom } from "../random";
 
+// Quiz entries of the whole dex
 const ENTRIES: QuizEntry[] = getAll().map((pokemon) => ({
     ...summarize(pokemon),
     generation: pokemon.generation,
 }));
 
+// First entry, used as a known subject
 const BULBASAUR = ENTRIES[0];
 
 describe("shuffle", () => {
@@ -106,7 +105,7 @@ describe("distractors", () => {
     });
 });
 
-describe("questions and sessions", () => {
+describe("questions", () => {
     it("builds a question with four distinct options including the answer", () => {
         const question = createQuestion(BULBASAUR, poolFor(ENTRIES, "kanto"), createRandom(9));
 
@@ -126,33 +125,6 @@ describe("questions and sessions", () => {
 
         expect(positions.size).toBe(QUIZ_OPTIONS);
     });
-
-    it("builds a session of distinct answers inside the difficulty", () => {
-        const session = createSession(ENTRIES, "kanto", QUIZ_ROUNDS, createRandom(5));
-        const answers = session.map((question) => question.answer.id);
-
-        expect(session).toHaveLength(QUIZ_ROUNDS);
-        expect(new Set(answers).size).toBe(QUIZ_ROUNDS);
-
-        for (const question of session) {
-            expect(question.options.every((entry) => entry.id <= 151)).toBe(true);
-        }
-    });
-
-    it("is reproducible with a seed and different across seeds", () => {
-        const first = createSession(ENTRIES, "all", QUIZ_ROUNDS, createRandom(11));
-        const again = createSession(ENTRIES, "all", QUIZ_ROUNDS, createRandom(11));
-        const other = createSession(ENTRIES, "all", QUIZ_ROUNDS, createRandom(12));
-
-        expect(first).toEqual(again);
-        expect(first).not.toEqual(other);
-    });
-
-    it("caps the rounds by the size of the pool", () => {
-        const small = ENTRIES.slice(0, 3);
-
-        expect(createSession(small, "kanto", QUIZ_ROUNDS, createRandom(1))).toHaveLength(3);
-    });
 });
 
 describe("score and reward", () => {
@@ -165,35 +137,10 @@ describe("score and reward", () => {
         expect(EMPTY_PROGRESS.answered).toBe(0);
     });
 
-    it("gives one coin per good answer and a bonus for a flawless session", () => {
-        expect(quizReward(7, 10)).toEqual({ base: 7, bonus: 0, total: 7 });
-        expect(quizReward(10, 10)).toEqual({
-            base: 10,
-            bonus: PERFECT_BONUS,
-            total: 10 + PERFECT_BONUS,
-        });
-        expect(quizReward(0, 10).total).toBe(0);
+    it("calls a session flawless only with every question right", () => {
+        expect(isPerfect(10, 10)).toBe(true);
+        expect(isPerfect(9, 10)).toBe(false);
         expect(isPerfect(0, 0)).toBe(false);
-    });
-
-    it("credits answer by answer the same total as the session reward", () => {
-        const run = (results: boolean[]) => {
-            let progress = EMPTY_PROGRESS;
-            let coins = 0;
-
-            for (const correct of results) {
-                progress = recordAnswer(progress, correct);
-                coins += answerReward(correct, progress, results.length);
-            }
-
-            return coins;
-        };
-
-        expect(run(Array(10).fill(true))).toBe(quizReward(10, 10).total);
-        expect(run([true, false, true, true, false, true, true, true, true, true])).toBe(
-            quizReward(8, 10).total,
-        );
-        expect(run(Array(10).fill(false))).toBe(0);
     });
 });
 
@@ -227,7 +174,42 @@ describe("preferences", () => {
                 timer: true,
                 best: { kanto: 99, gen3: -1, all: 6 },
             }),
-        ).toEqual({ difficulty: "all", timer: true, best: { kanto: 10, gen3: 0, all: 6 } });
+        ).toEqual({
+            ...DEFAULT_QUIZ_PREFS,
+            difficulty: "all",
+            timer: true,
+            best: { kanto: 10, gen3: 0, all: 6 },
+        });
+    });
+
+    it("migrates preferences saved before the game modes without losing a record", () => {
+        const stored = { difficulty: "gen3", timer: true, best: { kanto: 9, gen3: 7, all: 4 } };
+
+        expect(sanitizeQuizPrefs(stored)).toEqual({ ...DEFAULT_QUIZ_PREFS, ...stored });
+    });
+
+    it("reads back the new fields and drops the bad ones", () => {
+        const prefs = sanitizeQuizPrefs({
+            mode: "survival",
+            records: { survival: { all: 42 }, daily: { gen3: 99 }, timeAttack: 3 },
+            dailyDay: "2026-12-16",
+            capDay: "yesterday",
+            capEarned: -5,
+        });
+
+        expect(prefs.mode).toBe("survival");
+        expect(bestFor(prefs, "survival", "all")).toBe(42);
+        expect(bestFor(prefs, "daily", "gen3")).toBe(QUIZ_ROUNDS);
+        expect(bestFor(prefs, "timeAttack", "all")).toBe(0);
+        expect([prefs.dailyDay, prefs.capDay, prefs.capEarned]).toEqual(["2026-12-16", "", 0]);
+    });
+
+    it("keeps one record per mode and difficulty", () => {
+        const prefs = recordBest(DEFAULT_QUIZ_PREFS, "all", 30, "survival");
+
+        expect(bestFor(prefs, "survival", "all")).toBe(30);
+        expect(bestFor(prefs, "classic", "all")).toBe(0);
+        expect(recordBest(prefs, "all", 12, "survival")).toBe(prefs);
     });
 
     it("records a personal best only when it is beaten", () => {

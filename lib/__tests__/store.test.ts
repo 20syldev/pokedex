@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+    createLayeredStore,
     createPersistentStore,
+    memoLast,
     type StorageEventTarget,
     type StorageLike,
     storeKey,
@@ -262,5 +264,53 @@ describe("persistent store", () => {
 
         expect(data["pokedex:t:v1"]).toBeUndefined();
         expect(store.getSnapshot()).toEqual([]);
+    });
+});
+
+describe("createLayeredStore", () => {
+    it("covers the stored value without touching it, then gives it back", () => {
+        const data: Record<string, string> = { "pokedex:list:v1": "[1]" };
+        const base = createPersistentStore<number[]>({
+            name: "list",
+            version: 1,
+            initial: [],
+            sanitize: (raw) => raw as number[],
+            storage: fakeStorage(data),
+            events: null,
+        });
+        const written: number[][] = [];
+        const above = [2];
+        let active = true;
+        const store = createLayeredStore(base, {
+            active: () => active,
+            read: () => above,
+            write: (next) => written.push(next),
+            subscribe: () => () => {},
+        });
+
+        expect(store.getSnapshot()).toBe(above);
+
+        store.update((value) => [...value, 3]);
+        store.reset();
+
+        expect(written).toEqual([[2, 3]]);
+        expect(data["pokedex:list:v1"]).toBe("[1]");
+
+        active = false;
+
+        expect(store.getSnapshot()).toEqual([1]);
+    });
+});
+
+describe("memoLast", () => {
+    it("keeps the result while the arguments are the same", () => {
+        const build = vi.fn((values: number[]) => [...values]);
+        const memo = memoLast(build);
+        const input = [1];
+
+        expect(memo(input)).toBe(memo(input));
+        expect(build).toHaveBeenCalledOnce();
+        expect(memo([1])).toEqual([1]);
+        expect(build).toHaveBeenCalledTimes(2);
     });
 });
