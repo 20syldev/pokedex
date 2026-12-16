@@ -4,7 +4,7 @@ export const SITE_URL = "https://dex.sylvain.sh/";
 // Product name shown in the header, the browser title and the social metadata
 export const SITE_NAME = "Pokédex de poche";
 
-// Author identity, shown by the signature and the trainer card, the link opens the personal site
+// Author identity, shown by the signature and the author card, the link opens the personal site
 export const AUTHOR = {
     name: "Sylvain L.",
     url: "https://sylvain.sh",
