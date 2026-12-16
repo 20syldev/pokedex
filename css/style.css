@@ -62,7 +62,7 @@
   --t-press: 120ms; /* pressed keys answer at once */
   --t: 200ms; /* hover, focus, selection */
 
-  /* Author logo, an inline 176 px WebP used by the trainer card and the signature */
+  /* Author logo, an inline 176 px WebP used by the author card and the signature */
   --logo: url("data:image/webp;base64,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");
 
   /* Height of the sticky tab bar on phones (read by scroll-padding and by the sticky detail actions).
@@ -995,87 +995,48 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
 .saved-team-delete { display: flex; justify-content: flex-end; padding-top: 12px; border-top: 1px dashed var(--line); }
 .saved-team-delete .button { min-height: 44px; padding: 0 18px; font-size: 0.8125rem; }
 
-/* ---------- Trainer card (list page only) and credits ---------- */
-/* Holographic card in the pastels of the author logo */
-.trainer {
-  position: relative;
-  isolation: isolate;
+/* ---------- Author card (list page), signature pill (other pages) and credits ---------- */
+.author {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin: 28px 16px 0;
-  overflow: hidden;
-  border: 4px solid transparent;
-  border-radius: 22px;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, #ff8fc0 20%, var(--paper)) 0%, var(--paper) 48%, color-mix(in srgb, #c59cf5 24%, var(--paper)) 100%) padding-box,
-    linear-gradient(125deg, #ff9ec7, #d7a4f2 26%, #9fd8ff 50%, #ffe79a 74%, #ff9ec7) border-box;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12), 0 18px 30px -18px rgba(110, 40, 90, 0.65);
-}
-/* Poke Ball watermark, a mask so that it follows the theme */
-.trainer::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  right: -46px;
-  bottom: -46px;
-  width: 200px;
-  height: 200px;
-  background: var(--ink);
-  opacity: 0.06;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h7M15 12h7'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h7M15 12h7'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-.trainer-top {
-  display: flex;
-  flex-wrap: wrap;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 16px;
-  background: linear-gradient(180deg, #dc0a2d, #b3071f);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
-  color: #ffffff;
-}
-.kicker { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-.medals { display: inline-flex; gap: 6px; padding: 3px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.26); }
-.medals i {
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), transparent 45%), var(--c);
-}
-.trainer-body { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 18px 16px 4px; }
-.trainer-body > div:last-child { min-width: 0; }
-/* The logo replaces the two letters of the markup */
-.photo {
-  flex: none;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background: var(--logo) center / cover no-repeat;
-  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px #dca6ee, 0 10px 16px -8px rgba(110, 40, 90, 0.7);
-  font-size: 0;
-}
-.trainer-name { font-size: 1.5rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.t-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 8px; padding: 14px 16px 4px; }
-.t-fields div {
-  min-width: 0;
-  padding: 8px 12px;
+  gap: 16px;
+  margin: 28px 16px 0;
+  padding: 20px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--paper) 72%, transparent);
-  overflow-wrap: anywhere;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
 }
-.t-fields div:first-child { grid-column: span 2; }
-.t-fields dt { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.t-fields dd { font-size: 0.8125rem; font-weight: 700; }
-.trainer-act { display: grid; align-self: end; padding: 12px 16px 16px; }
+.author-logo { display: block; flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--logo) center / cover no-repeat; }
+.author-name { font-size: 1.25rem; line-height: 1.25; font-weight: 800; letter-spacing: -0.01em; }
+.author-role { font-size: 0.875rem; color: var(--muted); }
+.author-site { grid-column: 1 / -1; }
+.author-site .i { width: 16px; height: 16px; }
 
 .credits { order: 5; display: grid; gap: 8px; padding: 28px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left)); font-size: 0.75rem; line-height: 1.6; color: var(--muted); }
 .credits a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
 .legal-h { font-size: 1rem; font-weight: 700; color: var(--accent); }
-/* The full trainer card already signs the list page: no second signature there. */
+.credits .credits-sign a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 20px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--muted);
+  text-decoration: none;
+}
+.credits-sign { margin-bottom: 12px; }
+.credits-sign .author-logo { width: 40px; height: 40px; }
+.credits-sign strong { font-weight: 700; color: var(--ink); }
+.credits-sign .i { width: 16px; height: 16px; color: var(--ink); }
+/* The author card already signs the list page: no second signature there. */
 .app:has(#view-list:not([hidden])) .credits-sign { display: none; }
 
 /* ---------- Animations ---------- */
@@ -1126,11 +1087,8 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .saved-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .sheet { padding-left: 48px; padding-right: 48px; }
   .detail-actions { margin-left: -48px; margin-right: -48px; padding-left: 48px; padding-right: 48px; }
-  .trainer { width: calc(100% - 32px); max-width: 680px; margin-left: auto; margin-right: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: "top top" "body fields" "act fields"; }
-  .trainer-top { grid-area: top; }
-  .trainer-body { grid-area: body; align-self: center; }
-  .trainer-act { grid-area: act; }
-  .t-fields { grid-area: fields; padding: 18px 16px 16px 4px; }
+  .author { grid-template-columns: auto minmax(0, 1fr) auto; width: calc(100% - 32px); max-width: 576px; margin-left: auto; margin-right: auto; }
+  .author-site { grid-column: auto; }
 }
 
 /* Short screens (a phone in landscape, 400% zoom): the action bar scrolls with the page
@@ -1216,7 +1174,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .saved-teams { gap: 18px; }
   .saved-team { padding: 22px; }
 
-  .view-list .trainer { margin-top: 40px; }
+  .view-list .author { margin-top: 40px; }
   .credits { padding: 28px 48px 44px; font-size: 0.8125rem; }
 }
 
@@ -1226,7 +1184,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
 .dock-link, .dock-link .i, .dock-count, .glass, .glass .i, .sort-button, .sort-button::before, .search, .search .i,
 .type-filters button, .card, .card-image, .card-name, .card-number, .slot, .slot-image, .slot-remove, .slot-remove::before,
 .slot-empty::before, .slot-pick, .button, .button .i, .link-row, .link-row::before, .credits a, .credits a *,
-.credits-sign a, .credits-sign a *, .byline strong, .team-form input, .trainer, .photo {
+.credits-sign a, .credits-sign a *, .byline strong, .team-form input {
   transition-property: transform, opacity, color, background-color, border-color, box-shadow, text-decoration-color, text-decoration-thickness, filter;
   transition-duration: var(--t);
   transition-timing-function: var(--ease);
@@ -1288,6 +1246,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .button-ink:not(:disabled):hover { background: color-mix(in srgb, var(--ink-btn-bg) 80%, var(--ink-btn-fg)); filter: none; }
 
   .credits a:hover { color: var(--accent); text-decoration-thickness: 2px; }
+  .credits .credits-sign a:hover { box-shadow: var(--shadow-card-hover); color: var(--muted); }
 
   .slot:not(.slot-empty):hover { border-color: var(--type-deep); box-shadow: var(--shadow-card-hover); }
   .slot-remove:hover { color: #ffffff; }
@@ -1297,8 +1256,6 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .slot-empty:hover .slot-pick { background: var(--accent); color: var(--paper); }
 
   .team-form input:hover { border-color: var(--ink); }
-
-  .trainer:hover { box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12), 0 26px 38px -18px rgba(110, 40, 90, 0.75); }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -1316,21 +1273,6 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .slot:not(.slot-empty):hover .slot-image { transform: scale(1.08) rotate(-2deg); }
   .slot-remove:hover::before { transform: scale(1.14); }
   .slot-empty:hover::before { transform: rotate(90deg) scale(1.08); }
-  .trainer:hover { transform: translateY(-3px); }
-  .trainer:hover .photo { transform: rotate(-8deg) scale(1.06); }
-  /* The sheen crosses the card once per hover */
-  .trainer::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 45%;
-    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
-    pointer-events: none;
-    transform: translateX(-110%);
-  }
-  .trainer:hover::after { transform: translateX(340%); transition: transform 700ms var(--ease); }
 }
 
 /* ---------- Focus: the keyboard gets the same lift as the pointer (the ring is set in "Base") ---------- */
@@ -1357,6 +1299,13 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
 .button-outline:not(:disabled):active { background: var(--tag-bg); color: var(--tag-fg); filter: brightness(0.94); box-shadow: 0 1px 0 var(--red-dark); }
 .button-ink:not(:disabled):active { filter: brightness(0.9); box-shadow: 0 1px 0 #000000; }
 .credits a:active { background: var(--tag-bg); color: var(--tag-fg); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .credits-sign a:hover { transform: translateY(-2px); }
+  .credits-sign a:hover .i { transform: translate(2px, -2px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .credits-sign a:active { transform: scale(0.97); }
+}
 .slot-remove:active { color: #ffffff; }
 .slot-remove:active::before { border-color: var(--red-deep); background: var(--red-deep); }
 .slot-empty:has(.slot-pick:active) { background: color-mix(in srgb, var(--accent) 18%, transparent); }
@@ -1392,12 +1341,6 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
   .saved-team-members li { animation: pop 240ms var(--ease) 80ms backwards; }
   .facts > .fact, .lore, .summary-types > li { animation: fade-up 260ms var(--ease) backwards; }
   .status:not(:empty) { animation: fade-up 220ms var(--ease); }
-  .medals i { animation: pop 260ms var(--ease) backwards; }
-  .medals i:nth-child(2) { animation-delay: 40ms; }
-  .medals i:nth-child(3) { animation-delay: 80ms; }
-  .medals i:nth-child(4) { animation-delay: 120ms; }
-  .medals i:nth-child(5) { animation-delay: 160ms; }
-  .medals i:nth-child(6) { animation-delay: 200ms; }
 }
 @keyframes tab-on { 45% { transform: translateY(-3px) scale(1.18); } }
 /* End of motion and interaction states */
@@ -1431,8 +1374,8 @@ button.card:active { border-color: var(--type-deep); box-shadow: inset 0 2px 6px
   .hero { border-bottom: 1px solid CanvasText; }
   :focus-visible { outline: 3px solid Highlight; }
   .search:focus-within { outline-color: Highlight; }
-  .byline::after, .trainer::before, .trainer::after { display: none; }
-  .trainer, .t-fields div { border: 1px solid CanvasText; }
+  .byline::after { display: none; }
+  .author, .credits-sign a { border: 1px solid CanvasText; }
 }
 @media (forced-colors: active) and (hover: hover) {
   .dock-link:hover, .glass:not(:disabled):hover, .sort-button:hover, button.card:hover, .button:not(:disabled):hover,
