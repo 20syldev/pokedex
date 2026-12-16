@@ -16,7 +16,7 @@ require __DIR__ . '/partials/header.php';
   <li>
     <div class="card">
       <span class="card-number">#<?= str_pad((string) $pokemon['id'], 3, '0', STR_PAD_LEFT) ?></span>
-      <img class="card-image" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?= (int) $pokemon['id'] ?>.png" alt="" width="72" height="72">
+      <img class="card-image" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<?= (int) $pokemon['id'] ?>.png" alt="" width="72" height="72" loading="lazy">
       <span class="card-name"><?= htmlspecialchars($pokemon['name']) ?></span>
     </div>
   </li>

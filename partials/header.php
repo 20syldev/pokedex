@@ -2,6 +2,7 @@
 // Provided: top of every PHP page. Set $pageTitle before including this file.
 // Design: the red Pokédex shell and the tab bar are shared with index.html (css/style.css).
 $isTeams = $pageTitle === 'Mes équipes';
+$isCompare = $pageTitle === 'Comparer';
 require_once __DIR__ . '/../src/account.php';
 // With accounts, the tab bar gets a fourth tab. A visitor without a session does not get one from here.
 if (accountsEnabled()) {
@@ -18,12 +19,15 @@ if (accountsEnabled()) {
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#dc0a2d" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#7a0418" media="(prefers-color-scheme: dark)">
-  <title><?= htmlspecialchars($pageTitle) ?> · Pokédex</title>
+  <title><?= htmlspecialchars($pageTitle) ?> | Pokédex</title>
   <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="preload" href="css/fonts/poppins-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="css/fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="css/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="css/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
   <script src="js/teams.js" defer></script>
+<?php foreach ($pageScripts ?? [] as $script): ?>
+  <script src="<?= htmlspecialchars($script) ?>" defer></script>
+<?php endforeach; ?>
 </head>
 <body>
   <a class="skip-link" href="#content">Aller au contenu</a>
@@ -39,20 +43,30 @@ if (accountsEnabled()) {
         <li>
           <a class="dock-link" href="index.html#equipe">
             <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.7"></path></svg>
-            <span class="dock-label">Mon équipe</span>
+            <span class="dock-label"><span class="dock-long">Mon équipe</span><span class="dock-short">Équipe</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="dock-link" href="compare.php"<?= $isCompare ? ' aria-current="page"' : '' ?>>
+            <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"></circle><circle cx="19" cy="18" r="3"></circle><path d="M12 6h5a2 2 0 0 1 2 2v7M12 18H7a2 2 0 0 1-2-2V9M15 9l-3-3 3-3M9 15l3 3-3 3"></path></svg>
+            <span class="dock-label">Comparer</span>
           </a>
         </li>
         <li>
           <a class="dock-link" href="my-teams.php"<?= $isTeams ? ' aria-current="page"' : '' ?>>
             <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
-            <span class="dock-label">Mes équipes</span>
+            <span class="dock-label"><span class="dock-long">Mes équipes</span><span class="dock-short">Équipes</span></span>
           </a>
         </li>
 <?php if (accountsEnabled()): ?>
         <li>
           <a class="dock-link" href="<?= $isLoggedIn ? 'account.php' : 'login.php' ?>"<?= $isAccount ? ' aria-current="page"' : '' ?>>
             <svg class="i" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path></svg>
-            <span class="dock-label"><?= $isLoggedIn ? 'Mon compte' : 'Connexion' ?></span>
+<?php if ($isLoggedIn): ?>
+            <span class="dock-label"><span class="dock-long">Mon compte</span><span class="dock-short">Compte</span></span>
+<?php else: ?>
+            <span class="dock-label">Connexion</span>
+<?php endif; ?>
           </a>
         </li>
 <?php endif; ?>

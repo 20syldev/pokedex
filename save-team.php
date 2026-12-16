@@ -35,7 +35,7 @@ if (accountsEnabled() && $account === null) {
     redirect('login.php');
 }
 
-if ($name === '' || mb_strlen($name) > 40 || count($team) === 0) {
+if (!validTeamName($name) || count($team) === 0) {
     header('Location: my-teams.php?error=1');
     exit;
 }
