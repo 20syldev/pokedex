@@ -290,6 +290,12 @@ button { cursor: pointer; }
 /* Four tabs at 320 px: a tighter counter stays inside its tab. :where() lets the desktop rule below still win. */
 :where(.dock-list:has(> li:nth-child(4))) .dock-count { left: calc(50% + 5px); padding: 0 5px; }
 
+/* A double click on a control must not select its label */
+button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row, input[type="submit"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* ---------- Dex shell: the red device body that holds a header and a cream panel ---------- */
 .shell {
   --shell-bg: linear-gradient(180deg, var(--shell-top) 0%, var(--shell-mid) 55%, var(--shell-bot) 100%);
