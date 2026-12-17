@@ -1,6 +1,7 @@
 # Pokédex de poche, vitrine web
 
 Vitrine statique du Pokédex de poche, déployée sur GitHub Pages : <https://dex.sylvain.sh/>.
+L'application PHP, back-end des comptes (`/dex-api/`), est sur la branche [`master`](https://github.com/20syldev/pokedex/tree/master).
 Direction visuelle « Dex signé » : coque rouge de Pokédex, papier crème, Bricolage Grotesque pour les
 titres et Outfit pour le texte, carte d'auteur signée par l’auteur. Pensée d’abord pour le pouce (mobile), vérifiée WCAG 2.2 AA.
 
@@ -105,8 +106,9 @@ l’origine de la vitrine (`POKEDEX_API_ORIGINS=http://localhost:2751`). Il faut
 
 ## Déploiement
 
-Le workflow `.github/workflows/pages.yml` construit `web/`
-puis publie `web/out` sur GitHub Pages, sous le domaine `dex.sylvain.sh`, à chaque push sur `master` (ou à la main).
+Le workflow `.github/workflows/pages.yml` construit cette branche avec
+`NEXT_PUBLIC_API_URL=https://pokedex.sylvain.sh` (le back-end des comptes), puis publie `out/` sur
+GitHub Pages, sous le domaine `dex.sylvain.sh`, à chaque push sur `next` (ou à la main).
 
 ## Crédits
 
