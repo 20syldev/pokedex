@@ -5,16 +5,16 @@
     </picture>
 </h1>
 
-<p align="center"><em>Le Pokédex de poche : une application PHP et Docker, et sa vitrine web</em></p>
+<p align="center"><em>Le Pokédex de poche : une application PHP et Docker</em></p>
 
-Un Pokédex des 151 premiers Pokémon avec une équipe à composer, construit en trois jours : JavaScript le lundi, PHP et MariaDB le mardi, Docker le mercredi. L'application peut ensuite charger les 1 025 Pokémon (voir [plus bas](#les-1-025-pokémon)). Le dépôt contient aussi une vitrine web qui reprend l'habillage « Dex signé » et l'étend à tous les Pokémon : <https://dex.sylvain.sh/>.
+Un Pokédex des 151 premiers Pokémon avec une équipe à composer, construit en trois jours : JavaScript le lundi, PHP et MariaDB le mardi, Docker le mercredi. L'application peut ensuite charger les 1 025 Pokémon (voir [plus bas](#les-1-025-pokémon)). La vitrine web, qui reprend l'habillage « Dex signé » et l'étend à tous les Pokémon (<https://dex.sylvain.sh/>), vit à part sur la branche [`next`](https://github.com/20syldev/pokedex/tree/next).
 
 ## Ce que contient le dépôt
 
 | Version | Où | Ce que c'est |
 | --- | --- | --- |
 | **Application PHP** | [`public/`](public/), `src/`, `partials/`, `database/` | La liste avec recherche, filtres et tri, la fiche détaillée, l'équipe de 6 avec ses faiblesses et la comparaison, servies par PHP avec une base MariaDB. Elle tourne en local ou dans des conteneurs, avec l'habillage « Dex signé » (mobile d'abord, vérifié WCAG 2.2 AA, voir [Design](#design)). |
-| **Vitrine web** | [`web/`](web/) | Une application Next.js statique, en ligne sur GitHub Pages : les 1 025 Pokémon, faiblesses, évolutions, analyse d'équipe, comparateur, quiz, collection et boosters. |
+| **Vitrine web** | branche [`next`](https://github.com/20syldev/pokedex/tree/next) | Une application Next.js statique, en ligne sur GitHub Pages : les 1 025 Pokémon, faiblesses, évolutions, analyse d'équipe, comparateur, quiz, collection et boosters. |
 
 ## Démarrer l'application PHP
 
@@ -56,7 +56,7 @@ docker compose exec -T db mariadb -uroot -ppokedex < database/full/pokedex-1025.
 
 Il peut être rejoué sans risque et garde les équipes et les comptes. MariaDB ne l'exécute pas tout seul, puisqu'il est dans un sous-dossier. Pour revenir aux 151 : `docker compose down -v` puis `docker compose up -d` (les équipes enregistrées sont alors effacées).
 
-Ce fichier et `src/rarity.php` sont écrits à partir des données de la vitrine, à relancer quand elles changent, avec le dossier qui contient son `pokemon.json` (la vitrine a son propre code, ailleurs que dans l'application PHP) :
+Ce fichier et `src/rarity.php` sont écrits à partir des données de la vitrine, à relancer quand elles changent, avec le dossier qui contient son `pokemon.json` (la vitrine est sur la branche `next`) :
 
 ```bash
 php database/full/generate.php <dossier data de la vitrine>
@@ -183,7 +183,7 @@ Les champs de chaque POST sont lus en tête du fichier correspondant, et les ré
 - Le serveur n'accepte jamais un solde ni une liste de cartes du navigateur, sauf à l'import. Les écritures d'un compte passent l'une après l'autre (verrou de ligne).
 - Une erreur répond `{"error": code, "message": texte}`.
 
-Pour essayer en local : ajouter `POKEDEX_ACCOUNTS: "1"` et `POKEDEX_API_ORIGINS: http://localhost:2751` au service `app` de `compose.yaml`, puis, une fois le client écrit, lancer la vitrine avec `NEXT_PUBLIC_API_URL=http://localhost:8080 npm run dev` et l'ouvrir sur <http://localhost:2751> (`localhost` des deux côtés, sinon le cookie n'est pas envoyé).
+Pour essayer en local : ajouter `POKEDEX_ACCOUNTS: "1"` et `POKEDEX_API_ORIGINS: http://localhost:2751` au service `app` de `compose.yaml`, puis, une fois le client écrit, lancer la vitrine (branche `next`) avec `NEXT_PUBLIC_API_URL=http://localhost:8080 npm run dev` et l'ouvrir sur <http://localhost:2751> (`localhost` des deux côtés, sinon le cookie n'est pas envoyé).
 
 ## Les tests
 
@@ -193,23 +193,14 @@ Avec les comptes, `bash .github/scripts/accounts.sh http://localhost:8080` déro
 
 ## La vitrine web
 
-Next.js (export statique), React 19, TypeScript strict, Tailwind CSS v4 et shadcn/ui, avec un thème clair, sombre ou système. Les données des 1 025 Pokémon viennent de [PokéAPI](https://pokeapi.co/) et sont stockées dans le dépôt, donc le site marche sans réseau côté serveur.
-
-```bash
-cd web
-npm install
-npm run dev        # http://127.0.0.1:2751
-```
-
-Les scripts, la structure et les pages sont décrits dans [`web/README.md`](web/README.md).
+Elle vit sur la branche [`next`](https://github.com/20syldev/pokedex/tree/next), avec son propre README : une application Next.js exportée en statique, publiée sur <https://dex.sylvain.sh/> à chaque push sur `next`.
 
 ## Intégration continue
 
 | Workflow | Quand | Ce qu'il fait |
 | --- | --- | --- |
-| [`check.yml`](.github/workflows/check.yml) | à chaque push sur `master` ou `design`, et sur les pull requests | Contrôles de la vitrine (types, lint, mise en forme, tests, contrastes, build), syntaxe de tous les fichiers PHP, textes complets en français et en anglais, construction de l'image Docker, puis une visite avec les comptes activés (`.github/scripts/accounts.sh`) |
+| [`check.yml`](.github/workflows/check.yml) | à chaque push sur `master` ou `design`, et sur les pull requests | Syntaxe de tous les fichiers PHP, textes complets en français et en anglais, `config.php` jamais suivi par git, construction de l'image Docker, puis une visite avec les comptes activés (`.github/scripts/accounts.sh`) |
 | [`docker.yml`](.github/workflows/docker.yml) | à chaque push sur `master` | Construit l'image de l'application, l'interroge avec une base jetable (et vérifie que rien hors de `public/` ne répond), puis la publie sur GHCR |
-| [`pages.yml`](.github/workflows/pages.yml) | à chaque push sur `master` | Construit la vitrine et la déploie sur GitHub Pages |
 
 ## Organisation des fichiers
 
@@ -244,13 +235,12 @@ config.example.php       modèle de config.php (identifiants de la base)
 .htaccess                pour XAMPP et MAMP : renvoie chaque adresse vers public/
 compose.yaml             les conteneurs du projet
 Dockerfile               la recette de l'image de l'application
-web/                     la vitrine Next.js
 .github/                 l'intégration continue, le déploiement et le logo du dépôt
 ```
 
 ## Le parcours
 
-Le projet a été construit sur trois branches, une par jour : `day-1` (JavaScript), `day-2` (PHP et base de données) et `day-3` (Docker). `master` porte le résultat final : l'habillage « Dex signé » et la vitrine web y ont été ajoutés après le rendu. Les fichiers, à la racine sur les branches des jours, y sont rangés : là où les consignes citent `catalog.php` ou `api/`, il faut lire `public/catalog.php` ou `public/api/`.
+Le projet a été construit sur trois branches, une par jour : `day-1` (JavaScript), `day-2` (PHP et base de données) et `day-3` (Docker). `master` porte le résultat final : l'habillage « Dex signé » y a été ajouté après le rendu, et la vitrine web vit sur la branche `next`. Les fichiers, à la racine sur les branches des jours, y sont rangés : là où les consignes citent `catalog.php` ou `api/`, il faut lire `public/catalog.php` ou `public/api/`.
 
 ## Design
 
