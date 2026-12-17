@@ -8,23 +8,23 @@ titres et Outfit pour le texte, carte d'auteur signée par l’auteur. Pensée d
 ## Stack
 
 - Next.js (App Router, export statique), React 19, TypeScript strict
-- Tailwind CSS v4 (`@tailwindcss/postcss`), tous les jetons dans `app/globals.css`
+- Tailwind CSS v4 (`@tailwindcss/postcss`), tous les jetons dans [`app/globals.css`](app/globals.css)
 - shadcn/ui (style `new-york`, Radix via `radix-ui`), Lucide React, Sonner
 - next-themes (clair, sombre, système), polices variables auto-hébergées via `next/font/local`
-  (`app/fonts/`, licence SIL Open Font License à côté de chaque fichier)
+  ([`app/fonts/`](app/fonts/), licence SIL Open Font License à côté de chaque fichier)
 - Vitest pour la logique pure, ESLint 9 (config plate) et Prettier
 
 ## Scripts
 
-| Script             | Rôle                                                                    |
-| ------------------ | ----------------------------------------------------------------------- |
-| `npm run dev`      | Serveur de développement sur `127.0.0.1:2751`                           |
-| `npm run build`    | Export statique dans `out/`                                             |
-| `npm start`        | Sert `out/` sur le port 2752 (build sans base path uniquement)          |
-| `npm run check`    | `tsc --noEmit`, ESLint et Prettier                                      |
-| `npm run format`   | Prettier puis ESLint `--fix`                                            |
-| `npm test`         | Tests Vitest (dossiers `__tests__/`)                                    |
-| `npm run contrast` | Vérifie tous les couples de couleurs de `globals.css` (clair et sombre) |
+| Script             | Rôle                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `npm run dev`      | Serveur de développement sur `127.0.0.1:2751`                                              |
+| `npm run build`    | Export statique dans `out/`                                                                |
+| `npm start`        | Sert `out/` sur le port 2752 (build sans base path uniquement)                             |
+| `npm run check`    | `tsc --noEmit`, ESLint et Prettier                                                         |
+| `npm run format`   | Prettier puis ESLint `--fix`                                                               |
+| `npm test`         | Tests Vitest (dossiers `__tests__/`)                                                       |
+| `npm run contrast` | Vérifie tous les couples de couleurs de [`globals.css`](app/globals.css) (clair et sombre) |
 
 Variables d’environnement :
 
@@ -64,7 +64,7 @@ scripts/        scripts Node en TypeScript (pokemon.ts, contrast.ts)
 | `/collection`      | Suivi des Pokémon vus et capturés, sauvegarde en JSON                 |
 | `/confidentialite` | Ce que le site garde et pour combien de temps, avec un sommaire       |
 
-Les fichiers de composants sont en PascalCase, ceux de `lib/`, `hooks/` et `data/` en camelCase.
+Les fichiers de composants sont en PascalCase, ceux de [`lib/`](lib/), [`hooks/`](hooks/) et [`data/`](data/) en camelCase.
 Sans compte, l’état du joueur (équipe, collection, pièces, réglages) reste dans le `localStorage` du
 navigateur.
 
@@ -80,7 +80,7 @@ restent sur l’appareil.
 - Les gains sont envoyés par lots, ceux qui n’ont pas pu partir sont renvoyés au retour du serveur,
   ou à la reconnexion après une session expirée, tant que la page reste ouverte.
 - Si le serveur est injoignable ou pas encore à jour, le site reste utilisable comme invité.
-- La logique est dans `lib/` (`api.ts`, `account.ts`, `outbox.ts`, `session.ts`), testée sans réseau.
+- La logique est dans [`lib/`](lib/) ([`api.ts`](lib/api.ts), [`account.ts`](lib/account.ts), [`outbox.ts`](lib/outbox.ts), [`session.ts`](lib/session.ts)), testée sans réseau.
 
 En local, l’application PHP doit avoir les comptes activés (`POKEDEX_ACCOUNTS=1`) et autoriser
 l’origine de la vitrine (`POKEDEX_API_ORIGINS=http://localhost:2751`). Il faut ouvrir les deux avec
@@ -91,7 +91,7 @@ l’origine de la vitrine (`POKEDEX_API_ORIGINS=http://localhost:2751`). Il faut
 - Rôles sémantiques (`background`, `primary`, `muted`, `ring`...) en clair et en sombre, plus les 18
   couleurs de type : `--color-type-<nom>` avec son texte `--color-on-type-<nom>` (contraste AA).
 - Un élément porteur de `data-type="fire"` expose `bg-type`, `text-on-type` et `text-type-text`.
-- Utilitaires de `globals.css` : `dex-shell`, `dex-screen`, `dex-tint`, `dex-hero`, `touch-target`,
+- Utilitaires de [`globals.css`](app/globals.css) : `dex-shell`, `dex-screen`, `dex-tint`, `dex-hero`, `touch-target`,
   `hit-area`, `pt-safe`, `pb-safe`, `px-safe`, `pb-dock`, `focus-inverse`, `focus-on-type`.
 - Aucun contrôle natif visible : liste de choix (`SelectField`), cases à cocher et boutons radio
   (Radix), bouton d’effacement des recherches. L’import de sauvegarde passe par un bouton.
@@ -99,14 +99,14 @@ l’origine de la vitrine (`POKEDEX_API_ORIGINS=http://localhost:2751`). Il faut
   (pavé blanc sur la coque rouge).
 - `TypeIcon` accompagne partout le nom écrit d’un type, il reste décoratif.
 - `npm run contrast` doit rester vert : texte à 4,5:1, composants d’interface et focus à 3:1.
-- Barres d’action collées en bas : `--dock-height` (défini dans `globals.css`, nul à partir de `lg`)
+- Barres d’action collées en bas : `--dock-height` (défini dans [`globals.css`](app/globals.css), nul à partir de `lg`)
   alimente le `scroll-padding` et `pb-dock`, pour que le focus ne passe jamais dessous.
 - Pas d’animation infinie (WCAG 2.2.2), sauf la carte de `/herbes`, qu’un bouton fige, et
   `prefers-reduced-motion` respecté globalement.
 
 ## Déploiement
 
-Le workflow `.github/workflows/pages.yml` construit cette branche avec
+Le workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) construit cette branche avec
 `NEXT_PUBLIC_API_URL=https://pokedex.sylvain.sh` (le back-end des comptes), puis publie `out/` sur
 GitHub Pages, sous le domaine `dex.sylvain.sh`, à chaque push sur `next` (ou à la main).
 
