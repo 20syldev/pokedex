@@ -115,6 +115,8 @@
     --shadow-shell-value:
         inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -4px 0 rgb(0 0 0 / 0.2),
         0 12px 22px -14px rgb(122 4 24 / 0.8);
+    --shadow-shell-flat-value:
+        inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -4px 0 rgb(0 0 0 / 0.2);
     --shadow-screen-value: inset 0 3px 7px rgb(0 0 0 / 0.32);
     --shadow-key-value: 0 3px 0 rgb(0 0 0 / 0.22), inset 0 -2px 0 rgb(0 0 0 / 0.06);
 
@@ -227,6 +229,8 @@
     --shadow-shell-value:
         inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -4px 0 rgb(0 0 0 / 0.35),
         0 12px 22px -14px rgb(0 0 0 / 0.9);
+    --shadow-shell-flat-value:
+        inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -4px 0 rgb(0 0 0 / 0.35);
     --shadow-screen-value: inset 0 3px 8px rgb(0 0 0 / 0.6);
     --shadow-key-value: 0 3px 0 rgb(0 0 0 / 0.45), inset 0 -2px 0 rgb(0 0 0 / 0.08);
 
@@ -377,6 +381,7 @@
     --shadow-card: var(--shadow-card-value);
     --shadow-lift: var(--shadow-lift-value);
     --shadow-shell: var(--shadow-shell-value);
+    --shadow-shell-flat: var(--shadow-shell-flat-value);
     --shadow-screen: var(--shadow-screen-value);
     --shadow-key: var(--shadow-key-value);
     --shadow-dock: 0 -8px 16px -12px rgb(0 0 0 / 0.55);
@@ -574,6 +579,11 @@
     padding-top: calc(0.5rem + env(safe-area-inset-top));
     padding-left: calc(0.5rem + env(safe-area-inset-left));
     padding-right: calc(0.5rem + env(safe-area-inset-right));
+
+    @media (min-width: 64rem) {
+        border-radius: 0;
+        box-shadow: var(--shadow-shell-flat);
+    }
 
     &::before {
         content: "";
