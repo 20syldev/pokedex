@@ -442,7 +442,7 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
 .brand-name-small { font-size: 1.75rem; }
 .brand-sub { margin-top: 2px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 
-/* Pokeball logo, same drawing as the favicon and the showcase, decorative */
+/* Bookmark P mark, as in the favicon and the showcase, moved right so it looks centred in the disc, decorative */
 .lens {
   display: block;
   flex: none;
