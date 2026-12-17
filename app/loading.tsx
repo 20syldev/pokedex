@@ -1,5 +1,5 @@
+import { Logo } from "@/components/Logo";
 import { PageShell } from "@/components/PageShell";
-import { Pokeball } from "@/components/Pokeball";
 import { Text } from "@/components/Text";
 
 /**
@@ -15,7 +15,7 @@ export default function Loading() {
                 role="status"
                 className="grid justify-items-center gap-3 py-10 text-muted-foreground"
             >
-                <Pokeball className="size-16 motion-safe:animate-pulse" />
+                <Logo className="size-16 motion-safe:animate-pulse" />
                 <p className="font-semibold">
                     <Text id="pages.loading.text" />
                 </p>
