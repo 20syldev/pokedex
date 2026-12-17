@@ -646,8 +646,9 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
 /* Off screen cards are skipped by the browser, they keep their height */
 .grid button.card { content-visibility: auto; contain-intrinsic-height: auto 134px; }
 
-/* Step 3: a card whose Pokémon is in the team. Not the color alone (WCAG 1.4.1): a badge with a
-   Poké Ball, and the words "dans l'équipe" for screen readers (added by js/ux.js). */
+/* Step 3: a card whose Pokémon is in the team. Not the color alone (WCAG 1.4.1): a badge with the
+   team icon (two people, as on the card of the showcase), and the words "dans l'équipe" for screen
+   readers (added by js/ux.js). */
 .card-in-team .card-name { border-top-color: var(--red-deep); background: var(--red); color: #ffffff; font-weight: 700; }
 .card-in-team::before {
   content: "";
@@ -658,7 +659,7 @@ button, summary, label, header a, nav a, .button, .dock-link, .byline, .link-row
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M4 12h4.5M15.5 12H20'/%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3C/svg%3E") center / 18px no-repeat;
+  background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Cpath d='M16 3.128a4 4 0 0 1 0 7.744'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3C/svg%3E") center / 16px no-repeat;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 }
 
@@ -1475,7 +1476,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: view-en
   .card-image { width: 112px; height: 112px; margin-top: 18px; }
   .card-name { padding: 8px 6px 10px; font-size: 0.9375rem; }
   .card-number { top: 9px; right: 12px; font-size: 0.8125rem; }
-  .card-in-team::before { top: 9px; left: 10px; width: 28px; height: 28px; background-size: 20px; }
+  .card-in-team::before { top: 9px; left: 10px; width: 28px; height: 28px; background-size: 18px; }
 
   /* Detail: the type-colored hero on the left, the white sheet on the right, in a red frame. */
   .view-detail .shell {
