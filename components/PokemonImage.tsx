@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 
-import { Pokeball } from "@/components/Pokeball";
+import { Logo } from "@/components/Logo";
 import { useI18n } from "@/hooks/useI18n";
 import { artworkUrl, spriteUrl } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -22,7 +22,7 @@ interface PokemonImageProps {
  * Official artwork or small sprite of a Pokemon, in a square box with a graceful fallback.
  *
  * The box keeps a 1:1 ratio before the image loads, so the page does not jump. When the image
- * fails to load (offline, blocked host) a faded Poke Ball replaces it. Images below the fold are
+ * fails to load (offline, blocked host) a faded logo replaces it. Images below the fold are
  * lazy loaded, the first screen should pass priority.
  *
  * @param id - National dex number, picks the image
@@ -62,7 +62,7 @@ export function PokemonImage({
                     aria-hidden={decorative ? true : undefined}
                     className="grid size-full place-items-center text-muted-foreground"
                 >
-                    <Pokeball className="size-1/2 opacity-40" />
+                    <Logo className="size-1/2 opacity-40" />
                 </span>
             ) : (
                 <Image

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AccountButton } from "@/components/account/AccountButton";
 import { CommandButton } from "@/components/command/CommandButton";
 import { LanguageKey, LanguageSwitch } from "@/components/LanguageSwitch";
-import { Pokeball } from "@/components/Pokeball";
+import { Logo } from "@/components/Logo";
 import { Signature } from "@/components/Signature";
 import { TabBar } from "@/components/TabBar";
 import { Text } from "@/components/Text";
@@ -33,10 +33,10 @@ export function SiteHeader() {
                 <div className="min-w-0 grow basis-36 max-[30rem]:basis-28 lg:basis-auto">
                     <Link
                         href="/"
-                        className="press group inline-flex min-h-12 max-w-full items-center gap-3 rounded-full pr-3 text-shell-foreground max-[30rem]:gap-1.5 max-[30rem]:pr-0"
+                        className="press inline-flex min-h-12 max-w-full items-center gap-3 rounded-full pr-3 text-shell-foreground max-[30rem]:gap-1.5 max-[30rem]:pr-0"
                     >
                         <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white shadow-key compact:size-[40px] compact:max-[22.5rem]:size-[36px]">
-                            <Pokeball className="size-10 compact:size-[32px] compact:max-[22.5rem]:size-[28px] transition-[rotate] duration-200 group-hover:turn group-focus-visible:turn" />
+                            <Logo className="size-9 compact:size-[28px] compact:max-[22.5rem]:size-[24px]" />
                         </span>
                         <span className="min-w-0 font-heading text-xl leading-none font-extrabold tracking-tight text-balance [overflow-wrap:anywhere] max-[22.5rem]:text-lg min-[32.5rem]:text-2xl lg:whitespace-nowrap">
                             <span className="max-[30rem]:sr-only">

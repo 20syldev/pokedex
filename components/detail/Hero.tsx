@@ -72,7 +72,7 @@ function Neighbour({ pokemon, direction }: NeighbourProps) {
  * shares its row with the number.
  * The gradient and the text pair come from the primary type tokens (dex-hero), so contrast holds
  * for every type in both themes. The name is drawn here and hidden from assistive technology
- * because the page already exposes it as the h1. Decorative circles echo a Poke Ball.
+ * because the page already exposes it as the h1. Decorative rings sit in the top corner.
  *
  * @param pokemon - Full record of the Pokemon
  * @param previous - Summary of the previous Pokemon in dex order, if any

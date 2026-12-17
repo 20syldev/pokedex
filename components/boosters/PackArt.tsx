@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 
+import { LOGO_PATH } from "@/components/Logo";
 import { useI18n } from "@/hooks/useI18n";
 import { useTear } from "@/hooks/useTear";
 import { PACK_SIZE } from "@/lib/boosters";
@@ -50,7 +51,7 @@ const BODY_PATH = `M12 46 L${TEAR_POINTS.join(" L")} L228 46 V306 ${crimp(228, 1
 /**
  * Booster pack drawn in SVG in the Dex style, with a strip that tears off under the finger.
  *
- * The body keeps the red foil, the crimped seals, the ball and the name. The strip is cut into
+ * The body keeps the red foil, the crimped seals, the logo and the name. The strip is cut into
  * slices that peel one after the other, the cards rise and light pours out of the mouth, all driven
  * by the "--tear" custom property. The pack is hidden from assistive technology and needs no
  * gesture: the button under it opens it just the same (WCAG 2.5.7).
@@ -131,17 +132,11 @@ export function PackArt({ torn, pending, onTear, className }: PackArtProps) {
                     className="fill-white stroke-ink"
                     strokeWidth="6"
                 />
-                <path d="M62 196a58 58 0 0 1 116 0Z" className="fill-shell-bottom" />
-                <circle cx="120" cy="196" r="58" className="fill-none stroke-ink" strokeWidth="6" />
-                <path d="M62 196h116" className="stroke-ink" strokeWidth="10" />
-                <circle
-                    cx="120"
-                    cy="196"
-                    r="19"
-                    className="fill-white stroke-ink"
-                    strokeWidth="6"
+                <path
+                    d={LOGO_PATH}
+                    className="fill-shell-bottom"
+                    transform="translate(78.4 154.4) scale(1.3)"
                 />
-                <circle cx="120" cy="196" r="7" className="fill-muted stroke-ink" strokeWidth="2" />
                 <text
                     x="120"
                     y="294"

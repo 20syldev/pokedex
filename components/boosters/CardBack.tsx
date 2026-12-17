@@ -1,5 +1,6 @@
 "use client";
 
+import { LOGO_PATH } from "@/components/Logo";
 import { useI18n } from "@/hooks/useI18n";
 import { cn } from "@/lib/utils";
 
@@ -17,10 +18,10 @@ const TICKS = Array.from({ length: 60 }, (_, index) => ({
 }));
 
 /**
- * Face down side of a booster card: the red case of the Dex, engraved, with the emblem of the app.
+ * Face down side of a booster card: the red case of the Dex, engraved, with the logo of the app.
  *
  * A rosette of fine lines covers the red, a notched double rule frames it, and the middle holds
- * the ball of the app inside a graduated dial under the lens and the three lights of the device.
+ * the logo of the app inside a graduated dial under the lens and the three lights of the device.
  * It is decorative and hidden from assistive technology, the card behind it says everything.
  *
  * @param className - Size and position, the back takes the box it is given
@@ -80,19 +81,11 @@ export function CardBack({ className }: CardBackProps) {
                         ))}
                     </g>
                     <circle cx="120" cy="168" r="56" fill="#ffffff" />
-                    <circle cx="120" cy="168" r="47" fill="#ffffff" />
-                    <path d="M73 168a47 47 0 0 1 94 0Z" fill="#dc0a2d" />
-                    <circle cx="120" cy="168" r="47" fill="none" stroke="#1d1a1c" strokeWidth="6" />
-                    <path d="M73 168h94" stroke="#1d1a1c" strokeWidth="8" />
-                    <circle
-                        cx="120"
-                        cy="168"
-                        r="16"
-                        fill="#ffffff"
-                        stroke="#1d1a1c"
-                        strokeWidth="6"
+                    <path
+                        d={LOGO_PATH}
+                        fill="#dc0a2d"
+                        transform="translate(84.8 132.8) scale(1.1)"
                     />
-                    <circle cx="120" cy="168" r="6" fill="#ebe3d6" />
                     <path d="M40 270H200L208 281L200 292H40L32 281Z" fill="#ffffff" />
                     <text
                         x="120"
