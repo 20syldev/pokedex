@@ -257,7 +257,7 @@ L'habillage est celui de la direction « Dex signé » : une coque de Pokédex r
 - Données et images : [PokéAPI](https://pokeapi.co/).
 - Pokémon et les noms des personnages sont des marques de Nintendo, Game Freak et The Pokémon Company. Ce dépôt sert uniquement à l'apprentissage.
 - Polices [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) et [Outfit](https://github.com/Outfitio/Outfit-Fonts), sous licence SIL Open Font License 1.1 : les licences sont dans `public/css/fonts/`.
-- Icônes : formes de [Lucide](https://lucide.dev/) (licences ISC et MIT, voir [`public/css/lucide-LICENSE.txt`](public/css/lucide-LICENSE.txt)) et une tête de dragon dessinée pour ce projet.
+- Icônes : formes de [Lucide](https://lucide.dev/) (licences ISC et MIT, voir [`public/css/lucide-LICENSE.txt`](public/css/lucide-LICENSE.txt)) et une tête de dragon dessinée pour ce projet. La marque du site (un P dont la jambe finit en ruban de marque-page, dans le bandeau du README, l'en-tête et l'icône de l'onglet du navigateur) est elle aussi dessinée pour ce projet.
 - Le point de départ du projet est celui de la formation de Mickaël Lambert.
 
 ## Auteur

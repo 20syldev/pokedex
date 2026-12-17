@@ -1,26 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310.8 76" width="310.8" height="76" shape-rendering="crispEdges" role="img" aria-label="Pokédex">
 <g opacity="0.12">
-<rect x="25.2" y="28.5" width="8.4" height="9.5" fill="#dc0a2d"/>
-<rect x="33.6" y="28.5" width="8.4" height="9.5" fill="#dc0a2d"/>
-<rect x="42.0" y="28.5" width="8.4" height="9.5" fill="#dc0a2d"/>
-<rect x="16.8" y="38.0" width="8.4" height="9.5" fill="#dc0a2d"/>
-<rect x="25.2" y="38.0" width="8.4" height="9.5" fill="#dc0a2d"/>
-<rect x="33.6" y="38.0" width="8.4" height="9.5" fill="#dc0a2d"/>
-<rect x="42.0" y="38.0" width="8.4" height="9.5" fill="#dc0a2d"/>
-<rect x="50.4" y="38.0" width="8.4" height="9.5" fill="#dc0a2d"/>
-<rect x="16.8" y="47.5" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="25.2" y="47.5" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="33.6" y="47.5" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="42.0" y="47.5" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="50.4" y="47.5" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="16.8" y="57.0" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="25.2" y="57.0" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="33.6" y="57.0" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="42.0" y="57.0" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="50.4" y="57.0" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="25.2" y="66.5" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="33.6" y="66.5" width="8.4" height="9.5" fill="#1d1a1c"/>
-<rect x="42.0" y="66.5" width="8.4" height="9.5" fill="#1d1a1c"/>
 <rect x="75.6" y="28.5" width="8.4" height="9.5" fill="#dc0a2d"/>
 <rect x="84.0" y="28.5" width="8.4" height="9.5" fill="#dc0a2d"/>
 <rect x="92.4" y="28.5" width="8.4" height="9.5" fill="#dc0a2d"/>
@@ -96,27 +75,6 @@
 <rect x="277.2" y="66.5" width="8.4" height="9.5" fill="#1d1a1c"/>
 <rect x="294.0" y="66.5" width="8.4" height="9.5" fill="#1d1a1c"/>
 </g>
-<rect x="16.8" y="19.0" width="8.8" height="9.9" fill="#dc0a2d"/>
-<rect x="25.2" y="19.0" width="8.8" height="9.9" fill="#dc0a2d"/>
-<rect x="33.6" y="19.0" width="8.8" height="9.9" fill="#dc0a2d"/>
-<rect x="8.4" y="28.5" width="8.8" height="9.9" fill="#dc0a2d"/>
-<rect x="16.8" y="28.5" width="8.8" height="9.9" fill="#dc0a2d"/>
-<rect x="25.2" y="28.5" width="8.8" height="9.9" fill="#dc0a2d"/>
-<rect x="33.6" y="28.5" width="8.8" height="9.9" fill="#dc0a2d"/>
-<rect x="42.0" y="28.5" width="8.8" height="9.9" fill="#dc0a2d"/>
-<rect x="8.4" y="38.0" width="8.8" height="9.9" fill="#1d1a1c"/>
-<rect x="16.8" y="38.0" width="8.8" height="9.9" fill="#1d1a1c"/>
-<rect x="25.2" y="38.0" width="8.8" height="9.9" fill="#ffffff"/>
-<rect x="33.6" y="38.0" width="8.8" height="9.9" fill="#1d1a1c"/>
-<rect x="42.0" y="38.0" width="8.8" height="9.9" fill="#1d1a1c"/>
-<rect x="8.4" y="47.5" width="8.8" height="9.9" fill="#1d1a1c"/>
-<rect x="16.8" y="47.5" width="8.8" height="9.9" fill="#ece4d6"/>
-<rect x="25.2" y="47.5" width="8.8" height="9.9" fill="#ece4d6"/>
-<rect x="33.6" y="47.5" width="8.8" height="9.9" fill="#ece4d6"/>
-<rect x="42.0" y="47.5" width="8.8" height="9.9" fill="#1d1a1c"/>
-<rect x="16.8" y="57.0" width="8.8" height="9.9" fill="#1d1a1c"/>
-<rect x="25.2" y="57.0" width="8.8" height="9.9" fill="#1d1a1c"/>
-<rect x="33.6" y="57.0" width="8.8" height="9.9" fill="#1d1a1c"/>
 <rect x="67.2" y="19.0" width="8.8" height="9.9" fill="#f06a80"/>
 <rect x="75.6" y="19.0" width="8.8" height="9.9" fill="#f06a80"/>
 <rect x="84.0" y="19.0" width="8.8" height="9.9" fill="#f06a80"/>
@@ -191,4 +149,5 @@
 <rect x="285.6" y="47.5" width="8.8" height="9.9" fill="#141113"/>
 <rect x="268.8" y="57.0" width="8.8" height="9.9" fill="#0d0b0c"/>
 <rect x="285.6" y="57.0" width="8.8" height="9.9" fill="#0d0b0c"/>
+<g shape-rendering="geometricPrecision"><rect x="7" y="17" width="52" height="52" rx="12" fill="#dc0a2d"/><path fill="#ffffff" transform="translate(8.16 19.96) scale(0.72)" d="M13.5 4H35.5C47.5 4 55.5 12 55.5 24S47.5 44 35.5 44H29.5V60L21.5 52L13.5 60ZM29.5 16V32H35.5C40.5 32 43.5 29 43.5 24S40.5 16 35.5 16Z"/></g>
 </svg>
